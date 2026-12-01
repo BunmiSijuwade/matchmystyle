@@ -435,7 +435,7 @@ function AllOptions({ pieces, p, onSwap }: { pieces: StudioPiece[]; p: LookStudi
             </div>
             {extra?.status === "error" && <p role="alert" className="mt-2 text-[13px]" style={{ color: V2.redInk }}>Couldn't load more. Try again.</p>}
             {options.length ? (
-              <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-x-4 gap-y-7">
+              <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-x-4 gap-y-7 items-stretch">
                 {options.map((o) => (
                   <OptionTile key={o.key} piece={x} product={o} current={current} p={p} onUse={() => onSwap(x, o)} />
                 ))}
@@ -459,29 +459,30 @@ function OptionTile({ piece, product, current, p, onUse }: { piece: StudioPiece;
   const diffText = diff ? `${diff < 0 ? "−" : "+"}${usd(Math.abs(diff))}` : "";
   const note = p.sizeNoteFor(product, piece.item);
   return (
-    <div className="flex flex-col min-w-0" style={on ? { outline: `2px solid ${V2.ink}`, outlineOffset: 4 } : undefined}>
-      <div className="relative aspect-[4/5] bg-white border" style={{ borderColor: V2.line }}>
+    <div className="flex flex-col min-w-0 h-full">
+      <div className="relative aspect-[4/5] w-full bg-white" style={{ border: on ? `2px solid ${V2.ink}` : `1px solid ${V2.line}` }}>
         <img src={product.imageUrl} alt="" className="w-full h-full object-contain" loading="lazy" />
-        <span className="absolute left-2 top-2 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em]"
+        <span className="absolute left-2 top-2 max-w-[calc(100%-16px)] truncate px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em]"
           style={on ? { background: V2.ink, color: V2.paper } : { background: V2.card, color: V2.ink, border: `1px solid ${V2.line}` }}>
           {on ? `In your look · ${tierText}` : tierText}
         </span>
       </div>
-      {product.merchantName && <span className="block text-[11px] font-bold uppercase tracking-[0.1em] mt-2 truncate" style={{ color: V2.muted }}>{product.merchantName}</span>}
-      <span className="block text-[14px] font-bold leading-snug mt-0.5 line-clamp-2">{product.title}</span>
-      <span className="block text-[14px] mt-0.5">
+      {/* Fixed-height text lines (empty ones keep their space) so every tile and button lines up in a row. */}
+      <span className="block h-[18px] text-[11px] font-bold uppercase tracking-[0.1em] mt-2 truncate" style={{ color: V2.muted }}>{product.merchantName ?? ""}</span>
+      <span className="block h-[2.75em] text-[14px] font-bold leading-[1.375] mt-0.5 line-clamp-2">{product.title}</span>
+      <span className="block h-[21px] text-[14px] mt-0.5 truncate">
         {formatPrice(product.price)}
         {diffText && <span className="ml-1.5 font-bold" style={{ color: diff < 0 ? V2.vintage : V2.ink }}>{diffText}</span>}
       </span>
-      {note && <span className="block text-[12px] mt-0.5 truncate" style={{ color: V2.muted }}>{note}</span>}
+      <span className="block h-[18px] text-[12px] mt-0.5 truncate" style={{ color: V2.muted }}>{note ?? ""}</span>
       {on ? (
         <a href={product.productUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${product.title} at the store`}
-          className="mt-2.5 min-h-[44px] border-[1.5px] text-[12px] font-bold uppercase tracking-[0.1em] inline-flex items-center justify-center" style={{ borderColor: V2.ink, color: V2.ink }}>
+          className="min-h-[44px] border-[1.5px] text-[12px] font-bold uppercase tracking-[0.1em] inline-flex items-center justify-center" style={{ borderColor: V2.ink, color: V2.ink, marginTop: 10 }}>
           Shop
         </a>
       ) : (
         <button onClick={onUse} aria-label={`Use ${product.title} for the ${piece.item.category.toLowerCase()}`}
-          className="mt-2.5 min-h-[44px] text-[12px] font-bold uppercase tracking-[0.1em]" style={{ background: V2.fill, color: V2.paper }}>
+          className="min-h-[44px] text-[12px] font-bold uppercase tracking-[0.1em]" style={{ background: V2.fill, color: V2.paper, marginTop: 10 }}>
           Use this
         </button>
       )}
