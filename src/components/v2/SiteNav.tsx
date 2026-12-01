@@ -24,8 +24,8 @@ export function Logo() {
   );
 }
 
-/** wide: full-width pages (Analyzer) line the nav up with their wider content. */
-export function TopNav({ active, bg = V2.paper, wide = false }: { active: NavKey; bg?: string; wide?: boolean }) {
+/** Full width by default so the logo and menu sit in the same place on every page; wide={false} for the old 1152px box. */
+export function TopNav({ active, bg = V2.paper, wide = true }: { active: NavKey; bg?: string; wide?: boolean }) {
   useEffect(loadRedesignFont, []);
   return (
     <header className="border-b" style={{ background: bg, borderColor: V2.line }}>
@@ -75,7 +75,7 @@ const FOOTER_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="max-w-6xl mx-auto mt-14 lg:mt-20 px-5 lg:px-8 py-6 border-t text-[13px]" style={{ borderColor: V2.line, color: V2.muted }}>
+    <footer className="max-w-[1900px] mx-auto mt-14 lg:mt-20 px-5 lg:px-10 2xl:px-14 py-6 border-t text-[13px]" style={{ borderColor: V2.line, color: V2.muted }}>
       <nav aria-label="Footer" className="flex flex-wrap gap-x-2 mb-3">
         {FOOTER_LINKS.map((l) => (
           <Link key={l.to} to={l.to} className="min-h-[44px] px-1.5 flex items-center font-bold" style={{ color: V2.ink }}>{l.label}</Link>

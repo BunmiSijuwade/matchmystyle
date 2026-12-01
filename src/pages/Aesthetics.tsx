@@ -15,7 +15,7 @@ export default function Aesthetics() {
     <div className="min-h-screen pb-24 md:pb-0" style={{ background: ED.page, color: ED.ink }}>
       <TopNav active="aesthetics" bg={ED.page} />
       <main>
-        <section className="max-w-6xl mx-auto px-5 lg:px-8 pt-10 lg:pt-16 pb-8">
+        <section className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 pt-10 lg:pt-16 pb-8">
           <div className="flex flex-wrap items-end justify-between gap-8">
             <div className="flex-1 min-w-0 basis-[520px] max-w-[720px]">
               <p className="m-0 mb-3 text-[14px] font-semibold" style={{ color: ED.accent }}>The MatchMyStyle aesthetics</p>
@@ -42,7 +42,7 @@ export default function Aesthetics() {
           </nav>
         </section>
 
-        <section className="max-w-6xl mx-auto px-5 lg:px-8 pb-20 grid gap-x-8 gap-y-16 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
+        <section className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 pb-20 grid gap-x-8 gap-y-16 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
           {AESTHETICS.map((a) => (
             <article key={a.slug} id={a.slug} aria-labelledby={`${a.slug}-name`} className="flex flex-col border-t pt-4 scroll-mt-6" style={{ borderColor: ED.ink }}>
               {a.image && (
@@ -73,7 +73,7 @@ export default function Aesthetics() {
         </section>
 
         <section style={{ background: ED.fill, color: "#FFFFFF" }}>
-          <div className="max-w-6xl mx-auto px-5 lg:px-8 py-16 flex flex-wrap items-center justify-between gap-8">
+          <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-16 flex flex-wrap items-center justify-between gap-8">
             <div className="flex-1 min-w-0 basis-[480px] max-w-[640px]">
               <h2 className="m-0 text-[36px] lg:text-[44px] leading-[1.05]" style={serif}>Not sure which one you are?</h2>
               <p className="mt-4 mb-0 text-[17px]" style={{ color: ED.hair }}>

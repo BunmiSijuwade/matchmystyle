@@ -19,7 +19,8 @@ import { INPUT_LIMITS } from "../../supabase/functions/_shared/rateLimit";
 import { shrinkImage } from "@/lib/shrinkImage";
 import { isRedesign, V2 } from "@/lib/redesign";
 import { TopNav, TabBar } from "@/components/v2/SiteNav";
-import { SeeItWork, WhatToExpect } from "@/components/analyzer/AnalyzerExample";
+import { WhatToExpect } from "@/components/analyzer/AnalyzerExample";
+import AnalyzingView from "@/components/analyzer/AnalyzingView";
 
 const ANALYZE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/analyze-outfit`;
 
@@ -200,7 +201,7 @@ const Analyzer = () => {
 
   return (
     <div className={`min-h-screen bg-background${redesign ? " theme-v2 mms-square pb-20 md:pb-0" : ""}`}>
-      {redesign ? <><TopNav active="match" wide /><TabBar active="match" /></> : <Navbar />}
+      {redesign ? <><TopNav active="match" /><TabBar active="match" /></> : <Navbar />}
       <Toaster />
       <div className={`${redesign ? "max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 pt-8 sm:pt-10" : "container max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28"} pb-16`}>
         {redesign && review ? (
@@ -232,7 +233,7 @@ const Analyzer = () => {
         </div>
 
         <div className="space-y-16 lg:space-y-20">
-        <div className="max-w-2xl mx-auto lg:max-w-none w-full space-y-4">
+        <div className={`max-w-2xl mx-auto lg:max-w-none w-full space-y-4${redesign && analyzing ? " hidden" : ""}`}>
           <div className="space-y-4">
 
             {/* Upload */}
@@ -295,11 +296,6 @@ const Analyzer = () => {
                       Change image
                     </button>
                   </div>
-                )}
-                {redesign && !filePreviewUrl && (
-                  <a href="#see-it-work" className="inline-flex items-center min-h-[44px] text-[14px] font-semibold underline underline-offset-4" style={{ color: V2.ink }}>
-                    See an example ↓
-                  </a>
                 )}
                 {fileError && (
                   <p role="alert" className="text-destructive text-sm flex items-center gap-1.5">
@@ -418,13 +414,13 @@ const Analyzer = () => {
 
           </div>
 
-          {analyzing && (
+          {analyzing && !redesign && (
             <div className="bg-card border border-border rounded-2xl p-12 text-center">
               <div className="w-16 h-16 rounded-full gradient-primary flex items-center justify-center mx-auto mb-6 shadow-brand">
                 <span className="text-primary-foreground text-2xl">✨</span>
               </div>
               <h2 className="text-lg font-medium mb-2 tracking-[-0.3px]">AI is analyzing...</h2>
-              <p className="text-muted-foreground text-sm">Gemini is identifying clothing items, colors, styles, and your look's aesthetic</p>
+              <p className="text-muted-foreground text-sm">Our AI is identifying clothing items, colors, styles and your look's aesthetic</p>
               <div className="mt-6 space-y-2">
                 {["Reading your photo...", "Spotting each piece...", "Finding your aesthetic...", "Pulling pieces in your size..."].map((step, i) => (
                   <div key={step} className={`flex items-center gap-2 text-sm transition-all duration-500 ${i <= analyzeStep ? "opacity-100 text-primary" : "opacity-30 text-muted-foreground"}`}>
@@ -453,12 +449,14 @@ const Analyzer = () => {
           )}
         </div>
 
-        <SeeItWork />
+        {redesign && analyzing && <AnalyzingView imageUrl={filePreviewUrl} step={analyzeStep} />}
         </div>
 
-        <div className="mt-14">
-          <WhatToExpect />
-        </div>
+        {!(redesign && analyzing) && (
+          <div className="mt-14">
+            <WhatToExpect />
+          </div>
+        )}
         </>)}
       </div>
     </div>

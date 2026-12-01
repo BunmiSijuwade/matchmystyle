@@ -8,7 +8,7 @@ import { Upload } from "lucide-react";
 import { TopNav, TabBar, SiteFooter } from "@/components/v2/SiteNav";
 import { composerTarget } from "@/lib/composerTarget";
 import HeroLoop from "@/components/home/v2/HeroLoop";
-import { MATCH_SIZE, OUTFIT, PIECES, TOTALS } from "@/components/home/v2/heroMatchData";
+import { MATCH_SIZE, OUTFIT, PIECE_IMG, PIECES, TOTALS } from "@/components/home/v2/heroMatchData";
 import { V2 } from "@/lib/redesign";
 import { ED, caps, loadHomeSerif } from "@/components/home/v2/editorial";
 
@@ -19,27 +19,29 @@ const HOW = [
 ];
 const display = { fontFamily: V2.display, fontWeight: 800, fontStretch: "115%" } as const;
 
-/** The real Nov 15 run's outfit photo with a numbered tag on each matched piece (from heroMatchData.ts). */
+/** The real Nov 15 run's outfit photo with a numbered tag on each matched piece (from heroMatchData.ts). On desktop
+ * the photo is smaller with numbers only, and a "What we matched" column lists each piece, its price and the total. */
 function HeroPhoto() {
   return (
-    <div>
-    <figure className="relative m-0 w-full aspect-[896/1200] max-h-[680px]" style={{ background: V2.sand }}>
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5 lg:items-stretch">
+    <figure className="relative m-0 w-full aspect-[896/1200] max-h-[680px] lg:aspect-auto lg:h-[620px] lg:max-h-none" style={{ background: V2.sand }}>
       <img src={OUTFIT} alt="Woman in a lilac fleece vest over a denim shirt, white tee and light jeans, holding a leopard clutch. Numbered tags name each matched piece."
-        className="w-full h-full object-cover block" />
+        className="w-full h-full object-cover block" style={{ objectPosition: "center 30%" }} />
       {PIECES.map((p, i) => {
         const right = p.dot[0] > 62;
         return (
-          <span key={p.name} aria-hidden="true" className={`absolute -translate-y-1/2 flex items-center gap-1.5 ${right ? "flex-row-reverse -translate-x-full" : ""}`}
+          <span key={p.name} aria-hidden="true" className={`absolute -translate-y-1/2 flex items-center gap-1.5 ${right ? "flex-row-reverse -translate-x-full lg:translate-x-0 lg:flex-row" : ""}`}
             style={{ left: `calc(${p.dot[0]}% ${right ? "+ 13px" : "- 13px"})`, top: `${p.dot[1]}%` }}>
             <span className="w-[26px] h-[26px] rounded-full bg-white border-2 flex items-center justify-center text-[11px] font-bold flex-shrink-0"
               style={{ borderColor: V2.red, color: V2.ink, fontVariantNumeric: "tabular-nums" }}>{i + 1}</span>
-            <span className="hidden sm:inline px-2 py-1 text-[10px] lg:text-[11px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap" style={{ background: V2.ink, color: V2.paper }}>{p.name}</span>
+            <span className="hidden sm:inline lg:hidden px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap" style={{ background: V2.ink, color: V2.paper }}>{p.name}</span>
           </span>
         );
       })}
-      <figcaption className="absolute left-0 bottom-0 bg-white px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.1em]" style={{ color: V2.ink }}>
+      <figcaption className="absolute left-0 bottom-0 lg:hidden bg-white px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.1em]" style={{ color: V2.ink }}>
         One real match · Size {MATCH_SIZE} · Mid {TOTALS.mid}
       </figcaption>
+      <span className="hidden lg:block absolute left-0 top-0 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em]" style={{ background: V2.ink, color: V2.paper }}>The photo</span>
     </figure>
     {/* Phones show numbers only on the photo, so the piece names are listed underneath. */}
     <ol className="sm:hidden list-none m-0 mt-3 p-0 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px]">
@@ -51,6 +53,25 @@ function HeroPhoto() {
         </li>
       ))}
     </ol>
+    <section aria-label="What we matched" className="hidden lg:flex flex-col border" style={{ borderColor: V2.ink }}>
+      <p className="m-0 px-3.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em]" style={{ background: V2.ink, color: V2.paper }}>What we matched · Size {MATCH_SIZE}</p>
+      <ol className="list-none m-0 p-0 flex-1 flex flex-col">
+        {PIECES.map((p, i) => (
+          <li key={p.name} className="flex-1 flex items-center gap-3 px-3.5 py-2 border-b" style={{ borderColor: V2.line }}>
+            <span aria-hidden="true" className="w-[22px] h-[22px] rounded-full border-2 flex items-center justify-center text-[10px] font-bold flex-shrink-0" style={{ borderColor: V2.red }}>{i + 1}</span>
+            <img src={`${PIECE_IMG}/${p.img}`} alt="" className="w-[52px] h-[60px] object-contain bg-white border flex-shrink-0" style={{ borderColor: V2.line }} loading="lazy" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-bold truncate">{p.name}</span>
+              <span className="text-[13px]" style={{ fontVariantNumeric: "tabular-nums" }}>{p.price}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="m-0 px-3.5 py-3 flex justify-between items-baseline">
+        <span className="text-[11px] font-bold uppercase tracking-[0.12em]">Mid total</span>
+        <span className="text-[22px]" style={{ fontFamily: V2.display, fontWeight: 800, fontStretch: "115%" }}>{TOTALS.mid}</span>
+      </p>
+    </section>
     </div>
   );
 }
@@ -84,13 +105,13 @@ export default function HomeV2() {
     <div className="min-h-screen pb-40 md:pb-28" style={{ background: ED.page, color: ED.ink }}>
       <TopNav active="home" bg={ED.page} />
 
-      <section className="max-w-6xl mx-auto px-5 lg:px-8 pt-8 pb-12 lg:pt-14 lg:pb-16 grid gap-10 lg:gap-12 lg:grid-cols-2 items-center">
+      <section className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 pt-8 pb-12 lg:pt-14 lg:pb-16 grid gap-10 lg:gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] items-center">
         <div className="flex flex-col gap-5 lg:gap-6">
           <p className="m-0 flex items-center gap-3">
             <span aria-hidden="true" className="block w-7 h-[3px]" style={{ background: V2.red }} />
             <span className="text-[12px] lg:text-[13px] font-semibold uppercase tracking-[0.16em]" style={{ color: V2.accent }}>Outfit finder</span>
           </p>
-          <h1 className="m-0 text-[38px] sm:text-[52px] lg:text-[56px] xl:text-[64px] leading-[0.98] tracking-[-0.01em] uppercase" style={display}>
+          <h1 className="m-0 max-w-[640px] text-[38px] sm:text-[52px] lg:text-[56px] xl:text-[64px] 2xl:text-[72px] leading-[0.98] tracking-[-0.01em] uppercase" style={display}>
             Saw the look? Shop it in your size.
           </h1>
           <p className="m-0 max-w-[34rem] text-[19px] lg:text-[22px] leading-[1.4] italic" style={{ fontFamily: V2.serif, color: V2.muted }}>
@@ -129,9 +150,9 @@ export default function HomeV2() {
       </section>
 
       <section className="border-t" style={{ borderColor: V2.line }} aria-labelledby="what-it-is">
-        <div className="max-w-6xl mx-auto px-5 lg:px-8 py-8 lg:py-12 grid gap-3 lg:gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-8 lg:py-12 grid gap-3 lg:gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <h2 id="what-it-is" className="m-0 text-[24px] lg:text-[34px] leading-[1.05] uppercase" style={display}>What MatchMyStyle is</h2>
-          <div className="flex flex-col gap-2 text-[16px] lg:text-[18px] leading-relaxed" style={{ color: V2.muted }}>
+          <div className="flex flex-col gap-2 max-w-[720px] text-[16px] lg:text-[18px] leading-relaxed" style={{ color: V2.muted }}>
             <p className="m-0">The outfits you see online are rarely linked.</p>
             <p className="m-0">When they are, the piece is out of budget or not in your size.</p>
             <p className="m-0 text-[19px] lg:text-[21px] italic" style={{ color: V2.ink, fontFamily: V2.serif }}>MatchMyStyle finds every piece and shows real matches you can buy in your size, new or secondhand.</p>
@@ -140,7 +161,7 @@ export default function HomeV2() {
       </section>
 
       <section id="how-it-works" className="border-y scroll-mt-6" style={{ borderColor: V2.line }} aria-label="How it works">
-        <ol className="max-w-6xl mx-auto px-5 lg:px-8 list-none m-0 grid sm:grid-cols-3">
+        <ol className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 list-none m-0 grid sm:grid-cols-3">
           {HOW.map((h, i) => (
             <li key={h.title} className={`py-7 lg:py-8 flex flex-col gap-2 sm:px-6 sm:first:pl-0 sm:last:pr-0 ${i ? "border-t sm:border-t-0 sm:border-l" : ""}`} style={{ borderColor: V2.line }}>
               <span className="text-[34px] leading-none" style={{ fontFamily: V2.serif }} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
@@ -152,7 +173,7 @@ export default function HomeV2() {
       </section>
 
       <section style={{ background: V2.ink, color: V2.paper }} aria-labelledby="phone-heading">
-        <div className="max-w-6xl mx-auto px-5 lg:px-8 py-14 lg:py-20 grid gap-10 lg:gap-14 lg:grid-cols-[minmax(0,1fr)_auto] items-center">
+        <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-14 lg:py-20 grid gap-10 lg:gap-14 lg:grid-cols-[minmax(0,1fr)_auto] items-center">
           <div className="flex flex-col gap-4 lg:gap-5">
             <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.16em]">On your phone</p>
             <h2 id="phone-heading" className="m-0 text-[32px] lg:text-[46px] leading-[1] uppercase" style={{ ...display, color: V2.paper }}>One photo in. A full look out.</h2>
