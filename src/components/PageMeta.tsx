@@ -21,6 +21,11 @@ const PAGES: Record<string, Meta> = {
     description:
       "Tell the concierge what you're dressing for and get a full look built from real products, with swaps, budgets and a shareable look card.",
   },
+  "/aesthetics": {
+    title: "Style aesthetics guide | MatchMyStyle",
+    description:
+      "Twelve New York aesthetics, from Brownstone Minimal to Bushwick Experimental: what each one is, its signature pieces and how to wear it.",
+  },
   "/profile": {
     title: "My Profile and Sizes | MatchMyStyle",
     description:

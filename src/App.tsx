@@ -10,6 +10,7 @@ import Analyzer from "./pages/Analyzer";
 import Results from "./pages/Results";
 import NotFound from "./pages/NotFound";
 import Concierge from "./pages/Concierge";
+import Aesthetics from "./pages/Aesthetics";
 import { About, Privacy, Terms } from "./pages/InfoPages";
 import ScrollToHash from "./components/v2/ScrollToHash";
 import PageMeta from "./components/PageMeta";
@@ -34,6 +35,7 @@ const App = () => (
             <Route path="/results" element={<Results />} />
             <Route path="/results/:analysisId" element={<Results />} />
             <Route path="/concierge" element={<Concierge />} />
+            <Route path="/aesthetics" element={<Aesthetics />} />
             <Route path="/about" element={<About />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />

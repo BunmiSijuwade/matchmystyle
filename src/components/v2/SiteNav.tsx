@@ -1,15 +1,16 @@
 // Redesign navigation: a top bar (links on desktop) and a phone tab bar. Shown only with the redesign switch on.
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Home, PlusCircle, MessageSquare, Shirt } from "lucide-react";
+import { Home, PlusCircle, MessageSquare, Shirt, Sparkles } from "lucide-react";
 import { loadRedesignFont, V2 } from "@/lib/redesign";
 
-export type NavKey = "home" | "match" | "concierge" | "closet";
+export type NavKey = "home" | "match" | "concierge" | "aesthetics" | "closet";
 
 const TABS: { key: NavKey; to: string; label: string; Icon: typeof Home }[] = [
   { key: "home", to: "/", label: "Home", Icon: Home },
   { key: "match", to: "/analyzer", label: "Match", Icon: PlusCircle },
   { key: "concierge", to: "/concierge", label: "Concierge", Icon: MessageSquare },
+  { key: "aesthetics", to: "/aesthetics", label: "Aesthetics", Icon: Sparkles },
   { key: "closet", to: "/profile", label: "Closet", Icon: Shirt },
 ];
 
@@ -47,7 +48,7 @@ export function TopNav({ active, bg = V2.paper }: { active: NavKey; bg?: string 
 
 export function TabBar({ active }: { active: NavKey }) {
   return (
-    <nav aria-label="Main" className="md:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t"
+    <nav aria-label="Main" className="md:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t"
       style={{ background: V2.card, borderColor: V2.line, paddingBottom: "env(safe-area-inset-bottom)" }}>
       {TABS.map(({ key, to, label, Icon }) => {
         const on = key === active;
