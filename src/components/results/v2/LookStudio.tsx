@@ -85,6 +85,23 @@ export default function LookStudio(p: LookStudioProps) {
     if (scroll) setTimeout(() => document.getElementById("piece-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   };
 
+  const [toast, setToast] = useState<{ text: string; undo: (() => void) | null } | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+  /** Swap from the options grid, with a short Undo that puts the previous product back. */
+  const swapWithUndo = (piece: StudioPiece, product: CatalogProduct) => {
+    const prev = piece.product;
+    p.onUse(piece.item.id, product);
+    const t = productTier(p, piece.item.id, product);
+    setToast({
+      text: `Swapped in ${t ? `a ${TIER_NAMES[t]} ` : "a new "}${piece.item.category.toLowerCase()}`,
+      undo: prev ? () => p.onUse(piece.item.id, prev) : null,
+    });
+  };
+
   const matchesOf = (id: string) => p.liveState[id]?.matches;
   /** Which price range a piece's product comes from; null when it came from More options. */
   const tierOf = (x: StudioPiece): ShopTier | null => {
@@ -135,7 +152,7 @@ export default function LookStudio(p: LookStudioProps) {
   const board = (
     <div style={{ background: V2.sand }}>
       {onBoard.length ? (
-        <div className="relative h-[420px] lg:h-[480px]">
+        <div className="relative h-[420px] lg:h-[560px] xl:h-[660px]">
           {onBoard.map((x, i) => {
             const s = SPOTS[i];
             const on = sel?.item.id === x.item.id;
@@ -215,15 +232,6 @@ export default function LookStudio(p: LookStudioProps) {
     </div>
   );
 
-  const actions = !vintage && (
-    <div className="hidden lg:flex gap-2.5 mt-4">
-      <button onClick={p.onShop} disabled={!bought.length} className="flex-1 min-h-[56px] px-7 text-white text-[14px] font-bold uppercase tracking-[0.1em] inline-flex items-center justify-center gap-2 disabled:opacity-50" style={{ background: V2.fill }}>
-        {shopLabel} · {p.running(p.tier)}
-      </button>
-      <button onClick={p.onCard} disabled={!bought.length} className="min-h-[56px] px-6 border-[1.5px] text-[14px] font-bold uppercase tracking-[0.1em] disabled:opacity-50" style={{ borderColor: V2.ink }}>Look card</button>
-    </div>
-  );
-
   const concierge = (
     <section className="mt-6 p-4 border" style={{ background: V2.sand, borderColor: V2.line }}>
       <h2 className="text-[18px] uppercase" style={display}>Refine it with the concierge</h2>
@@ -239,7 +247,7 @@ export default function LookStudio(p: LookStudioProps) {
 
   return (
     <div className="min-h-screen" style={{ background: V2.paper, color: V2.ink }}>
-      <div className="max-w-6xl mx-auto px-5 lg:px-8 pt-24 sm:pt-28 pb-40 lg:pb-16">
+      <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 pt-24 sm:pt-28 pb-40 lg:pb-16">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="flex items-end gap-4">
             {p.imageUrl && (
@@ -290,12 +298,11 @@ export default function LookStudio(p: LookStudioProps) {
           )}
 
           {/* Left: the board and the picked piece */}
-          <div className="lg:w-[500px] lg:flex-shrink-0">
+          <div className="lg:w-[44%] lg:max-w-[760px] lg:flex-shrink-0">
             {stage}
             {strip}
             {!vintage && sel && <PiecePanel key={sel.item.id} piece={sel} p={p} onClose={() => setSelId(null)} />}
             {totals}
-            {actions}
             {concierge}
           </div>
 
@@ -336,7 +343,35 @@ export default function LookStudio(p: LookStudioProps) {
             <div className="mt-8">{p.footer}</div>
           </div>
         </div>
+
+        {!vintage && all.length > 0 && <AllOptions pieces={shown} p={p} onSwap={swapWithUndo} />}
       </div>
+
+      {/* Desktop: the total and Shop stay pinned to the bottom of the screen while you browse options. */}
+      {!vintage && (
+        <div className="hidden lg:block sticky bottom-0 z-30 border-t" style={{ background: V2.card, borderColor: V2.ink, boxShadow: "0 -6px 20px rgba(10,30,50,0.08)" }}>
+          <div className="max-w-[1900px] mx-auto px-10 2xl:px-14 py-3.5 flex items-center justify-between gap-6">
+            <div className="min-w-0">
+              <p className={label} style={{ color: V2.muted }}>{lookName} · {bought.length} {bought.length === 1 ? "piece" : "pieces"}{bought.length ? ` · ${mixLine}` : ""}</p>
+              <p className="text-[24px] leading-tight" style={{ ...display, fontStretch: "115%" }}>{p.running(p.tier)}</p>
+            </div>
+            <div className="flex gap-2.5 flex-shrink-0">
+              <button onClick={p.onCard} disabled={!bought.length} className="min-h-[52px] px-5 border-[1.5px] text-[13px] font-bold uppercase tracking-[0.1em] disabled:opacity-50" style={{ borderColor: V2.ink }}>Look card</button>
+              <button onClick={p.onShop} disabled={!bought.length} className="min-h-[52px] px-7 text-white text-[13px] font-bold uppercase tracking-[0.12em] disabled:opacity-50" style={{ background: V2.fill }}>{shopLabel}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div role="status" className="fixed z-50 right-4 lg:right-10 bottom-[96px] lg:bottom-[104px] flex items-center gap-4 px-4 py-3 text-[14px] max-w-[calc(100vw-32px)]"
+          style={{ background: V2.ink, color: V2.paper, boxShadow: "0 6px 20px rgba(10,30,50,0.25)" }}>
+          <span className="truncate">{toast.text}</span>
+          {toast.undo && (
+            <button onClick={() => { toast.undo?.(); setToast(null); }} className="min-h-[40px] px-3 border text-[12px] font-bold uppercase tracking-[0.1em] flex-shrink-0" style={{ borderColor: V2.paper }}>Undo</button>
+          )}
+        </div>
+      )}
 
       {/* Phone bottom bar */}
       {!vintage && (
@@ -353,23 +388,135 @@ export default function LookStudio(p: LookStudioProps) {
   );
 }
 
-/** The picked piece: pick your price, more options, remove / add back. */
-function PiecePanel({ piece, p, onClose }: { piece: StudioPiece; p: LookStudioProps; onClose: () => void }) {
-  const { item, product, removed, status } = piece;
-  const matches = p.liveState[item.id]?.matches;
-  const extra = p.more[item.id];
-  // One row of options, not split by price range: what's in the look first, then the best matches from every
-  // range (and any More options results), cheapest first.
+/** Desktop and phone: every piece's options as product tiles, one row per piece, so you can mix price ranges
+ * piece by piece. Same products and the same onUse as the picked-piece panel, nothing new is fetched unless you
+ * tap More options. */
+function AllOptions({ pieces, p, onSwap }: { pieces: StudioPiece[]; p: LookStudioProps; onSwap: (piece: StudioPiece, product: CatalogProduct) => void }) {
+  const [only, setOnly] = useState<string | null>(null);
+  const rows = pieces.filter((x) => x.status !== "loading" || x.product);
+  if (!rows.length) return null;
+  const visible = only ? rows.filter((x) => x.item.id === only) : rows;
+  const chip = (on: boolean) => (on ? { background: V2.ink, color: V2.paper, borderColor: V2.ink } : { background: V2.card, color: V2.ink, borderColor: V2.ink });
+  return (
+    <section aria-labelledby="all-options" className="mt-14 lg:mt-20 border-t pt-5" style={{ borderColor: V2.ink }}>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h2 id="all-options" className="text-[24px] lg:text-[28px] uppercase leading-none" style={{ ...display, fontStretch: "115%" }}>More options for each piece</h2>
+          <p className="mt-2 text-[17px] italic" style={{ color: V2.muted, fontFamily: V2.serif }}>
+            Every price range in one row, cheapest first. Use this swaps it into your look. Green means it costs less.
+          </p>
+        </div>
+        <div role="group" aria-label="Show options for" className="flex flex-wrap gap-2">
+          <button onClick={() => setOnly(null)} aria-pressed={!only} className="min-h-[44px] px-4 border text-[13px] font-bold" style={chip(!only)}>All pieces</button>
+          {rows.map((x) => (
+            <button key={x.item.id} onClick={() => setOnly(x.item.id)} aria-pressed={only === x.item.id} className="min-h-[44px] px-4 border text-[13px] font-bold" style={chip(only === x.item.id)}>
+              {x.item.category}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {visible.map((x) => {
+        const options = optionPool(x, p);
+        const extra = p.more[x.item.id];
+        const current = x.removed ? null : x.product;
+        return (
+          <div key={x.item.id} className="mt-9">
+            <div className="flex items-baseline justify-between gap-3 border-b pb-2" style={{ borderColor: V2.line }}>
+              <h3 className="text-[15px] font-extrabold uppercase tracking-[0.1em]">
+                {x.item.category} <span className="font-medium normal-case tracking-normal" style={{ color: V2.muted }}>· {options.length} {options.length === 1 ? "option" : "options"}{x.removed ? " · off your look" : ""}</span>
+              </h3>
+              {extra?.status !== "done" && (
+                <button onClick={() => p.onMore(x.item, options.map((o) => o.key))} disabled={extra?.status === "loading"} aria-label={`More ${x.item.category.toLowerCase()} options`}
+                  className="min-h-[44px] text-[13px] font-bold underline underline-offset-4 inline-flex items-center gap-1.5 disabled:opacity-60" style={{ color: V2.ink }}>
+                  {extra?.status === "loading" ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />Finding more</> : "More options"}
+                </button>
+              )}
+            </div>
+            {extra?.status === "error" && <p role="alert" className="mt-2 text-[13px]" style={{ color: V2.redInk }}>Couldn't load more. Try again.</p>}
+            {options.length ? (
+              <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-x-4 gap-y-7">
+                {options.map((o) => (
+                  <OptionTile key={o.key} piece={x} product={o} current={current} p={p} onUse={() => onSwap(x, o)} />
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 text-[14px]" style={{ color: V2.muted }}>No matches in your size yet. Try More options or the concierge.</p>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+/** A product tile in the options grid: tier, store, name, price, the difference from your pick, fit note. */
+function OptionTile({ piece, product, current, p, onUse }: { piece: StudioPiece; product: CatalogProduct; current: CatalogProduct | null; p: LookStudioProps; onUse: () => void }) {
+  const on = current?.key === product.key;
+  const tier = productTier(p, piece.item.id, product);
+  const tierText = tier ? TIER_NAMES[tier] : "More options";
+  const diff = current && !on ? majorAmount(product.price) - majorAmount(current.price) : 0;
+  const diffText = diff ? `${diff < 0 ? "−" : "+"}${usd(Math.abs(diff))}` : "";
+  const note = p.sizeNoteFor(product, piece.item);
+  return (
+    <div className="flex flex-col min-w-0" style={on ? { outline: `2px solid ${V2.ink}`, outlineOffset: 4 } : undefined}>
+      <div className="relative aspect-[4/5] bg-white border" style={{ borderColor: V2.line }}>
+        <img src={product.imageUrl} alt="" className="w-full h-full object-contain" loading="lazy" />
+        <span className="absolute left-2 top-2 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em]"
+          style={on ? { background: V2.ink, color: V2.paper } : { background: V2.card, color: V2.ink, border: `1px solid ${V2.line}` }}>
+          {on ? `In your look · ${tierText}` : tierText}
+        </span>
+      </div>
+      {product.merchantName && <span className="block text-[11px] font-bold uppercase tracking-[0.1em] mt-2 truncate" style={{ color: V2.muted }}>{product.merchantName}</span>}
+      <span className="block text-[14px] font-bold leading-snug mt-0.5 line-clamp-2">{product.title}</span>
+      <span className="block text-[14px] mt-0.5">
+        {formatPrice(product.price)}
+        {diffText && <span className="ml-1.5 font-bold" style={{ color: diff < 0 ? V2.vintage : V2.ink }}>{diffText}</span>}
+      </span>
+      {note && <span className="block text-[12px] mt-0.5 truncate" style={{ color: V2.muted }}>{note}</span>}
+      {on ? (
+        <a href={product.productUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${product.title} at the store`}
+          className="mt-2.5 min-h-[44px] border-[1.5px] text-[12px] font-bold uppercase tracking-[0.1em] inline-flex items-center justify-center" style={{ borderColor: V2.ink, color: V2.ink }}>
+          Shop
+        </a>
+      ) : (
+        <button onClick={onUse} aria-label={`Use ${product.title} for the ${piece.item.category.toLowerCase()}`}
+          className="mt-2.5 min-h-[44px] text-[12px] font-bold uppercase tracking-[0.1em]" style={{ background: V2.fill, color: V2.paper }}>
+          Use this
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** One row of options for a piece, not split by price range: what's in the look first, then the best matches
+ * from every range (and any More options results), cheapest first. Only products the catalog returned. */
+function optionPool(piece: StudioPiece, p: LookStudioProps): CatalogProduct[] {
+  const matches = p.liveState[piece.item.id]?.matches;
+  const extra = p.more[piece.item.id];
   const pool: CatalogProduct[] = [];
   const seen = new Set<string>();
   const add = (x: CatalogProduct | null | undefined) => { if (x && !seen.has(x.key)) { seen.add(x.key); pool.push(x); } };
-  add(product);
+  add(piece.product);
   const others: CatalogProduct[] = [
     ...SHOP_TIERS.flatMap((t) => (matches?.[t] ?? []).slice(0, 2)),
     ...(extra?.status === "done" ? extra.products : []),
   ].sort((a, b) => majorAmount(a.price) - majorAmount(b.price));
   others.forEach(add);
-  const options = pool.slice(0, extra?.status === "done" ? 12 : 6);
+  return pool.slice(0, extra?.status === "done" ? 12 : 6);
+}
+
+/** Which price range a product came from for this piece; null when it came from More options. */
+function productTier(p: LookStudioProps, itemId: string, product: CatalogProduct): ShopTier | null {
+  const m = p.liveState[itemId]?.matches;
+  return SHOP_TIERS.find((t) => m?.[t]?.some((k) => k.key === product.key)) ?? null;
+}
+
+/** The picked piece: pick your price, more options, remove / add back. */
+function PiecePanel({ piece, p, onClose }: { piece: StudioPiece; p: LookStudioProps; onClose: () => void }) {
+  const { item, product, removed, status } = piece;
+  const extra = p.more[item.id];
+  const options = optionPool(piece, p);
   const shownKeys = options.map((x) => x.key);
   const note = product ? p.sizeNoteFor(product, item) : null;
   const loadMore = () => p.onMore(item, shownKeys);
@@ -444,9 +591,9 @@ function PieceRow({ piece, p, tier, onPick }: { piece: StudioPiece; p: LookStudi
   return (
     <div id={`layer-${item.id}`} className="py-3.5 border-b flex gap-3 items-center scroll-mt-24" style={{ borderColor: V2.line }}>
       {product && !removed ? (
-        <img src={product.imageUrl} alt="" className="w-14 h-14 object-contain bg-white border flex-shrink-0" style={{ borderColor: V2.line }} loading="lazy" />
+        <img src={product.imageUrl} alt="" className="w-14 h-14 lg:w-20 lg:h-20 object-contain bg-white border flex-shrink-0" style={{ borderColor: V2.line }} loading="lazy" />
       ) : (
-        <span className={`w-14 h-14 flex-shrink-0 ${status === "loading" && !removed ? "animate-pulse" : ""}`} style={{ background: V2.sand, opacity: removed ? 0.5 : 1 }} />
+        <span className={`w-14 h-14 lg:w-20 lg:h-20 flex-shrink-0 ${status === "loading" && !removed ? "animate-pulse" : ""}`} style={{ background: V2.sand, opacity: removed ? 0.5 : 1 }} />
       )}
       <div className="flex-1 min-w-0">
         <p className="text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: V2.muted }}>

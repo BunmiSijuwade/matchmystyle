@@ -200,9 +200,9 @@ const Analyzer = () => {
 
   return (
     <div className={`min-h-screen bg-background${redesign ? " theme-v2 mms-square pb-20 md:pb-0" : ""}`}>
-      {redesign ? <><TopNav active="match" /><TabBar active="match" /></> : <Navbar />}
+      {redesign ? <><TopNav active="match" wide /><TabBar active="match" /></> : <Navbar />}
       <Toaster />
-      <div className={`container max-w-6xl mx-auto px-4 sm:px-6 pb-16 ${redesign ? "pt-8 sm:pt-10" : "pt-24 sm:pt-28"}`}>
+      <div className={`${redesign ? "max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 pt-8 sm:pt-10" : "container max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28"} pb-16`}>
         {redesign && review ? (
           <ReviewPieces items={review.items} imageUrl={review.imageUrl} initialSize={pickedSize}
             onBack={() => { setReview(null); setFilePreviewUrl(null); setUploadedFile(null); }}
@@ -231,8 +231,8 @@ const Analyzer = () => {
           </p>
         </div>
 
-        <div className="lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-8 lg:items-start space-y-12 lg:space-y-0">
-        <div className="max-w-2xl mx-auto lg:mx-0 lg:max-w-none w-full space-y-4">
+        <div className="space-y-16 lg:space-y-20">
+        <div className="max-w-2xl mx-auto lg:max-w-none w-full space-y-4">
           <div className="space-y-4">
 
             {/* Upload */}
@@ -243,7 +243,7 @@ const Analyzer = () => {
                     onDragLeave={() => setDragOver(false)}
                     onDrop={handleDrop}
                     onClick={() => fileInputRef.current?.click()}
-                    className={`rounded-2xl border-2 border-dashed p-10 sm:p-16 text-center cursor-pointer transition-all duration-300 min-h-[240px] flex flex-col items-center justify-center ${
+                    className={`rounded-2xl border-2 border-dashed p-10 sm:p-16 text-center cursor-pointer transition-all duration-300 min-h-[240px] lg:min-h-[340px] flex flex-col items-center justify-center ${
                       dragOver
                         ? "border-primary bg-muted"
                         : `${redesign ? "border-muted-foreground/50" : "border-[hsl(28,18%,78%)]"} bg-muted/50 hover:border-primary hover:bg-muted`
@@ -295,6 +295,11 @@ const Analyzer = () => {
                       Change image
                     </button>
                   </div>
+                )}
+                {redesign && !filePreviewUrl && (
+                  <a href="#see-it-work" className="inline-flex items-center min-h-[44px] text-[14px] font-semibold underline underline-offset-4" style={{ color: V2.ink }}>
+                    See an example ↓
+                  </a>
                 )}
                 {fileError && (
                   <p role="alert" className="text-destructive text-sm flex items-center gap-1.5">

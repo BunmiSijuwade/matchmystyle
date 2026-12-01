@@ -55,10 +55,10 @@ export default function ReviewPieces({ items, imageUrl, initialSize, onBack, onC
         })}
       </ol>
 
-      <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 lg:items-start">
-        <figure className="m-0 lg:w-[46%] flex flex-col gap-2">
+      <div className="flex flex-col lg:flex-row gap-8 lg:gap-14 lg:items-start">
+        <figure className="m-0 lg:w-[45%] lg:max-w-[760px] flex-shrink-0 flex flex-col gap-2">
           {imageUrl ? (
-            <img src={imageUrl} alt="Your uploaded outfit photo" className="w-full max-h-[620px] object-cover" style={{ background: V2.sand }} />
+            <img src={imageUrl} alt="Your uploaded outfit photo" className="w-full aspect-[4/5] max-h-[720px] object-cover" style={{ background: V2.sand, objectPosition: "center 30%" }} />
           ) : (
             <div className="aspect-[4/5]" style={{ background: V2.sand }} />
           )}
@@ -81,7 +81,7 @@ export default function ReviewPieces({ items, imageUrl, initialSize, onBack, onC
             </p>
           </div>
 
-          <fieldset className="m-0 p-0 border-0 border-t" style={{ borderColor: V2.line }}>
+          <fieldset className="m-0 p-0 border-0 border-t xl:grid xl:grid-cols-2 xl:gap-x-8" style={{ borderColor: V2.line }}>
             <legend className="sr-only">Pieces to shop</legend>
             {items.map((item, i) => (
               <label key={item.id} className="min-h-[60px] py-2.5 flex items-center gap-3.5 border-b cursor-pointer" style={{ borderColor: V2.line }}>

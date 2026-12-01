@@ -117,6 +117,26 @@ describe("LookStudio", () => {
     expect(props.onUse).toHaveBeenCalledWith("c", coatAlt);
   });
 
+  it("lays out every piece's options as tiles, with the price difference and an undo after a swap", () => {
+    const props = setup();
+    expect(screen.getByRole("heading", { name: "More options for each piece" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open Camel coat at the store" })).toBeTruthy();
+    expect(screen.getByText("+$69")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Use Dark wool coat for the coat" }));
+    expect(props.onUse).toHaveBeenCalledWith("c", coatAlt);
+    expect(screen.getByRole("status").textContent).toContain("Swapped in a Mid coat");
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(props.onUse).toHaveBeenLastCalledWith("c", coatPick);
+  });
+
+  it("filters the options to one piece and asks for more of that piece", () => {
+    const props = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Top" }));
+    expect(screen.queryByRole("button", { name: "Use Dark wool coat for the coat" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "More top options" }));
+    expect(props.onMore).toHaveBeenCalledWith(top, ["t1"]);
+  });
+
   it("shows Your mix once pieces come from different price ranges", () => {
     setup({}, [
       { item: coat, status: "done", product: coatAlt, fromTier: null, removed: false, swapped: true },

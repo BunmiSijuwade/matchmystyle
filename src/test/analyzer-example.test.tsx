@@ -23,7 +23,7 @@ describe("Analyzer page: find clothes from a picture", () => {
     expect(screen.getByRole("button", { name: "Choose a photo" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "See it work" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "What to expect" })).toBeTruthy();
-    expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(EXAMPLE_RUN.pieces.length);
+    expect(screen.getByText(`${EXAMPLE_RUN.pieces.length} pieces · Mid $${EXAMPLE_RUN.totals.midRange}`)).toBeTruthy();
   });
 
   it("has no link option: upload only", () => {
