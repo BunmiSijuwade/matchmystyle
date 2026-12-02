@@ -17,17 +17,18 @@ export type Database = {
       mcp_style_cache: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           key: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data: Json
+          data: NonNullable<Json>
           key: string
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           key?: string
         }
         Relationships: []
@@ -38,6 +39,7 @@ export type Database = {
           count: number
           key: string
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           count?: number
