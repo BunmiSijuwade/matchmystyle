@@ -5,6 +5,10 @@ import GradientButton from "@/components/GradientButton";
 import { isRedesign } from "@/lib/redesign";
 import { TopNav, TabBar } from "@/components/v2/SiteNav";
 import ClosetHeader from "@/components/profile/v2/ClosetHeader";
+import SavedLooks from "@/components/profile/v2/SavedLooks";
+import { useSearchParams } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { syncSizes } from "@/lib/savedLooks";
 
 interface Measurements {
   height: string;
@@ -37,9 +41,13 @@ const Profile = () => {
   const [redesign] = useState(() => isRedesign());
   const [measurements, setMeasurements] = useState<Measurements>(loadSaved);
   const [saved, setSaved] = useState(false);
+  const [params] = useSearchParams();
+  const justSaved = params.get("saved") === "1" ? "1" : params.get("saved") === "0" ? "0" : null;
 
   const handleSave = () => {
     localStorage.setItem("matchmystyle_profile", JSON.stringify(measurements));
+    // Signed in: the sizes follow the account too.
+    supabase.auth.getSession().then(({ data }) => { if (data.session) syncSizes().catch(() => {}); });
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
   };
@@ -61,7 +69,7 @@ const Profile = () => {
     <div className={`min-h-screen bg-background${redesign ? " theme-v2 pb-20 md:pb-0" : ""}`}>
       {redesign ? <><TopNav active="closet" /><TabBar active="closet" /></> : <Navbar />}
       <div className={`container mx-auto px-4 sm:px-6 pb-16 max-w-2xl ${redesign ? "pt-8 sm:pt-10" : "pt-24 sm:pt-28"}`}>
-        {redesign ? <ClosetHeader /> : (
+        {redesign ? <><ClosetHeader /><SavedLooks justSaved={justSaved} /></> : (
           <>
         {/* Header */}
         <div className="mb-10 text-center">

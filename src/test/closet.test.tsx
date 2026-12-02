@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 
 vi.mock("@/components/Navbar", () => ({ default: () => null }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: async () => ({ data: { session: null } }) } } }));
+vi.mock("@/lib/auth", () => ({ useSession: () => null, signOut: vi.fn(), sendEmailLink: vi.fn() }));
 
 const analysis = { aesthetics: [] as { name: string; role: "primary" | "secondary"; weight: number; evidence: string[] }[], items: null as unknown };
 vi.mock("@/contexts/AnalysisContext", () => ({ useAnalysis: () => analysis }));

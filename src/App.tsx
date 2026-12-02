@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AnalysisProvider } from "@/contexts/AnalysisContext";
+import AuthSync from "@/components/auth/AuthSync";
 import Index from "./pages/Index";
 import Profile from "./pages/Profile";
 import Analyzer from "./pages/Analyzer";
@@ -28,6 +29,7 @@ const App = () => (
         <PageMeta />
         <ScrollToHash />
         <AnalysisProvider>
+          <AuthSync />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/profile" element={<Profile />} />

@@ -17,6 +17,10 @@ import { CATALOG_GENDER, formatPrice, majorAmount, readProfileSize, searchCatalo
 import { getSizeRecommendation, brandFitNote, type UserMeasurements } from "@/services/sizingService";
 import { isRedesign } from "@/lib/redesign";
 import LookStudio from "@/components/results/v2/LookStudio";
+import SignUpSheet from "@/components/auth/SignUpSheet";
+import type { SaveState } from "@/components/results/v2/SaveAsk";
+import { useSession } from "@/lib/auth";
+import { saveLook, snapshotLook, type LookSnapshot, type SavedTier } from "@/lib/savedLooks";
 
 const ANALYZE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/analyze-outfit`;
 const SERIF = { fontFamily: '"Instrument Serif", Georgia, serif', fontWeight: 400 } as const;
@@ -177,6 +181,13 @@ const Results = () => {
     reanalyze(checked);
   }, [originalItems, originalAesthetics, originalSummary, imageUrl, imagePayload, setAnalysis, toast, reanalyze]);
 
+  // Save this look (see onSave below). Hooks sit above the early return.
+  const session = useSession();
+  const [saveStatus, setSaveStatus] = useState<Exclude<SaveState, "signedOut">>("idle");
+  const [saveDismissed, setSaveDismissed] = useState(() => { try { return sessionStorage.getItem("mms_save_ask_dismissed") === "1"; } catch { return false; } });
+  const [signUp, setSignUp] = useState<LookSnapshot | null>(null);
+  useEffect(() => { setSaveStatus("idle"); }, [tier, overrides, items]);
+
   if (!items || items.length === 0) return null;
 
   const primary = aesthetics.find((a) => a.role === "primary") ?? aesthetics[0];
@@ -310,6 +321,22 @@ const Results = () => {
         </DrawerContent>
       </Drawer>
   );
+  // Save this look: signed in saves straight away; signed out opens the light sign-up, which keeps the look
+  // waiting and saves it once they're back (AuthSync).
+  const onSave = async (look: { name: string; tier: SavedTier }) => {
+    const snapshot = current ? snapshotLook({ pieces: current, name: look.name, tier: look.tier, aesthetic: info?.name ?? null, sizeFor: (item) => sizeForItem(item, lookPrefs.sizes, size) }) : null;
+    if (!snapshot) return;
+    if (!session) { setSignUp(snapshot); return; }
+    setSaveStatus("saving");
+    const res = await saveLook(snapshot);
+    setSaveStatus("id" in res ? "saved" : "error");
+  };
+  const dismissSave = () => {
+    setSaveDismissed(true);
+    try { sessionStorage.setItem("mms_save_ask_dismissed", "1"); } catch { /* ignore */ }
+  };
+  const saveState: SaveState | undefined = session === undefined ? undefined : session ? saveStatus : "signedOut";
+
   const cardDialog = cardOpen ? <LookCardDialog open={cardOpen} onOpenChange={setCardOpen} input={cardInput} occasion={null} /> : null;
 
   if (redesign) {
@@ -358,7 +385,12 @@ const Results = () => {
           }
           vintagePlatforms={VINTAGE_PLATFORMS}
           footer={aesthetics.length > 0 ? <ShopAesthetic aesthetics={aesthetics} /> : null}
+          saveState={saveState}
+          saveDismissed={saveDismissed}
+          onSave={onSave}
+          onDismissSave={dismissSave}
         />
+        <SignUpSheet open={!!signUp} onOpenChange={(o) => { if (!o) setSignUp(null); }} snapshot={signUp} />
         {shopSheet}
         {cardDialog}
       </>

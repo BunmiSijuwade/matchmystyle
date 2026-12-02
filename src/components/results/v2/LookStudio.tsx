@@ -12,6 +12,8 @@ import type { DetectedItem, LookTier } from "@/contexts/AnalysisContext";
 import { PRICE_TIERS, type LiveMatchState } from "@/hooks/useLiveMatches";
 import { formatPrice, majorAmount, type CatalogProduct } from "@/lib/shopCatalog";
 import { loadRedesignFont, V2 } from "@/lib/redesign";
+import SaveAsk, { type SaveState } from "@/components/results/v2/SaveAsk";
+import type { SavedTier } from "@/lib/savedLooks";
 
 export type StudioPiece = LookPiece & { removed: boolean; swapped: boolean };
 type View = "board" | "ai" | "original";
@@ -45,6 +47,11 @@ export interface LookStudioProps {
   profileToggle: ReactNode;
   vintagePlatforms: { name: string; url: (q: string) => string }[];
   footer: ReactNode;
+  /** Save / soft sign-up ask. Left out, nothing is shown (e.g. in tests of other parts). */
+  saveState?: SaveState;
+  saveDismissed?: boolean;
+  onSave?: (look: { name: string; tier: SavedTier }) => void;
+  onDismissSave?: () => void;
 }
 
 // The board: pieces laid out in layers, slightly tilted, back to front (as % of the board).
@@ -145,6 +152,11 @@ export default function LookStudio(p: LookStudioProps) {
   ];
   const lookName = current === "mix" ? "Your mix" : current === "vintage" ? "Vintage finds" : `The ${TIER_NAMES[current]} look`;
   const shopLabel = current === "mix" ? "Shop your mix" : "Shop the full look";
+  // The ask comes only after there's a result to keep.
+  const showSave = !!p.saveState && !!p.onSave && !vintage && bought.length > 0 && !(p.saveState === "signedOut" && p.saveDismissed);
+  const saveAsk = (layout: "card" | "band") => showSave && (
+    <SaveAsk state={p.saveState!} layout={layout} onSave={() => p.onSave!({ name: lookName, tier: current })} onDismiss={() => p.onDismissSave?.()} />
+  );
 
   // Tier labels only matter once tiers are mixed; in a one-tier look they'd all say the same thing.
   const showTier = current === "mix";
@@ -303,6 +315,7 @@ export default function LookStudio(p: LookStudioProps) {
             {strip}
             {!vintage && sel && <PiecePanel key={sel.item.id} piece={sel} p={p} onClose={() => setSelId(null)} />}
             {totals}
+            <div className="lg:hidden">{saveAsk("card")}</div>
             {concierge}
           </div>
 
@@ -343,6 +356,8 @@ export default function LookStudio(p: LookStudioProps) {
             <div className="mt-8">{p.footer}</div>
           </div>
         </div>
+
+        <div className="hidden lg:block">{saveAsk("band")}</div>
 
         {!vintage && all.length > 0 && <AllOptions pieces={shown} p={p} onSwap={swapWithUndo} />}
       </div>

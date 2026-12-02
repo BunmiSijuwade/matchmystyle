@@ -54,13 +54,15 @@ export function Privacy() {
       <H2>Photos and descriptions</H2>
       <p>When you add a photo or describe a look, it is sent to our analysis service, which uses an AI model to identify the clothing. We don't save your photo to a database or file storage. The results are kept in your browser for the session.</p>
       <H2>Measurements and preferences</H2>
-      <p>Measurements you add in Closet, your Concierge conversation and recent searches are saved in your browser's local storage on your device. They are not tied to an account. Clearing your browser data removes them.</p>
+      <p>Measurements you add in Closet, your Concierge conversation and recent searches are saved in your browser's local storage on your device. If you sign in, your sizes are also saved to your account so they follow you to other devices.</p>
+      <H2>Accounts and saved looks</H2>
+      <p>An account is optional. You only need one to save looks. When you sign in with an email link, we keep your email address, the looks you save (the products, prices and links shown at the time) and your sizes. Only you can see them. We never save your uploaded photo to your account. To delete your account and everything in it, email <Mail />.</p>
       <H2>Usage limits</H2>
       <p>To keep the service free and fair, we count requests per network address for a short time to apply daily limits. We don't use this to identify you.</p>
       <H2>Store links</H2>
       <p>Product links take you to other stores and marketplaces. Once you leave MatchMyStyle, their own privacy policies apply. We may earn a commission when you buy through a link.</p>
-      <H2>No accounts, no selling data</H2>
-      <p>You don't need an account, and we don't sell your personal information.</p>
+      <H2>No selling data</H2>
+      <p>You don't need an account to use MatchMyStyle, and we don't sell your personal information.</p>
       <H2>Contact</H2>
       <p>Questions? Email <Mail />.</p>
     </Shell>
