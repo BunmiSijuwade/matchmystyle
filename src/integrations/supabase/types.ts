@@ -52,6 +52,59 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_looks: {
+        Row: {
+          aesthetic: string | null
+          board: string | null
+          created_at: string
+          id: string
+          name: string
+          pieces: NonNullable<Json>
+          tier: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          aesthetic?: string | null
+          board?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          pieces: NonNullable<Json>
+          tier: string
+          user_id?: string
+        }
+        Update: {
+          aesthetic?: string | null
+          board?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          pieces?: NonNullable<Json>
+          tier?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_sizes: {
+        Row: {
+          sizes: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          sizes: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          sizes?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
