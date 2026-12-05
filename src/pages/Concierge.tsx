@@ -13,6 +13,7 @@ import EditorialProductCard, { type CatalogProduct } from "@/components/concierg
 import { LookSidebar, LookBar, type LookSlot } from "@/components/concierge/LookBoard";
 import { supabase } from "@/integrations/supabase/client";
 import { buildAestheticPlan } from "@/lib/aestheticPlan";
+import { brandVariety, genderedQuery } from "@/lib/catalogQuery";
 
 interface SearchMeta { tool: string; durationMs: number; count?: number }
 type Status = "idle" | "loading" | "done" | "error";
@@ -110,7 +111,7 @@ const RETRY_STAGGER_MS = 150;
 const SEARCH_DOWN = "Search is down for a moment. Try again in a minute.";
 const sizeSuffix = (size: string | null) => (size ? ` size ${size}` : "");
 
-/** Build the rail from raw search results: maxPrice filter, dedupe, 3 per piece. */
+/** Build the rail from raw search results: maxPrice filter, dedupe, 3 per piece, one per brand before repeats. */
 function buildGroups(plan: Plan, raw: RawMap): RailGroup[] {
   const seen = new Set<string>();
   const out: RailGroup[] = [];
@@ -118,7 +119,7 @@ function buildGroups(plan: Plan, raw: RawMap): RailGroup[] {
   for (const pc of plan.pieces) {
     const cap = caps[pc.label];
     const picked: CatalogProduct[] = [];
-    for (const prod of raw[pc.query] ?? []) {
+    for (const prod of brandVariety(raw[pc.query] ?? [], (p) => p.merchantName)) {
       if (picked.length >= 3) break;
       if (cap && (!prod.price || majorAmount(prod.price) > cap)) continue;
       if (seen.has(prod.productUrl) || seen.has(prod.imageUrl)) continue;
@@ -200,14 +201,14 @@ const Concierge = () => {
     for (const pc of next.pieces) if (base[pc.query]) map[pc.query] = base[pc.query];
     const toSearch = next.pieces.filter((pc) => !map[pc.query]);
     let searches = toSearch.length;
-    const first = toSearch.map((pc) => `women's ${pc.query}${sizeSuffix(size)}`);
+    const first = toSearch.map((pc) => `${genderedQuery(pc.query)}${sizeSuffix(size)}`);
     const res = await Promise.all(first.map((q) => searchCatalog(q)));
     toSearch.forEach((pc, i) => { map[pc.query] = res[i].products; });
     // One retry per empty piece: aesthetic fallback query, or the AI query without the size suffix.
     // Staggered after a short pause, since Shopify can throttle a burst of parallel searches.
     const retry = toSearch.filter((pc) => !map[pc.query].length);
     let res2: Awaited<ReturnType<typeof searchCatalog>>[] = [];
-    const second = retry.map((pc) => `women's ${pc.fallback ?? pc.query}`);
+    const second = retry.map((pc) => genderedQuery(pc.fallback ?? pc.query));
     if (retry.length) {
       searches += retry.length;
       await new Promise((r) => setTimeout(r, RETRY_PAUSE_MS));
@@ -232,7 +233,7 @@ const Concierge = () => {
     if (next.maxPrice || next.budget) {
       const empty = next.pieces.filter((pc) => caps[pc.label] && !(map[pc.query] ?? []).some((p) => p.price && majorAmount(p.price) <= caps[pc.label]!));
       searches += empty.length;
-      const res3 = await Promise.all(empty.map((pc) => searchCatalog(`women's ${pc.query} under $${caps[pc.label]}${sizeSuffix(size)}`)));
+      const res3 = await Promise.all(empty.map((pc) => searchCatalog(`${genderedQuery(pc.query)} under $${caps[pc.label]}${sizeSuffix(size)}`)));
       empty.forEach((pc, i) => { map[pc.query] = [...res3[i].products, ...(map[pc.query] ?? [])]; changed.add(pc.label); });
     }
     if (import.meta.env.DEV) console.info("[concierge] searches", searches);
@@ -443,7 +444,7 @@ const Concierge = () => {
       alts = Array.isArray(data?.alternatives) ? data.alternatives.slice(0, 3) : [];
     } catch (e) { console.error("[concierge] alternatives failed", e); }
     const cap = pieceCaps(plan)[label];
-    const res = await Promise.all(alts.map((q) => searchCatalog(`women's ${q}${sizeSuffix(size)}`)));
+    const res = await Promise.all(alts.map((q) => searchCatalog(`${genderedQuery(q)}${sizeSuffix(size)}`)));
     const seen = new Set<string>();
     for (const g of groups) for (const p of g.products) { seen.add(p.productUrl); if (p.imageUrl) seen.add(p.imageUrl); }
     const fresh: CatalogProduct[] = [];

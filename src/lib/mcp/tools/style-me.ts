@@ -4,6 +4,7 @@ import { RATE_LIMIT_MESSAGE, serviceFetch } from "../../../../supabase/functions
 import { supabaseProjectUrl, supabasePublishableKey } from "../supabase";
 import { currentIp } from "../request";
 import { guardMcpCall, matchmystyleUrl, searchCatalog, type McpProduct } from "../shop";
+import { brandVariety, genderedQuery } from "../../catalogQuery";
 
 interface PlanPiece { label: string; query: string }
 interface Plan { note: string; aesthetic: string | null; pieces: PlanPiece[]; maxPrice?: number; budget?: number }
@@ -93,20 +94,20 @@ export default defineTool({
       const caps = pieceCaps({ ...plan, pieces });
       const sfx = size ? ` size ${size}` : "";
       await ctx.progress({ progress: 1, total: 2, message: "finding real pieces" });
-      const raw = await Promise.all(pieces.map((pc) => searchCatalog(`women's ${pc.query}${sfx}`, ctx.signal).catch(() => [])));
+      const raw = await Promise.all(pieces.map((pc) => searchCatalog(`${genderedQuery(pc.query)}${sfx}`, ctx.signal).catch(() => [])));
       const fits = (p: McpProduct, cap?: number) => !cap || p.priceValue <= cap;
       // like the site: re-search any piece with nothing under its cap
       await Promise.all(pieces.map(async (pc, i) => {
         const cap = caps[pc.label];
         if (cap && !raw[i].some((p) => fits(p, cap))) {
-          const more = await searchCatalog(`women's ${pc.query} under $${cap}${sfx}`, ctx.signal).catch(() => []);
+          const more = await searchCatalog(`${genderedQuery(pc.query)} under $${cap}${sfx}`, ctx.signal).catch(() => []);
           raw[i] = [...more, ...raw[i]];
         }
       }));
       const seen = new Set<string>();
       const rail = pieces.map((pc, i) => {
         const picked: McpProduct[] = [];
-        for (const p of raw[i]) {
+        for (const p of brandVariety(raw[i], (x) => x.merchant)) {
           if (picked.length >= 3) break;
           if (!fits(p, caps[pc.label]) || seen.has(p.url) || seen.has(p.imageUrl)) continue;
           seen.add(p.url); seen.add(p.imageUrl);
