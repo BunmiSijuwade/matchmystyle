@@ -9,6 +9,11 @@ MatchMyStyle is an AI fashion styling and shopping-discovery site, not a retaile
 - [Home](https://matchmystyle.app/): What MatchMyStyle does and how it works.
 - [Outfit Analyzer](https://matchmystyle.app/analyzer): Upload an outfit photo to identify every piece and shop it in your size.
 - [Shopping Concierge](https://matchmystyle.app/concierge): Describe what you're dressing for and get a full look built from real products.
+- [Style aesthetics guide](https://matchmystyle.app/aesthetics): Twelve New York aesthetics, what each one is and how to wear it.
+
+## Journal
+
+- [A Little Off, On Purpose: how to clash clothes on purpose](https://matchmystyle.app/journal/a-little-off-on-purpose) (December 5, 2026): Off-kilter style in three rules (a muddy base, one menswear piece, one delicate piece, one color that shouldn't work) and three shoppable looks. Prices checked December 5, 2026.
 
 ## How it works
 

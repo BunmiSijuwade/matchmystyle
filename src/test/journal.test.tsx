@@ -1,0 +1,53 @@
+import { describe, it, expect } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
+import { article, looks } from "@/content/journal/littleOff";
+import { articleJsonLd, journalPages } from "@/content/journal/staticHtml";
+import JournalArticle from "@/pages/JournalArticle";
+
+const TEMPLATE = `<!doctype html><html><head><title>MatchMyStyle</title><meta name="description" content="x" /><meta property="og:title" content="x" /></head><body><noscript>Enable JavaScript</noscript><div id="root"></div></body></html>`;
+
+describe("journal static html", () => {
+  const pages = journalPages(TEMPLATE);
+  const page = pages.find((p) => p.file.includes(article.slug))!;
+
+  it("writes the index and the article", () => {
+    expect(pages.map((p) => p.file).sort()).toEqual(["journal/a-little-off-on-purpose/index.html", "journal/index.html"]);
+  });
+  it("puts the article in the markup crawlers read", () => {
+    expect(page.html).toContain(`<title>${article.seoTitle.replace("&", "&amp;")}</title>`);
+    expect(page.html).toContain(`<link rel="canonical" href="https://matchmystyle.app${article.path}"`);
+    expect(page.html).toMatch(/<div id="root">[\s\S]*<h1[^>]*>A Little Off, On Purpose<\/h1>/);
+    expect(page.html).toContain(article.faq[0].q);
+    expect(page.html).toContain('href="/analyzer"');
+    expect(page.html).not.toContain("<noscript>");
+  });
+  it("ships Article, BreadcrumbList and FAQPage JSON-LD, no Product", () => {
+    const types = (articleJsonLd()["@graph"] as { "@type": string }[]).map((n) => n["@type"]);
+    expect(types).toEqual(expect.arrayContaining(["Article", "BreadcrumbList", "FAQPage"]));
+    expect(types).not.toContain("Product");
+    expect(page.html).toContain('"@type":"FAQPage"');
+  });
+});
+
+describe("journal data", () => {
+  it("links every pick to a real product page with tracking stripped", () => {
+    const urls = looks.flatMap((l) => [...l.picks.map((p) => p.url), ...(l.tiers ?? []).flatMap((t) => t.tiles.map((x) => x.url))]);
+    for (const u of urls) {
+      expect(u).toMatch(/^https:\/\//);
+      expect(u).not.toMatch(/_gsid|utm_/);
+    }
+  });
+});
+
+describe("JournalArticle page", () => {
+  it("renders the headline, takeaways, looks and FAQ", () => {
+    render(<HelmetProvider><MemoryRouter><JournalArticle /></MemoryRouter></HelmetProvider>);
+    expect(screen.getByRole("heading", { level: 1, name: article.title })).toBeInTheDocument();
+    expect(screen.getByText("Key takeaways")).toBeInTheDocument();
+    for (const l of looks) expect(screen.getByRole("heading", { name: l.title })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: article.faq[0].q })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Build my look" })).toHaveAttribute("href", "/analyzer");
+  });
+});

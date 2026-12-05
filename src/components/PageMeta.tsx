@@ -1,5 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
+import { article } from "@/content/journal/littleOff";
 
 const BASE = "https://matchmystyle.app";
 
@@ -25,6 +26,14 @@ const PAGES: Record<string, Meta> = {
     title: "Style aesthetics guide | MatchMyStyle",
     description:
       "Twelve New York aesthetics, from Brownstone Minimal to Bushwick Experimental: what each one is, its signature pieces and how to wear it.",
+  },
+  "/journal": {
+    title: "Journal | MatchMyStyle",
+    description: "Style notes from MatchMyStyle: how to wear it, what to pair it with, and real pieces to shop in your size.",
+  },
+  "/journal/a-little-off-on-purpose": {
+    title: article.seoTitle,
+    description: article.description,
   },
   "/profile": {
     title: "My Profile and Sizes | MatchMyStyle",

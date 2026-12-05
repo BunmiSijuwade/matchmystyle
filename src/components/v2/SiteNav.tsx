@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Home, PlusCircle, MessageSquare, Shirt, Sparkles } from "lucide-react";
 import { loadRedesignFont, V2 } from "@/lib/redesign";
 
-export type NavKey = "home" | "match" | "concierge" | "aesthetics" | "closet";
+export type NavKey = "home" | "match" | "concierge" | "aesthetics" | "closet" | "journal";
 
 const TABS: { key: NavKey; to: string; label: string; Icon: typeof Home }[] = [
   { key: "home", to: "/", label: "Home", Icon: Home },
@@ -67,6 +67,7 @@ export function TabBar({ active }: { active: NavKey }) {
 
 const FOOTER_LINKS = [
   { to: "/about", label: "About" },
+  { to: "/journal", label: "Journal" },
   { to: "/#how-it-works", label: "How it works" },
   { to: "/about#faq", label: "FAQ" },
   { to: "/privacy", label: "Privacy" },
