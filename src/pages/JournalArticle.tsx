@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { TopNav, TabBar, SiteFooter } from "@/components/v2/SiteNav";
 import { ED, loadHomeSerif } from "@/components/home/v2/editorial";
-import { article, lookById, type Look } from "@/content/journal/littleOff";
+import { article, conciergeHref, lookById, type Look } from "@/content/journal/littleOff";
 import { articleJsonLd } from "@/content/journal/staticHtml";
 
 const serif = { fontFamily: ED.serif, fontWeight: 400 } as const;
@@ -52,6 +52,16 @@ function LookBoard({ look }: { look: Look }) {
         ))}
       </ul>
       {look.tiers && <Tiers look={look} />}
+      {look.prompt && (
+        <div className="mt-6 border p-5 lg:p-6 flex flex-wrap items-center justify-between gap-4 bg-white" style={{ borderColor: ED.ink }}>
+          <div className="flex-1 min-w-[260px]">
+            <p className={`m-0 mb-1.5 ${eyebrow}`} style={{ color: ED.accent }}>Make it yours</p>
+            <p className="m-0 text-[19px] leading-snug" style={serif}>"{look.prompt}"</p>
+            <p className="m-0 mt-2 text-[13px]" style={{ color: ED.body }}>Opens the Concierge with this request. Change any word once you're there.</p>
+          </div>
+          <Link to={conciergeHref(look.prompt)} className="min-h-[48px] inline-flex items-center px-5 text-[14px] font-semibold whitespace-nowrap" style={{ background: ED.fill, color: "#FFFFFF" }}>Try it in the Concierge →</Link>
+        </div>
+      )}
     </section>
   );
 }

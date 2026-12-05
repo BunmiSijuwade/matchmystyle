@@ -41,6 +41,18 @@ describe("journal data", () => {
   });
 });
 
+describe("Make it yours prompt", () => {
+  it("is on Look 1 only, fits the Concierge limit and links to /concierge?q=", () => {
+    expect(looks.filter((l) => l.prompt).map((l) => l.id)).toEqual(["look-1"]);
+    const prompt = looks[0].prompt!;
+    expect(prompt.length).toBeLessThanOrEqual(300);
+    render(<HelmetProvider><MemoryRouter><JournalArticle /></MemoryRouter></HelmetProvider>);
+    const link = screen.getByRole("link", { name: /Try it in the Concierge/ });
+    expect(new URLSearchParams(link.getAttribute("href")!.split("?")[1]).get("q")).toBe(prompt);
+    expect(journalPages(TEMPLATE)[1].html).toContain("/concierge?q=");
+  });
+});
+
 describe("JournalArticle page", () => {
   it("renders the headline, takeaways, looks and FAQ", () => {
     render(<HelmetProvider><MemoryRouter><JournalArticle /></MemoryRouter></HelmetProvider>);

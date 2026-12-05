@@ -1,7 +1,7 @@
 // Build-time static HTML for Journal pages, so crawlers that don't run JavaScript (most AI crawlers) can read the
 // article. vite.config.ts writes dist/journal/index.html and dist/journal/<slug>/index.html from the built
 // dist/index.html; React then mounts over the static markup as usual. Pure functions, no imports beyond the data.
-import { article, looks } from "./littleOff";
+import { article, looks, conciergeHref } from "./littleOff";
 
 const BASE = "https://matchmystyle.app";
 
@@ -50,7 +50,7 @@ export function articleBodyHtml() {
     const l = looks.find((x) => x.id === id);
     if (!l) return "";
     const items = l.picks.map((k) => `<li>${esc(k.role)}: <a href="${esc(k.url)}" rel="noopener nofollow">${esc(k.brand)} ${esc(k.name)}</a>, ${esc(k.price)}</li>`).join("");
-    return `<section aria-label="${esc(l.title)}"><h3>${esc(l.kicker.replace(" · As styled", ""))}: ${esc(l.title)}</h3><ul>${items}</ul><p>The look as styled: ${esc(l.total)}.</p></section>`;
+    return `<section aria-label="${esc(l.title)}"><h3>${esc(l.kicker.replace(" · As styled", ""))}: ${esc(l.title)}</h3><ul>${items}</ul><p>The look as styled: ${esc(l.total)}.</p>${l.prompt ? `<p>Make it yours: <a href="${esc(conciergeHref(l.prompt))}">try this look in the Concierge</a> (“${esc(l.prompt)}”)</p>` : ""}</section>`;
   };
   const sections = article.sections.map((s) =>
     `${s.heading ? `<h2>${esc(s.heading)}</h2>` : ""}${s.paragraphs.map(p).join("")}${lookHtml(s.look)}`).join("");

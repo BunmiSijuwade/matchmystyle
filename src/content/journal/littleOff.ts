@@ -8,6 +8,8 @@ export type Pick = { role: string; brand: string; name: string; price: string; u
 export type Tile = { role: string; brand: string; name: string; note: string; price: string; url: string; img: string };
 export type Look = {
   id: string; kicker: string; title: string; total: string; bg: string; palette: string[];
+  /** Optional "Make it yours" request; opens the Concierge at /concierge?q= (one AI plan per click). Max 300 chars. */
+  prompt?: string;
   placed: Placed[]; picks: Pick[]; tiers?: { label: string; total: string; note: string; tiles: Tile[] }[];
 };
 export type Section = { id: string; heading?: string; paragraphs: string[]; look?: string };
@@ -85,7 +87,8 @@ export const article = {
 
 export const looks: Look[] = [
   {
-    id: "look-1", kicker: "Look 1 · As styled", title: "Cord, leopard, cobalt", total: "$363.95", bg: "#E9E4DB",
+    id: "look-1", kicker: "Look 1 · As styled", title: "Cord, leopard, cobalt", total: "$363.95",
+    prompt: "Build me an off-kilter look around a brown corduroy blazer and a leopard midi skirt, with cobalt blue tights. Show me other shoes and tops that keep the clash.", bg: "#E9E4DB",
     palette: ["#A86A35", "#C9A06A", "#1A1A1A", "#1F3FD8"],
     placed: [
       { img: `${IMG}/l1-tights.webp`, alt: "Royal blue opaque tights", left: 46, top: 7, width: 25, rot: -9 },
@@ -153,5 +156,8 @@ export const looks: Look[] = [
     ],
   },
 ];
+
+/** Concierge link that starts a plan from a look's prompt. */
+export const conciergeHref = (prompt: string) => `/concierge?q=${encodeURIComponent(prompt)}`;
 
 export const lookById = (id?: string) => looks.find((l) => l.id === id);
