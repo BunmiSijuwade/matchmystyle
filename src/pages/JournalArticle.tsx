@@ -154,7 +154,7 @@ export default function JournalArticle({ entry }: { entry: JournalEntry }) {
               By <Link to="/about" style={{ color: ED.ink }}>{article.author}</Link> · <time dateTime={article.published}>{article.dateLabel}</time> · {article.readTime}
             </p>
             {stacked && (
-              <img src={article.hero.src} alt={article.hero.alt} className="mt-8 w-full h-[260px] md:h-[420px] object-cover block" style={{ background: ED.band }} />
+              <img src={article.hero.src} alt={article.hero.alt} className="mt-8 w-full h-[260px] md:h-[510px] object-cover block" style={{ background: ED.band }} />
             )}
             {article.takeaways && <aside aria-labelledby="takeaways-h" className="mt-7 max-w-[720px] border-t-2 pt-4" style={{ borderColor: ED.ink }}>
               <h2 id="takeaways-h" className={`m-0 mb-2.5 ${eyebrow}`} style={{ color: ED.accent }}>Key takeaways</h2>
