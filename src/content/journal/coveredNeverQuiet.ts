@@ -72,6 +72,7 @@ const TURTLENECK = "https://atorie.com/products/classic-cotton-cashmere-turtlene
 const looks: Look[] = [
   {
     id: "look-1", kicker: "Look 1 · As styled", title: "Ivory, chocolate, red", total: "$287.98", bg: "#C9BBA9",
+    prompt: "Find me a modest look like this: an ivory faux-fur jacket, black turtleneck and wide chocolate trousers, with a zebra bag and red slingback heels.",
     palette: ["#111111", "#4A2F28", "#F1ECE2", "#B8142B"],
     placed: [
       { img: `${IMG}/l1-knit.webp`, alt: "Black fine-knit turtleneck", left: 31, top: 9, width: 18, rot: 5 },
@@ -94,6 +95,7 @@ const looks: Look[] = [
   },
   {
     id: "look-2", kicker: "Look 2 · As styled", title: "Satin, navy, croc", total: "$356.94", bg: "#C5CBCF",
+    prompt: "Find me a modest dinner look: a chocolate satin jacket with a high neck, a floor-length navy skirt, a croc-embossed bag and cream kitten heels.",
     palette: ["#2E211D", "#141A35", "#F3E6DA", "#C9962B"],
     placed: [
       { img: `${IMG}/l2-skirt.webp`, alt: "Floor-length navy column skirt", left: 46, top: 4, width: 14.5, rot: 2 },
@@ -112,6 +114,7 @@ const looks: Look[] = [
   },
   {
     id: "look-3", kicker: "Look 3 · As styled", title: "Leopard, denim, bow", total: "$375", bg: "#CBA894",
+    prompt: "Find me a modest everyday look: a leopard faux-fur jacket, ivory turtleneck, light wide-leg jeans, cap-toe flats and cat-eye sunglasses.",
     palette: ["#F1EADB", "#6B5C4B", "#B9CBD0", "#E6CF9C"],
     placed: [
       { img: `${IMG}/l3-knit.webp`, alt: "Ivory fine-knit turtleneck", left: 32, top: 9, width: 18, rot: 5 },

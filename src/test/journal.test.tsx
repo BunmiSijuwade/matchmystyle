@@ -106,6 +106,6 @@ describe.each(entries.map((e) => [e.article.slug, e] as const))("journal entry %
   it("is in the sitemap and llms.txt, and its Concierge request fits the limit", () => {
     expect(readFileSync("public/sitemap.xml", "utf8")).toContain(`/journal/${slug}<`);
     expect(readFileSync("public/llms.txt", "utf8")).toContain(`/journal/${slug})`);
-    expect((e.article.cta?.prompt ?? "").length).toBeLessThanOrEqual(300);
+    for (const q of [e.article.cta?.prompt, ...e.looks.map((l) => l.prompt)]) expect((q ?? "").length).toBeLessThanOrEqual(300);
   });
 });
