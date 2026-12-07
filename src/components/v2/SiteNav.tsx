@@ -14,6 +14,9 @@ const TABS: { key: NavKey; to: string; label: string; Icon: typeof Home }[] = [
   { key: "closet", to: "/profile", label: "Closet", Icon: Shirt },
 ];
 
+/** Desktop top menu: the tabs plus Journal (Dec 7, 2026). The phone tab bar keeps 5 tabs; Home links the Journal there. */
+const TOP_LINKS: { key: NavKey; to: string; label: string }[] = [...TABS.slice(0, 4), { key: "journal", to: "/journal", label: "Journal" }, TABS[4]];
+
 export function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2.5 min-h-[44px]" style={{ color: "#1A1A1A" }} aria-label="MatchMyStyle home">
@@ -32,12 +35,12 @@ export function TopNav({ active, bg = V2.paper, wide = true }: { active: NavKey;
       <div className={`${wide ? "max-w-[1900px] px-5 lg:px-10 2xl:px-14" : "max-w-6xl px-5 lg:px-8"} mx-auto py-2.5 flex items-center justify-between gap-4`}>
         <Logo />
         <nav aria-label="Main" className="hidden md:flex items-center gap-1">
-          {TABS.map(({ key, to, label }) => {
+          {TOP_LINKS.map(({ key, to, label }) => {
             const on = key === active;
             return (
               <Link key={key} to={to} aria-current={on ? "page" : undefined} className="min-h-[44px] px-3.5 flex items-center text-[15px]"
                 style={{ color: on ? V2.accent : V2.ink, fontWeight: on ? 800 : 600 }}>
-                {label}
+                <span className="pb-0.5 border-b-2" style={{ borderColor: on ? V2.accent : "transparent" }}>{label}</span>
               </Link>
             );
           })}

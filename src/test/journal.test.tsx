@@ -72,3 +72,14 @@ describe("Home Journal teaser", () => {
     expect(h.closest("a")).toHaveAttribute("href", article.path);
   });
 });
+
+describe("Journal in the top menu", () => {
+  it("shows Journal after Aesthetics and marks it as the current page", async () => {
+    const { TopNav } = await import("@/components/v2/SiteNav");
+    render(<MemoryRouter><TopNav active="journal" /></MemoryRouter>);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    const labels = [...nav.querySelectorAll("a")].map((a) => a.textContent);
+    expect(labels).toEqual(["Home", "Match", "Concierge", "Aesthetics", "Journal", "Closet"]);
+    expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("aria-current", "page");
+  });
+});
