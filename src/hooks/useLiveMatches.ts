@@ -8,7 +8,9 @@ import {
   searchCatalog,
   writeCache,
   type CatalogProduct,
+  type SearchOptions,
 } from "@/lib/shopCatalog";
+import { rankMatches } from "@/lib/rankMatches";
 
 const STAGGER_MS = 120;
 const RETRY_DELAY_MS = 700;
@@ -18,13 +20,25 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const PRICE_TIERS = { budgetMax: 75, luxuryMin: 250 } as const;
 const PER_TIER = 2;
 const MAX_ITEMS = 6;
+/** Results asked for per search, and the most searches one piece can use (normally 3). */
+const RESULTS_PER_SEARCH = 30;
+const MAX_SEARCHES = 5;
+/** Nothing above this is shown, so a stray $9,900 listing can't take a Splurge spot. */
+export const PRICE_CEILING = 1500;
+const cents = (d: number) => Math.round(d * 100);
+const TIER_PRICES: Record<"budget" | "midRange" | "luxury", SearchOptions> = {
+  budget: { priceMax: cents(PRICE_TIERS.budgetMax) - 1 },
+  midRange: { priceMin: cents(PRICE_TIERS.budgetMax), priceMax: cents(PRICE_TIERS.luxuryMin) },
+  luxury: { priceMin: cents(PRICE_TIERS.luxuryMin) + 1, priceMax: cents(PRICE_CEILING) },
+};
 
 export type TieredMatches = { budget: CatalogProduct[]; midRange: CatalogProduct[]; luxury: CatalogProduct[] };
 export type LiveMatchState = { status: "loading" | "done"; matches: TieredMatches };
 
 const empty = (): TieredMatches => ({ budget: [], midRange: [], luxury: [] });
 
-function bucket(products: CatalogProduct[]): TieredMatches {
+/** Sort products into price tiers, then keep the best matches for the piece in each one. */
+function bucket(item: DetectedItem, products: CatalogProduct[], size: string | null): TieredMatches {
   const out = empty();
   const seenUrl = new Set<string>();
   const seenImg = new Set<string>();
@@ -34,9 +48,10 @@ function bucket(products: CatalogProduct[]): TieredMatches {
     seenImg.add(p.imageUrl);
     const v = majorAmount(p.price);
     const tier = v < PRICE_TIERS.budgetMax ? out.budget : v > PRICE_TIERS.luxuryMin ? out.luxury : out.midRange;
-    if (tier.length < PER_TIER) tier.push(p);
+    if (v <= PRICE_CEILING) tier.push(p);
   }
-  return out;
+  const best = (list: CatalogProduct[]) => rankMatches(item, list, size, PER_TIER).map(({ match: _match, ...p }) => p);
+  return { budget: best(out.budget), midRange: best(out.midRange), luxury: best(out.luxury) };
 }
 
 /** sizeOverride: a size picked on the Analyzer; used in queries exactly like the saved profile size. */
@@ -74,15 +89,18 @@ const isShoeSize = (sizePart: string) => /^ size \d{1,2}(\.5)?$/.test(sizePart);
 export function queriesFor(item: DetectedItem, sizePart: string): string[] {
   const g = CATALOG_GENDER;
   if (!takesClothingSize(item) && !(sizeGroupFor(item) === "shoes" && isShoeSize(sizePart))) sizePart = "";
+  // The analyzer often keeps the color in its own field ("Camel / Beige"), so add it when the description lacks it.
+  const color = (item.color ?? "").split(/[/,&]|\band\b/i)[0].trim().toLowerCase();
+  const lead = color && !item.description.toLowerCase().includes(color) ? `${color} ${item.description}` : item.description;
   const out = [
-    `${g} ${item.description}${sizePart}`,
+    `${g} ${lead}${sizePart}`,
     item.searchQuery?.trim() ? `${g} ${item.searchQuery.trim()}${sizePart}` : "",
     [item.color, item.category].some((x) => x?.trim()) ? `${g} ${[item.color, item.category].filter((x) => x?.trim()).join(" ")}` : "",
   ].map((q) => q.trim().slice(0, 300));
   return out.filter((q, i) => q.length > g.length && out.indexOf(q) === i);
 }
 
-/** Extra search aimed at the Luxury tier, used only when the regular searches found nothing over $250. */
+/** Extra search aimed at the Luxury tier, used only when the luxury price search found nothing. */
 export function luxuryQueryFor(item: DetectedItem, sizePart: string): string {
   if (!takesClothingSize(item) && !(sizeGroupFor(item) === "shoes" && isShoeSize(sizePart))) sizePart = "";
   const what = [item.color, item.category].filter((x) => x?.trim()).join(" ").trim() || item.searchQuery?.trim() || item.description;
@@ -90,7 +108,6 @@ export function luxuryQueryFor(item: DetectedItem, sizePart: string): string {
 }
 
 const count = (m: TieredMatches) => m.budget.length + m.midRange.length + m.luxury.length;
-const allTiersFilled = (m: TieredMatches) => m.budget.length > 0 && m.midRange.length > 0 && m.luxury.length > 0;
 
 export function useLiveMatches(items: DetectedItem[] | null, sizeOverride?: string | null, sizes?: PieceSizes) {
   const [state, setState] = useState<Record<string, LiveMatchState>>({});
@@ -102,17 +119,17 @@ export function useLiveMatches(items: DetectedItem[] | null, sizeOverride?: stri
     let cancelled = false;
     const list = items.slice(0, MAX_ITEMS);
     const initial: Record<string, LiveMatchState> = {};
-    const toFetch: { item: DetectedItem; key: string; queries: string[]; luxury: string }[] = [];
+    const toFetch: { item: DetectedItem; key: string; queries: string[]; luxury: string; itemSize: string | null }[] = [];
     for (const item of list) {
       const itemSize = sizeForItem(item, sizes, size);
       const sizePart = itemSize ? ` size ${itemSize}` : "";
-      // v2: results from the fuller search (Nov 15, 2026); old one-search results are ignored.
-      const key = `mms_live_matches:v2:${item.description.toLowerCase()}:${itemSize ?? "none"}:${CATALOG_GENDER}`;
+      // v3: ranked results (Dec 7, 2026); older unranked results are ignored.
+      const key = `mms_live_matches:v3:${item.description.toLowerCase()}:${(item.color ?? "").toLowerCase()}:${itemSize ?? "none"}:${CATALOG_GENDER}`;
       const cached = readCache<TieredMatches>(key);
       if (cached) initial[item.id] = { status: "done", matches: cached };
       else {
         initial[item.id] = { status: "loading", matches: empty() };
-        toFetch.push({ item, key, queries: queriesFor(item, sizePart), luxury: luxuryQueryFor(item, sizePart) });
+        toFetch.push({ item, key, queries: queriesFor(item, sizePart), luxury: luxuryQueryFor(item, sizePart), itemSize });
       }
     }
     // Pieces past MAX_ITEMS aren't searched; mark them done so they show "no match" instead of loading forever.
@@ -121,37 +138,45 @@ export function useLiveMatches(items: DetectedItem[] | null, sizeOverride?: stri
     console.log(`[LiveMatches] ${list.length} items, ${list.length - toFetch.length} from cache, ${toFetch.length} searches`);
     const t0 = performance.now();
     Promise.all(
-      toFetch.map(async ({ item, key, queries, luxury }, i) => {
+      toFetch.map(async ({ item, key, queries, luxury, itemSize }, i) => {
         // Small stagger so the pieces don't all hit the catalog at the same instant (it throttles bursts
-        // with 429s). Each search gets one retry if it fails. Every search phrase runs, most specific first,
-        // and the results are combined, stopping early once Budget, Mid-range and Luxury all have a pick.
-        // If Luxury is still empty, one extra "designer" search tries to fill it. Real catalog products only.
+        // with 429s). Each search gets one retry if it fails. One open search, then one each for Mid and
+        // Splurge prices, because open results are mostly cheap. Simpler phrases only run to fill an empty tier.
+        // Everything found is then ranked by fixed rules (rankMatches). Real catalog products only, no AI call.
         if (i) await sleep(i * STAGGER_MS);
         if (cancelled) return;
         let ok = false;
         const products: CatalogProduct[] = [];
         let searches = 0;
-        const run = async (q: string) => {
+        const run = async (q: string, price: SearchOptions = {}) => {
+          if (cancelled || searches >= MAX_SEARCHES) return 0;
           searches++;
-          let res = await searchCatalog(q);
+          const options = { limit: RESULTS_PER_SEARCH, ...price };
+          let res = await searchCatalog(q, options);
           if (!res.ok && !cancelled) {
             await sleep(RETRY_DELAY_MS);
-            if (cancelled) return;
-            res = await searchCatalog(q);
+            if (cancelled) return 0;
+            res = await searchCatalog(q, options);
           }
           ok = ok || res.ok;
           products.push(...res.products);
+          return res.products.length;
         };
-        for (const q of queries) {
-          await run(q);
-          if (cancelled) return;
-          if (allTiersFilled(bucket(products))) break;
+        // A long description can find nothing; then the shorter phrase leads instead.
+        let main = queries[0];
+        if ((await run(main)) === 0 && queries[1]) {
+          main = queries[1];
+          await run(main);
         }
-        if (bucket(products).luxury.length === 0 && !queries.includes(luxury)) {
-          await run(luxury);
-          if (cancelled) return;
-        }
-        const matches = bucket(products);
+        await run(main, TIER_PRICES.midRange);
+        await run(main, TIER_PRICES.luxury);
+        const simple = queries[queries.length - 1];
+        const gaps = bucket(item, products, itemSize);
+        if (!gaps.budget.length) await run(simple, TIER_PRICES.budget);
+        if (!gaps.midRange.length) await run(simple, TIER_PRICES.midRange);
+        if (!gaps.luxury.length) await run(luxury, TIER_PRICES.luxury);
+        if (cancelled) return;
+        const matches = bucket(item, products, itemSize);
         if (ok && count(matches) > 0) writeCache(key, matches);
         if (!cancelled) setState((s) => ({ ...s, [item.id]: { status: "done", matches } }));
         console.log(

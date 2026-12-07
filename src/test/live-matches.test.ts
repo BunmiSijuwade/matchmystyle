@@ -5,7 +5,7 @@ import type { DetectedItem } from "@/contexts/AnalysisContext";
 const search = vi.fn();
 vi.mock("@/lib/shopCatalog", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/shopCatalog")>();
-  return { ...real, searchCatalog: (q: string) => search(q), readCache: () => null, writeCache: vi.fn(), readProfileSize: () => null };
+  return { ...real, searchCatalog: (q: string, o: unknown) => search(q, o), readCache: () => null, writeCache: vi.fn(), readProfileSize: () => null };
 });
 
 import { luxuryQueryFor, queriesFor, useLiveMatches } from "@/hooks/useLiveMatches";
@@ -26,6 +26,13 @@ describe("queriesFor", () => {
     expect(q[1]).toContain("camel wrap coat size M");
     expect(q[2]).toMatch(/camel Coat$/);
     expect(queriesFor(item("b", { searchQuery: "", color: "", category: "" }), "")).toHaveLength(1);
+  });
+});
+
+describe("color in the first search", () => {
+  it("adds the main color when the description leaves it out", () => {
+    expect(queriesFor(item("b", { description: "Oversized blazer", color: "Camel / Beige" }), "")[0]).toBe("women's camel Oversized blazer");
+    expect(queriesFor(item("a"), "")[0].match(/camel/g)).toHaveLength(1);
   });
 });
 
@@ -51,29 +58,36 @@ describe("useLiveMatches", () => {
     const { result } = renderHook(() => useLiveMatches([item("a")]));
     await waitFor(() => expect(result.current.state.a?.status).toBe("done"));
     expect(result.current.state.a.matches.budget[0].key).toBe("coat1");
-    // 3 regular searches (none filled every tier) + 1 designer search for the empty Splurge tier
-    expect(search).toHaveBeenCalledTimes(4);
+    // Long phrase (empty), shorter phrase, Mid prices, Splurge prices, then one last try for the empty Mid tier. Never more than 5.
+    expect(search).toHaveBeenCalledTimes(5);
   });
 
-  it("combines every search instead of stopping at the first one with results", async () => {
-    search.mockImplementation(async (q: string) => {
-      if (q.includes("shawl lapel")) return { ok: true, products: [product("cheap", 40)] };
-      if (q.includes("camel wrap coat")) return { ok: true, products: [product("mid", 150)] };
-      if (q.includes("designer")) return { ok: true, products: [product("lux", 900)] };
-      return { ok: true, products: [product("cheap", 40)] };
-    });
+  it("searches each price range on its own, 30 results at a time", async () => {
+    search.mockImplementation(async (_q: string, o: { priceMin?: number }) => ({
+      ok: true,
+      products: [o.priceMin === 7500 ? product("mid", 150) : o.priceMin === 25001 ? product("lux", 900) : product("cheap", 40)],
+    }));
     const { result } = renderHook(() => useLiveMatches([item("a")]));
     await waitFor(() => expect(result.current.state.a?.status).toBe("done"));
     const m = result.current.state.a.matches;
     expect([m.budget[0]?.key, m.midRange[0]?.key, m.luxury[0]?.key]).toEqual(["cheap", "mid", "lux"]);
-    expect(search.mock.calls.map(([q]) => q).filter((q: string) => q.includes("designer"))).toHaveLength(1);
+    expect(search.mock.calls.map(([, o]) => o)).toEqual([{ limit: 30 }, { limit: 30, priceMin: 7500, priceMax: 25000 }, { limit: 30, priceMin: 25001, priceMax: 150000 }]);
   });
 
-  it("stops early once Budget, Mid and Splurge all have a pick", async () => {
-    search.mockResolvedValue({ ok: true, products: [product("b", 40), product("m", 150), product("l", 600)] });
+  it("still fills tiers if the search function ignores the price ranges", async () => {
+    search.mockImplementation(async (q: string) => ({ ok: true, products: [q.includes("designer") ? product("lux", 900) : product("cheap", 40)] }));
     const { result } = renderHook(() => useLiveMatches([item("a")]));
     await waitFor(() => expect(result.current.state.a?.status).toBe("done"));
-    expect(search).toHaveBeenCalledTimes(1);
+    expect(result.current.state.a.matches.luxury[0]?.key).toBe("lux");
+    expect(search.mock.calls.length).toBeLessThanOrEqual(5);
+  });
+
+  it("skips anything over the price ceiling and drops the ranking facts from what it returns", async () => {
+    search.mockResolvedValue({ ok: true, products: [product("silly", 9900), { ...product("ok", 400), match: { text: "camel coat" } }] });
+    const { result } = renderHook(() => useLiveMatches([item("a")]));
+    await waitFor(() => expect(result.current.state.a?.status).toBe("done"));
+    expect(result.current.state.a.matches.luxury.map((p) => p.key)).toEqual(["ok"]);
+    expect(result.current.state.a.matches.luxury[0]).not.toHaveProperty("match");
   });
 
   it("marks pieces past the search limit as done instead of loading forever", async () => {

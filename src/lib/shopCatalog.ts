@@ -10,7 +10,12 @@ export type CatalogProduct = {
   price: { amount: number; currency: string };
   merchantName: string | null;
   productUrl: string;
+  /** Extra facts for ordering photo results. Only on searches that ask for a `limit`; removed before anything is shown or saved. */
+  match?: { text?: string; sizes?: string[]; color?: string; rating?: number | null; ratingCount?: number | null };
 };
+
+/** Optional extras for a search. Prices are USD cents. Left out, the search works as it always has. */
+export type SearchOptions = { limit?: number; priceMin?: number; priceMax?: number };
 
 export function readProfileSize(): string | null {
   try {
@@ -64,9 +69,9 @@ export const formatPrice = (p: { amount: number; currency: string }) => {
 };
 
 /** One search through the existing shopify-catalog function. Returns only complete products. */
-export async function searchCatalog(query: string): Promise<{ ok: boolean; products: CatalogProduct[] }> {
+export async function searchCatalog(query: string, options: SearchOptions = {}): Promise<{ ok: boolean; products: CatalogProduct[] }> {
   try {
-    const { data, error } = await supabase.functions.invoke("shopify-catalog", { body: { query } });
+    const { data, error } = await supabase.functions.invoke("shopify-catalog", { body: { query, ...options } });
     if (error || !Array.isArray(data?.products)) {
       const status = (error as { context?: Response } | null)?.context?.status;
       console.error("[search] shopify-catalog failed", { status, reason: error?.message ?? data?.error ?? "no products array" });
@@ -82,6 +87,7 @@ export async function searchCatalog(query: string): Promise<{ ok: boolean; produ
         price: p.price,
         merchantName: p.merchantName ?? null,
         productUrl: p.productUrl,
+        ...(p.match && { match: p.match }),
       }));
     return { ok: true, products };
   } catch (e) {
