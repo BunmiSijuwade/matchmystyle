@@ -1,14 +1,15 @@
 // Build-time static HTML for Journal pages, so crawlers that don't run JavaScript (most AI crawlers) can read the
 // article. vite.config.ts writes dist/journal/index.html and dist/journal/<slug>/index.html from the built
 // dist/index.html; React then mounts over the static markup as usual. Pure functions, no imports beyond the data.
-import { article, looks, conciergeHref } from "./littleOff";
+import { entries, latest } from "./index";
+import { conciergeHref, type JournalEntry } from "./types";
 
 const BASE = "https://matchmystyle.app";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Article, breadcrumb and FAQ structured data, shared by the React page and the static HTML. */
-export function articleJsonLd() {
+export function articleJsonLd({ article }: JournalEntry) {
   const url = `${BASE}${article.path}`;
   return {
     "@context": "https://schema.org",
@@ -25,7 +26,7 @@ export function articleJsonLd() {
         publisher: { "@id": `${BASE}/#org` },
         mainEntityOfPage: url,
         articleSection: "Journal",
-        keywords: ["off-kilter style", "clashing outfits", "menswear for women", "cobalt tights", "leopard skirt", "color clash"],
+        keywords: article.keywords,
       },
       {
         "@type": "BreadcrumbList",
@@ -44,7 +45,7 @@ export function articleJsonLd() {
 }
 
 /** The article as plain semantic HTML (no styling beyond the defaults), for crawlers and no-JS readers. */
-export function articleBodyHtml() {
+export function articleBodyHtml({ article, looks }: JournalEntry) {
   const p = (t: string) => `<p>${esc(t)}</p>`;
   const lookHtml = (id?: string) => {
     const l = looks.find((x) => x.id === id);
@@ -53,7 +54,7 @@ export function articleBodyHtml() {
     return `<section aria-label="${esc(l.title)}"><h3>${esc(l.kicker.replace(" · As styled", ""))}: ${esc(l.title)}</h3><ul>${items}</ul><p>The look as styled: ${esc(l.total)}.</p>${l.prompt ? `<p>Make it yours: <a href="${esc(conciergeHref(l.prompt))}">try this look in the Concierge</a> (“${esc(l.prompt)}”)</p>` : ""}</section>`;
   };
   const sections = article.sections.map((s) =>
-    `${s.heading ? `<h2>${esc(s.heading)}</h2>` : ""}${s.paragraphs.map(p).join("")}${lookHtml(s.look)}`).join("");
+    `${s.heading ? `<h2>${esc(s.heading)}</h2>` : ""}${s.paragraphs.map(p).join("")}${lookHtml(s.look)}${s.id === article.quoteAfter ? `<blockquote>${esc(article.pullQuote)}</blockquote>` : ""}`).join("");
   return [
     `<article>`,
     `<p>${esc(article.kicker)}</p>`,
@@ -61,20 +62,21 @@ export function articleBodyHtml() {
     p(article.dek),
     `<p>By ${esc(article.author)} · <time datetime="${article.published}">${esc(article.dateLabel)}</time> · ${esc(article.readTime)}</p>`,
     `<img src="${article.hero.src}" alt="${esc(article.hero.alt)}" width="2272" height="1200">`,
-    `<h2>Key takeaways</h2><ul>${article.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`,
-    `<h2>The Off-Kilter rules</h2><ul>${article.rules.map((r) => `<li>${esc(r.name)}: ${esc(r.text)}</li>`).join("")}</ul>${p(article.rulesNote)}`,
+    article.takeaways ? `<h2>Key takeaways</h2><ul>${article.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "",
+    `<h2>${esc(article.rulesTitle)}</h2><ul>${article.rules.map((r) => `<li>${esc(r.name)}: ${esc(r.text)}</li>`).join("")}</ul>${article.rulesNote ? p(article.rulesNote) : ""}`,
     sections,
-    `<blockquote>${esc(article.pullQuote)}</blockquote>`,
-    `<p>Closest aesthetic: <a href="${article.aesthetic.href}">${esc(article.aesthetic.name)}</a>. <a href="/analyzer">Build my look</a> · <a href="/concierge">Ask the Concierge</a></p>`,
+    article.aesthetic ? `<p>Closest aesthetic: <a href="${article.aesthetic.href}">${esc(article.aesthetic.name)}</a>.</p>` : "",
+    article.cta ? `<p><a href="${esc(conciergeHref(article.cta.prompt))}">${esc(article.cta.label)}</a></p>` : "",
+    `<p><a href="/analyzer">Build my look</a> · <a href="/concierge">Ask the Concierge</a></p>`,
     `<h2>Questions</h2>${article.faq.map((f) => `<h3>${esc(f.q)}</h3>${p(f.a)}`).join("")}`,
-    `<p>References: ${esc(article.references)}</p>`,
+    article.references ? `<p>References: ${esc(article.references)}</p>` : "",
     p(article.pricesChecked),
     `</article>`,
-  ].join("\n");
+  ].filter(Boolean).join("\n");
 }
 
 export function journalIndexBodyHtml() {
-  return `<main><h1>Journal</h1><p>Style notes from MatchMyStyle.</p><ul><li><a href="${article.path}">${esc(article.title)}</a>: ${esc(article.description)}</li></ul></main>`;
+  return `<main><h1>Journal</h1><p>Style notes from MatchMyStyle.</p><ul>${entries.map(({ article }) => `<li><a href="${article.path}">${esc(article.title)}</a>: ${esc(article.description)}</li>`).join("")}</ul></main>`;
 }
 
 type PageMeta = { path: string; title: string; description: string; image: string; jsonLd?: object; body: string; type?: string };
@@ -113,9 +115,9 @@ export function journalPages(template: string) {
   return [
     { file: "journal/index.html", html: renderPage(template, {
       path: "/journal", title: "Journal | MatchMyStyle", description: "Style notes from MatchMyStyle: how to wear it, what to pair it with, and real pieces to shop in your size.",
-      image: article.ogImage, body: journalIndexBodyHtml() }) },
-    { file: `journal/${article.slug}/index.html`, html: renderPage(template, {
+      image: latest.article.ogImage, body: journalIndexBodyHtml() }) },
+    ...entries.map((entry) => { const { article } = entry; return { file: `journal/${article.slug}/index.html`, html: renderPage(template, {
       path: article.path, title: article.seoTitle, description: article.description, image: article.ogImage,
-      jsonLd: articleJsonLd(), body: articleBodyHtml(), type: "article" }) },
+      jsonLd: articleJsonLd(entry), body: articleBodyHtml(entry), type: "article" }) }; }),
   ];
 }

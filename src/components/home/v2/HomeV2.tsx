@@ -11,7 +11,9 @@ import HeroLoop from "@/components/home/v2/HeroLoop";
 import { MATCH_SIZE, OUTFIT, PIECE_IMG, PIECES, TOTALS } from "@/components/home/v2/heroMatchData";
 import { V2 } from "@/lib/redesign";
 import { ED, caps, loadHomeSerif } from "@/components/home/v2/editorial";
-import { article as journalArticle } from "@/content/journal/littleOff";
+import { latest } from "@/content/journal";
+
+const journalArticle = latest.article;
 
 const HOW = [
   { title: "Upload", text: "A screenshot, a street photo, a post you saved." },
@@ -192,7 +194,7 @@ export default function HomeV2() {
         </div>
       </section>
 
-      {/* Journal teaser (Dec 7, 2026): the Journal isn't in the top menu or tab bar, so Home links to the latest article. */}
+      {/* Journal teaser (Dec 7, 2026): links to the latest article; on phones this and the footer are the way into the Journal. */}
       <section aria-labelledby="journal-teaser" className="border-b" style={{ borderColor: V2.line }}>
         <Link to={journalArticle.path} className="group max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-10 lg:py-14 grid gap-6 lg:gap-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center no-underline" style={{ color: V2.ink }}>
           <div className="overflow-hidden aspect-[2272/1200]" style={{ background: ED.band }}>

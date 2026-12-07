@@ -1,22 +1,13 @@
-// "A Little Off, On Purpose" (Dec 5, 2026): the first Journal article. Pure data, no imports, so both the React
+// "A Little Off, On Purpose" (Dec 5, 2026): the first Journal article. Pure data, so both the React
 // page (src/pages/JournalArticle.tsx) and the build-time static HTML (staticHtml.ts, run from vite.config.ts)
 // render the same words. Products, prices and links are a dated snapshot from the Shopify catalog on Dec 5, 2026,
 // shown as-is; they are editorial picks, not live catalog results. Recheck before republishing.
 
-export type Placed = { img: string; alt: string; left: number; top: number; width: number; rot?: number };
-export type Pick = { role: string; brand: string; name: string; price: string; url: string; label: string; left: number; top: number; disruptor?: boolean };
-export type Tile = { role: string; brand: string; name: string; note: string; price: string; url: string; img: string };
-export type Look = {
-  id: string; kicker: string; title: string; total: string; bg: string; palette: string[];
-  /** Optional "Make it yours" request; opens the Concierge at /concierge?q= (one AI plan per click). Max 300 chars. */
-  prompt?: string;
-  placed: Placed[]; picks: Pick[]; tiers?: { label: string; total: string; note: string; tiles: Tile[] }[];
-};
-export type Section = { id: string; heading?: string; paragraphs: string[]; look?: string };
+import type { Article, JournalEntry, Look, Section } from "./types";
 
 const IMG = "/images/journal/a-little-off-on-purpose";
 
-export const article = {
+export const article: Article = {
   slug: "a-little-off-on-purpose",
   path: "/journal/a-little-off-on-purpose",
   title: "A Little Off, On Purpose",
@@ -33,6 +24,10 @@ export const article = {
   hero: { src: `${IMG}/hero.jpg`, alt: "Close-up study: brown corduroy, leopard print, a red mesh kitten heel and a block of cobalt blue" },
   ogImage: `${IMG}/og.jpg`,
   pricesChecked: "Prices were checked on December 5, 2026 and can change.",
+  layout: "overlay",
+  keywords: ["off-kilter style", "clashing outfits", "menswear for women", "cobalt tights", "leopard skirt", "color clash"],
+  rulesTitle: "The Off-Kilter rules",
+  quoteAfter: "clash",
   takeaways: [
     "Keep most of the outfit in a muddy base: brown, olive, rust, charcoal.",
     "Add one disruptor, a saturated color or a loud print. Sometimes two, never three.",
@@ -157,7 +152,4 @@ export const looks: Look[] = [
   },
 ];
 
-/** Concierge link that starts a plan from a look's prompt. */
-export const conciergeHref = (prompt: string) => `/concierge?q=${encodeURIComponent(prompt)}`;
-
-export const lookById = (id?: string) => looks.find((l) => l.id === id);
+export const littleOff: JournalEntry = { article, looks };

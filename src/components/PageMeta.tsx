@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
-import { article } from "@/content/journal/littleOff";
+import { entries } from "@/content/journal";
 
 const BASE = "https://matchmystyle.app";
 
@@ -31,10 +31,7 @@ const PAGES: Record<string, Meta> = {
     title: "Journal | MatchMyStyle",
     description: "Style notes from MatchMyStyle: how to wear it, what to pair it with, and real pieces to shop in your size.",
   },
-  "/journal/a-little-off-on-purpose": {
-    title: article.seoTitle,
-    description: article.description,
-  },
+  ...Object.fromEntries(entries.map(({ article }) => [article.path, { title: article.seoTitle, description: article.description }])),
   "/profile": {
     title: "My Profile and Sizes | MatchMyStyle",
     description:
