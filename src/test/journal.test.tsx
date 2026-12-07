@@ -63,3 +63,12 @@ describe("JournalArticle page", () => {
     expect(screen.getByRole("link", { name: "Build my look" })).toHaveAttribute("href", "/analyzer");
   });
 });
+
+describe("Home Journal teaser", () => {
+  it("links Home to the latest article", async () => {
+    const { default: HomeV2 } = await import("@/components/home/v2/HomeV2");
+    render(<HelmetProvider><MemoryRouter><HomeV2 /></MemoryRouter></HelmetProvider>);
+    const h = screen.getByRole("heading", { name: article.title });
+    expect(h.closest("a")).toHaveAttribute("href", article.path);
+  });
+});

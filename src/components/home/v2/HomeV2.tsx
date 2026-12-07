@@ -11,6 +11,7 @@ import HeroLoop from "@/components/home/v2/HeroLoop";
 import { MATCH_SIZE, OUTFIT, PIECE_IMG, PIECES, TOTALS } from "@/components/home/v2/heroMatchData";
 import { V2 } from "@/lib/redesign";
 import { ED, caps, loadHomeSerif } from "@/components/home/v2/editorial";
+import { article as journalArticle } from "@/content/journal/littleOff";
 
 const HOW = [
   { title: "Upload", text: "A screenshot, a street photo, a post you saved." },
@@ -189,6 +190,22 @@ export default function HomeV2() {
             <HeroLoop />
           </div>
         </div>
+      </section>
+
+      {/* Journal teaser (Dec 7, 2026): the Journal isn't in the top menu or tab bar, so Home links to the latest article. */}
+      <section aria-labelledby="journal-teaser" className="border-b" style={{ borderColor: V2.line }}>
+        <Link to={journalArticle.path} className="group max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-10 lg:py-14 grid gap-6 lg:gap-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center no-underline" style={{ color: V2.ink }}>
+          <div className="overflow-hidden aspect-[2272/1200]" style={{ background: ED.band }}>
+            <img src={journalArticle.hero.src} alt={journalArticle.hero.alt} loading="lazy" className="w-full h-full object-cover block" />
+          </div>
+          <div className="flex flex-col gap-3 lg:gap-4">
+            <p className={`m-0 text-[13px] font-semibold ${caps}`} style={{ color: ED.accent }}>From the Journal</p>
+            <h2 id="journal-teaser" className="m-0 text-[34px] lg:text-[52px] leading-[1]" style={{ fontFamily: ED.serif, fontWeight: 400 }}>{journalArticle.title}</h2>
+            <p className="m-0 text-[17px] lg:text-[19px] italic leading-snug" style={{ fontFamily: ED.serif, color: V2.muted }}>{journalArticle.dek}</p>
+            <p className="m-0 text-[14px]" style={{ color: V2.muted }}>Three looks to shop · {journalArticle.readTime}</p>
+            <span className="self-start mt-1 min-h-[48px] px-6 inline-flex items-center text-[13px] font-bold uppercase tracking-[0.12em] group-hover:opacity-90" style={{ background: V2.ink, color: V2.paper }}>Read the story</span>
+          </div>
+        </Link>
       </section>
 
       {/* Shop by aesthetic removed from Home for now (Nov 17, 2026); the cards live in components/home/aesthetics
