@@ -133,14 +133,14 @@ if (deno?.serve && !deno.__mmsWrapped) {
 var currentIp = () => store.getStore() ?? "unknown";
 
 // src/lib/mcp/index.ts
-import { defineMcp } from "npm:@lovable.dev/mcp-js@3.6.2";
+import { defineMcp } from "npm:@lovable.dev/mcp-js@3.0.4";
 
 // src/lib/mcp/tools/search-products.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@3.6.2";
+import { defineTool } from "npm:@lovable.dev/mcp-js@3.0.4";
 import { z } from "npm:zod@^3.25.76";
 
 // src/lib/mcp/shop.ts
-import { ToolError } from "npm:@lovable.dev/mcp-js@3.6.2";
+import { ToolError } from "npm:@lovable.dev/mcp-js@3.0.4";
 
 // src/lib/mcp/supabase.ts
 function runtimeEnv(name) {
@@ -249,7 +249,7 @@ See and refine on MatchMyStyle: ${link}` : "No products found.";
 });
 
 // src/lib/mcp/tools/list-aesthetics.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.6.2";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.0.4";
 
 // supabase/functions/_shared/aesthetics.ts
 var AESTHETICS = [
@@ -286,32 +286,8 @@ var list_aesthetics_default = defineTool2({
 });
 
 // src/lib/mcp/tools/style-me.ts
-import { defineTool as defineTool3, ToolError as ToolError2 } from "npm:@lovable.dev/mcp-js@3.6.2";
+import { defineTool as defineTool3, ToolError as ToolError2 } from "npm:@lovable.dev/mcp-js@3.0.4";
 import { z as z2 } from "npm:zod@^3.25.76";
-
-// src/lib/catalogQuery.ts
-var GENDER_WORD = /\b(women'?s|womens|men'?s|mens|unisex)\b/i;
-function genderedQuery(query, gender = "women's") {
-  const q = query.trim();
-  return GENDER_WORD.test(q) ? q : `${gender} ${q}`;
-}
-function brandVariety(items, brandOf) {
-  const first = [];
-  const rest = [];
-  const brands = /* @__PURE__ */ new Set();
-  for (const item of items) {
-    const b = (brandOf(item) ?? "").trim().toLowerCase();
-    if (b && brands.has(b)) {
-      rest.push(item);
-      continue;
-    }
-    if (b) brands.add(b);
-    first.push(item);
-  }
-  return [...first, ...rest];
-}
-
-// src/lib/mcp/tools/style-me.ts
 var TTL_MS = 24 * 60 * 60 * 1e3;
 var env3 = (n) => globalThis.Deno?.env?.get?.(n);
 function pieceCaps(plan) {
@@ -389,19 +365,19 @@ var style_me_default = defineTool3({
       const caps = pieceCaps({ ...plan, pieces });
       const sfx = size ? ` size ${size}` : "";
       await ctx.progress({ progress: 1, total: 2, message: "finding real pieces" });
-      const raw = await Promise.all(pieces.map((pc) => searchCatalog(`${genderedQuery(pc.query)}${sfx}`, ctx.signal).catch(() => [])));
+      const raw = await Promise.all(pieces.map((pc) => searchCatalog(`women's ${pc.query}${sfx}`, ctx.signal).catch(() => [])));
       const fits = (p, cap) => !cap || p.priceValue <= cap;
       await Promise.all(pieces.map(async (pc, i) => {
         const cap = caps[pc.label];
         if (cap && !raw[i].some((p) => fits(p, cap))) {
-          const more = await searchCatalog(`${genderedQuery(pc.query)} under $${cap}${sfx}`, ctx.signal).catch(() => []);
+          const more = await searchCatalog(`women's ${pc.query} under $${cap}${sfx}`, ctx.signal).catch(() => []);
           raw[i] = [...more, ...raw[i]];
         }
       }));
       const seen = /* @__PURE__ */ new Set();
       const rail = pieces.map((pc, i) => {
         const picked = [];
-        for (const p of brandVariety(raw[i], (x) => x.merchant)) {
+        for (const p of raw[i]) {
           if (picked.length >= 3) break;
           if (!fits(p, caps[pc.label]) || seen.has(p.url) || seen.has(p.imageUrl)) continue;
           seen.add(p.url);
@@ -446,5 +422,5 @@ var mcp_default = defineMcp({
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@3.6.2/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@3.0.4/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));
