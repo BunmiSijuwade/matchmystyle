@@ -1,6 +1,8 @@
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
 import { entries } from "@/content/journal";
+import { LOOKS_META, looks } from "@/content/looks";
+import { lookPath } from "@/content/looks/types";
 
 const BASE = "https://matchmystyle.app";
 
@@ -32,6 +34,8 @@ const PAGES: Record<string, Meta> = {
     description: "Style notes from MatchMyStyle: how to wear it, what to pair it with, and real pieces to shop in your size.",
   },
   ...Object.fromEntries(entries.map(({ article }) => [article.path, { title: article.seoTitle, description: article.description }])),
+  "/looks": { title: LOOKS_META.title, description: LOOKS_META.description },
+  ...Object.fromEntries(looks.map((l) => [lookPath(l), { title: l.seoTitle, description: l.description }])),
   "/profile": {
     title: "My Profile and Sizes | MatchMyStyle",
     description:

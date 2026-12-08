@@ -1,0 +1,74 @@
+import { existsSync, readFileSync } from "node:fs";
+import { describe, it, expect } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
+import { looks, moreLooks, newest, recent } from "@/content/looks";
+import { lookFaq, lookImg, lookPath, lookTotal, longDate } from "@/content/looks/types";
+import { lookJsonLd, looksJsonLd, looksPages } from "@/content/looks/staticHtml";
+import { entries } from "@/content/journal";
+import Looks from "@/pages/Looks";
+import LookPage from "@/pages/LookPage";
+
+const TEMPLATE = `<!doctype html><html><head><title>MatchMyStyle</title><meta name="description" content="x" /><meta property="og:title" content="x" /></head><body><noscript>Enable JavaScript</noscript><div id="root"></div></body></html>`;
+const show = (el: JSX.Element) => render(<HelmetProvider><MemoryRouter>{el}</MemoryRouter></HelmetProvider>);
+const read = (html: string) => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent!.replace(/\s+/g, " "); };
+
+describe("looks list", () => {
+  it("has the launch totals from the Instagram posts", () => {
+    const t = Object.fromEntries(looks.map((l) => [l.slug, lookTotal(l)]));
+    expect(t).toMatchObject({ "left-bank-louder": "$185.98", "brown-and-blue-outfit": "$296.94", "napoleon-jacket-outfit": "$373.96", "stripes-and-florals-plus-size": "$208.90", "pinstripe-shirt-printed-skirt": "$346.94" });
+  });
+  it("keeps titles and descriptions unique and short enough for search results", () => {
+    const titles = [...looks.map((l) => l.seoTitle), ...entries.map((e) => e.article.seoTitle)];
+    expect(new Set(titles).size).toBe(titles.length);
+    for (const l of looks) { expect(l.seoTitle.length).toBeLessThanOrEqual(68); expect(l.description.length).toBeLessThanOrEqual(160); }
+  });
+  it("shows at most 12 on /looks and links them all", () => {
+    expect(newest.length + recent.length).toBe(Math.min(12, looks.length));
+    show(<Looks />);
+    for (const l of [...newest, ...recent]) expect(screen.getByRole("link", { name: new RegExp(l.title.replace(/[.,]/g, ".")) })).toHaveAttribute("href", lookPath(l));
+    expect((looksJsonLd()["@graph"][0] as { "@type": string })["@type"]).toBe("CollectionPage");
+  });
+  it("formats dates without a time zone shift", () => expect(longDate("2026-12-08")).toBe("December 8, 2026"));
+});
+
+describe.each(looks.map((l) => [l.slug, l] as const))("look %s", (slug, l) => {
+  it("has clean links, images on disk and a Concierge request that fits", () => {
+    for (const p of l.pieces) {
+      expect(p.url).toMatch(/^https:\/\//); expect(p.url).not.toMatch(/utm_|_gsid/);
+      expect(existsSync(`public${lookImg(l, `${p.img}.webp`)}`)).toBe(true);
+    }
+    for (const f of ["cover.webp", "og.jpg"]) expect(existsSync(`public${lookImg(l, f)}`)).toBe(true);
+    expect(l.prompt.length).toBeLessThanOrEqual(300);
+    expect(moreLooks(slug).map((x) => x.slug)).not.toContain(slug);
+  });
+  it("is in the sitemap and llms.txt, with the current total", () => {
+    expect(readFileSync("public/sitemap.xml", "utf8")).toContain(`/looks/${slug}<`);
+    const line = readFileSync("public/llms.txt", "utf8").split("\n").find((x) => x.includes(`/looks/${slug})`));
+    expect(line).toContain(lookTotal(l));
+  });
+  it("gives crawlers the same words as the page, with no Product schema", () => {
+    const page = looksPages(TEMPLATE).find((p) => p.file === `looks/${slug}/index.html`)!.html;
+    expect(page).toContain(`<link rel="canonical" href="https://matchmystyle.app/looks/${slug}"`);
+    const types = lookJsonLd(l)["@graph"].map((n) => n["@type"]);
+    expect(types).toEqual(["Article", "BreadcrumbList", "FAQPage"]);
+    const stat = read(page.split('<div id="root">')[1]);
+    const { container } = show(<LookPage look={l} />);
+    const live = container.textContent!.replace(/\s+/g, " ");
+    for (const t of [l.title, l.intro, l.how.heading, ...l.how.tips, ...lookFaq(l).flatMap((f) => [f.q, f.a]), ...l.pieces.map((p) => p.name), ...l.pieces.flatMap((p) => p.details ?? []), lookTotal(l)]) {
+      expect(stat).toContain(t); expect(live).toContain(t);
+    }
+  });
+});
+
+describe("a sold piece", () => {
+  it("drops the shop link and offers something similar", () => {
+    const l = { ...looks[0], pieces: looks[0].pieces.map((p, i) => ({ ...p, sold: i === 0 })) };
+    show(<LookPage look={l} />);
+    expect(screen.getByText("Sold. It was one of a kind.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Find something like Brown leather coat/ }).getAttribute("href")).toContain("/concierge?q=");
+    expect(screen.queryByRole("link", { name: /Shop Brown leather coat/ })).toBeNull();
+    expect(lookFaq(l)[0].a).toContain("one piece has sold");
+  });
+});

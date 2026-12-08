@@ -1,0 +1,102 @@
+// One shoppable look (/looks/<slug>, Dec 8, 2026). Everything comes from src/content/looks, a dated editorial snapshot
+// of real products (not a live product source). The same data builds the crawler HTML in content/looks/staticHtml.ts.
+import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { TopNav, TabBar, SiteFooter } from "@/components/v2/SiteNav";
+import { ED, loadHomeSerif } from "@/components/home/v2/editorial";
+import LookCard from "@/components/looks/LookCard";
+import PhotoCta from "@/components/looks/PhotoCta";
+import { moreLooks } from "@/content/looks";
+import { lookFaq, lookImg, lookTotal, longDate, money, SHIPPING_NOTE, similarHref, type LookPiece, type ShopLook } from "@/content/looks/types";
+import { lookJsonLd } from "@/content/looks/staticHtml";
+import { conciergeHref } from "@/content/journal/types";
+
+const serif = { fontFamily: ED.serif, fontWeight: 400 } as const;
+
+function Piece({ look, p }: { look: ShopLook; p: LookPiece }) {
+  const btn = "min-h-[44px] px-4 inline-flex items-center text-[14px] font-semibold border whitespace-nowrap";
+  return (
+    <li className="flex gap-4 py-4 border-t" style={{ borderColor: ED.hair }}>
+      <img src={lookImg(look, `${p.img}.webp`)} alt={p.name} width={360} height={420} loading="lazy" className={`w-[84px] h-[98px] object-cover flex-shrink-0 ${p.sold ? "opacity-50" : ""}`} style={{ background: "#EFECE6" }} />
+      <div className="flex-1 min-w-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex-[1_1_180px] min-w-0">
+          <h3 className="m-0 text-[17px] leading-snug font-semibold">{p.name}</h3>
+          <p className="m-0 mt-0.5 text-[14px]" style={{ color: ED.body }}>
+            {[p.shop, p.size].filter(Boolean).join(" · ")} · <span style={p.vintage ? { color: ED.accent, fontWeight: 600 } : undefined}>{p.vintage ? `${p.vintage} vintage` : "New"}</span>
+          </p>
+          {p.details && <p className="m-0 mt-0.5 text-[13px]" style={{ color: ED.body }}>{p.details}</p>}
+          {p.sold && <p className="m-0 mt-0.5 text-[13px] font-semibold">Sold.{p.vintage ? " It was one of a kind." : ""}</p>}
+        </div>
+        <div className="flex items-center gap-4">
+          <span className={`text-[16px] font-semibold ${p.sold ? "line-through" : ""}`} style={{ fontVariantNumeric: "tabular-nums", color: p.sold ? ED.muted : ED.ink }}>{money(p.price)}</span>
+          {p.sold
+            ? <Link to={similarHref(p)} rel="nofollow" aria-label={`Find something like ${p.name}`} className={btn} style={{ borderColor: ED.ink, color: ED.ink }}>Find similar</Link>
+            : <a href={p.url} target="_blank" rel="noopener nofollow sponsored" aria-label={`Shop ${p.name} at ${p.shop}, opens in a new tab`} className={btn} style={{ borderColor: ED.ink, color: ED.ink }}>Shop</a>}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+export default function LookPage({ look }: { look: ShopLook }) {
+  useEffect(loadHomeSerif, []);
+  const og = `https://matchmystyle.app${lookImg(look, "og.jpg")}`;
+  return (
+    <div className="min-h-screen pb-24 md:pb-0" style={{ background: ED.page, color: ED.ink }}>
+      <Helmet>
+        <meta property="og:type" content="article" />
+        <meta property="og:image" content={og} />
+        <meta name="twitter:image" content={og} />
+        <script type="application/ld+json">{JSON.stringify(lookJsonLd(look))}</script>
+      </Helmet>
+      <TopNav active="looks" bg={ED.page} />
+      <main>
+        <article className="max-w-[1200px] mx-auto px-5 lg:px-8 pt-6 lg:pt-10">
+          <nav aria-label="Breadcrumb" className="mb-4 text-[13px]" style={{ color: ED.body }}>
+            <Link to="/" style={{ color: ED.body }}>Home</Link> / <Link to="/looks" style={{ color: ED.body }}>Looks</Link>
+          </nav>
+          <div className="grid gap-8 lg:gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
+            <img src={lookImg(look, "cover.webp")} alt={look.coverAlt} width={1080} height={1440} className="w-full h-auto block lg:sticky lg:top-6" style={{ background: "#EFECE6" }} />
+            <div>
+              <h1 className="m-0 text-[40px] lg:text-[56px] leading-[1.02]" style={serif}>{look.title}</h1>
+              <p className="mt-4 mb-0 text-[17px] leading-relaxed" style={{ color: ED.body }}>{look.intro}</p>
+              <p className="mt-4 mb-0 text-[16px]"><b>{lookTotal(look)}</b> for the whole look · {look.sizes}</p>
+              <h2 className="mt-7 mb-3 text-[28px]" style={serif}>The pieces</h2>
+              <ul className="m-0 p-0 list-none">{look.pieces.map((p) => <Piece key={p.url} look={look} p={p} />)}</ul>
+              <div className="pt-4 border-t flex justify-between text-[18px] font-semibold" style={{ borderColor: ED.ink }}>
+                <span>Whole look</span><span style={{ fontVariantNumeric: "tabular-nums" }}>{lookTotal(look)}</span>
+              </div>
+              <p className="mt-2 mb-0 text-[13px] leading-relaxed" style={{ color: ED.body }}>
+                {SHIPPING_NOTE} Prices checked <time dateTime={look.checked}>{longDate(look.checked)}</time> and can change.
+              </p>
+              <Link to={conciergeHref(look.prompt)} rel="nofollow" className="mt-6 min-h-[52px] w-full sm:w-auto inline-flex items-center justify-center px-7 text-[15px] font-semibold" style={{ background: ED.fill, color: "#FFFFFF" }}>Restyle it with the Concierge</Link>
+            </div>
+          </div>
+
+          <div className="max-w-[720px] mx-auto mt-14 lg:mt-20">
+            <h2 className="m-0 mb-4 text-[30px] lg:text-[34px] leading-tight" style={serif}>{look.how.heading}</h2>
+            <ol className="m-0 pl-5 list-decimal text-[17px] leading-relaxed space-y-2">{look.how.tips.map((t) => <li key={t}>{t}</li>)}</ol>
+            {look.related && <p className="mt-5 mb-0"><Link to={look.related.href} className="text-[16px] underline underline-offset-4" style={{ color: ED.ink }}>{look.related.label}</Link></p>}
+            <section aria-labelledby="look-faq" className="mt-12">
+              <h2 id="look-faq" className="m-0 mb-2 text-[30px] lg:text-[34px]" style={serif}>Questions</h2>
+              {lookFaq(look).map((f) => (
+                <div key={f.q} className="py-4 border-t" style={{ borderColor: ED.hair }}>
+                  <h3 className="m-0 mb-1.5 text-[17px] font-semibold">{f.q}</h3>
+                  <p className="m-0 text-[16px] leading-relaxed" style={{ color: ED.body }}>{f.a}</p>
+                </div>
+              ))}
+            </section>
+          </div>
+        </article>
+        <PhotoCta />
+        <section aria-labelledby="more-looks" className="max-w-[1200px] mx-auto px-5 lg:px-8 mt-12">
+          <h2 id="more-looks" className="m-0 mb-4 text-[28px]" style={serif}>More looks</h2>
+          <ul className="m-0 p-0 list-none grid gap-x-4 gap-y-8 sm:gap-x-6 grid-cols-2 sm:grid-cols-3">{moreLooks(look.slug).map((l) => <li key={l.slug}><LookCard look={l} /></li>)}</ul>
+        </section>
+      </main>
+      <SiteFooter />
+      <TabBar active="looks" />
+    </div>
+  );
+}

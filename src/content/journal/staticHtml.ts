@@ -6,7 +6,7 @@ import { conciergeHref, type JournalEntry } from "./types";
 
 const BASE = "https://matchmystyle.app";
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Article, breadcrumb and FAQ structured data, shared by the React page and the static HTML. */
 export function articleJsonLd({ article }: JournalEntry) {
@@ -88,7 +88,7 @@ export function renderPage(template: string, m: PageMeta) {
   let html = template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(m.title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(m.description)}" />`)
-    .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}" />`);
+    .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}" data-rh="true" />`);
   const setMeta = (attr: "property" | "name", key: string, value: string) => {
     const re = new RegExp(`<meta ${attr}="${key}"[^>]*>`);
     const tag = `<meta ${attr}="${key}" content="${esc(value)}" />`;
@@ -103,10 +103,11 @@ export function renderPage(template: string, m: PageMeta) {
   setMeta("name", "twitter:title", m.title);
   setMeta("name", "twitter:description", m.description);
   setMeta("name", "twitter:image", img);
-  if (!/<link rel="canonical"/.test(html)) html = html.replace("</head>", `    <link rel="canonical" href="${url}" />\n</head>`);
+  if (!/<link rel="canonical"/.test(html)) html = html.replace("</head>", `    <link rel="canonical" href="${url}" data-rh="true" />\n</head>`);
   if (m.jsonLd) {
     const json = JSON.stringify(m.jsonLd).replace(/</g, "\\u003c");
-    html = html.replace("</head>", `    <script type="application/ld+json">${json}</script>\n</head>`);
+    // data-rh: Helmet takes this tag over when React mounts, so the page never carries the same data twice.
+    html = html.replace("</head>", `    <script data-rh="true" type="application/ld+json">${json}</script>\n</head>`);
   }
   return html.replace(/<div id="root"><\/div>/, `<div id="root">${m.body}</div>`).replace(/<noscript>[\s\S]*?<\/noscript>/, "");
 }

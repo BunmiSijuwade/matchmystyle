@@ -15,6 +15,10 @@ import Aesthetics from "./pages/Aesthetics";
 import Journal from "./pages/Journal";
 import JournalArticle from "./pages/JournalArticle";
 import { entries } from "./content/journal";
+import Looks from "./pages/Looks";
+import LookPage from "./pages/LookPage";
+import { looks } from "./content/looks";
+import { lookPath } from "./content/looks/types";
 import { About, Privacy, Terms } from "./pages/InfoPages";
 import ScrollToHash from "./components/v2/ScrollToHash";
 import PageMeta from "./components/PageMeta";
@@ -43,6 +47,8 @@ const App = () => (
             <Route path="/aesthetics" element={<Aesthetics />} />
             <Route path="/journal" element={<Journal />} />
             {entries.map((e) => <Route key={e.article.slug} path={e.article.path} element={<JournalArticle key={e.article.slug} entry={e} />} />)}
+            <Route path="/looks" element={<Looks />} />
+            {looks.map((l) => <Route key={l.slug} path={lookPath(l)} element={<LookPage key={l.slug} look={l} />} />)}
             <Route path="/about" element={<About />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />

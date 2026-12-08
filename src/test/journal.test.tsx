@@ -82,7 +82,7 @@ describe("Journal in the top menu", () => {
     render(<MemoryRouter><TopNav active="journal" /></MemoryRouter>);
     const nav = screen.getByRole("navigation", { name: "Main" });
     const labels = [...nav.querySelectorAll("a")].map((a) => a.textContent);
-    expect(labels).toEqual(["Home", "Match", "Concierge", "Aesthetics", "Journal", "Closet"]);
+    expect(labels).toEqual(["Home", "Match", "Concierge", "Looks", "Aesthetics", "Journal", "Closet"]);
     expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("aria-current", "page");
   });
 });

@@ -11,6 +11,17 @@ MatchMyStyle is an AI fashion styling and shopping-discovery site, not a retaile
 - [Shopping Concierge](https://matchmystyle.app/concierge): Describe what you're dressing for and get a full look built from real products.
 - [Style aesthetics guide](https://matchmystyle.app/aesthetics): Twelve New York aesthetics, what each one is and how to wear it.
 
+## Looks
+
+Full outfits to shop piece by piece, vintage mixed with new. Each page lists every shop, size and price. Totals don't include shipping or import duties, and vintage pieces are one of a kind.
+
+- [All looks](https://matchmystyle.app/looks): The newest looks.
+- [Left Bank, louder](https://matchmystyle.app/looks/left-bank-louder): French girl style minus the beige: a vintage leather coat, a geometric turtleneck and a patchwork skirt. Every piece linked, with prices and sizes. $185.98 for six pieces, prices checked December 8, 2026.
+- [Brown and blue, obviously](https://matchmystyle.app/looks/brown-and-blue-outfit): A brown and blue outfit that works: camel vintage wool coat, bright blue silk blouse, brown barrel pants and brown and blue Adidas. Every piece linked. $296.94 for six pieces, prices checked December 8, 2026.
+- [At ease. Sort of.](https://matchmystyle.app/looks/napoleon-jacket-outfit): How to wear a Napoleon jacket without the costume: a yellow cable knit, a 90s denim maxi skirt and lace-up boots. Every piece linked, with prices and sizes. $373.96 for six pieces, prices checked December 8, 2026.
+- [Stripes, meet flowers](https://matchmystyle.app/looks/stripes-and-florals-plus-size): A plus size vintage outfit in 2XL: striped blazer, red lace-yoke shirt and floral pleated skirt, each $30 or less, with wide-width boots. Every piece linked. $208.90 for six pieces, prices checked December 8, 2026.
+- [A little off, on purpose](https://matchmystyle.app/looks/pinstripe-shirt-printed-skirt): A pinstripe shirt and a loud printed skirt, a little off on purpose, with a vintage suede jacket and loafers. Every piece linked, with prices and sizes. $346.94 for six pieces, prices checked December 8, 2026.
+
 ## Journal
 
 - [Covered, Never Quiet: modest outfits with attitude](https://matchmystyle.app/journal/covered-never-quiet) (December 7, 2026): Modest dressing in three rules (cover, drape, bite) and three shoppable looks with faux fur, satin, leopard and a red heel. A head wrap is optional. Prices checked December 7, 2026.

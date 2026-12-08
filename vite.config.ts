@@ -6,8 +6,9 @@ import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 import fs from "fs";
 import type { Plugin } from "vite";
 import { journalPages } from "./src/content/journal/staticHtml";
+import { looksPages } from "./src/content/looks/staticHtml";
 
-/** After a build, write static HTML for Journal pages so crawlers that don't run JavaScript can read them. */
+/** After a build, write static HTML for Journal and Looks pages so crawlers that don't run JavaScript can read them. */
 function journalStaticPages(): Plugin {
   let outDir = "dist";
   return {
@@ -18,7 +19,7 @@ function journalStaticPages(): Plugin {
       const indexFile = path.join(outDir, "index.html");
       if (!fs.existsSync(indexFile)) return;
       const template = fs.readFileSync(indexFile, "utf8");
-      for (const page of journalPages(template)) {
+      for (const page of [...journalPages(template), ...looksPages(template)]) {
         const file = path.join(outDir, page.file);
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, page.html);
