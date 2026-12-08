@@ -47,7 +47,7 @@ export function looksJsonLd() {
 const card = (l: ShopLook) => `<li><a href="${lookPath(l)}"><img src="${lookImg(l, "cover.webp")}" alt="${esc(l.coverAlt)}" width="1080" height="1440" loading="lazy"><h3>${esc(l.title)}</h3></a><p>${lookMix(l)} · ${lookTotal(l)}</p><p>${esc(l.sizes)}</p><p>${esc(l.description)}</p></li>`;
 
 export function looksBodyHtml() {
-  return `<main><p>${LOOKS_META.eyebrow}</p><h1>${LOOKS_META.heading}</h1><p>${esc(LOOKS_META.intro)}</p><h2>Just added</h2><ul>${newest.map(card).join("")}</ul>${recent.length ? `<h2>Recent looks</h2><ul>${recent.map(card).join("")}</ul>` : ""}<h2>Got an outfit of your own in mind?</h2><p>Upload a photo and we'll find every piece in your size. <a href="/analyzer">Upload a photo</a></p></main>`;
+  return `<main><p>${LOOKS_META.eyebrow}</p><h1>${LOOKS_META.heading}</h1><p>${esc(LOOKS_META.intro)}</p><h2>Just added</h2><ul>${newest.map(card).join("")}</ul>${recent.length ? `<h2>Recent looks</h2><ul>${recent.map(card).join("")}</ul>` : ""}<h2>Got an outfit of your own in mind?</h2><p>Upload a photo and we'll find similar pieces in your size. <a href="/analyzer">Upload a photo</a></p></main>`;
 }
 
 export function lookBodyHtml(l: ShopLook) {
@@ -68,7 +68,7 @@ export function lookBodyHtml(l: ShopLook) {
     `<h2>${esc(l.how.heading)}</h2><ol>${l.how.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`,
     l.related ? `<p><a href="${l.related.href}">${esc(l.related.label)}</a></p>` : "",
     `<h2>Questions</h2>${lookFaq(l).map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("")}`,
-    `</article><h2>Got an outfit of your own in mind?</h2><p>Upload a photo and we'll find every piece in your size. <a href="/analyzer">Upload a photo</a></p>`,
+    `</article><h2>Got an outfit of your own in mind?</h2><p>Upload a photo and we'll find similar pieces in your size. <a href="/analyzer">Upload a photo</a></p>`,
     `<h2>More looks</h2><ul>${moreLooks(l.slug).map(card).join("")}</ul>`,
     `<p>We may earn a commission when you shop through our links. It never changes the price you pay.</p></main>`,
   ].filter(Boolean).join("\n");

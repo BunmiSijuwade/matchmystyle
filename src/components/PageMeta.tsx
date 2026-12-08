@@ -12,12 +12,12 @@ const PAGES: Record<string, Meta> = {
   "/": {
     title: "MatchMyStyle: shop any outfit in your size",
     description:
-      "Upload a photo of any outfit. MatchMyStyle finds every piece in your size, with Budget, Mid and Splurge picks plus vintage, side by side.",
+      "Upload a photo of any outfit. MatchMyStyle finds similar pieces in your size at Budget, Mid and Splurge prices, plus links to search for them vintage.",
   },
   "/analyzer": {
     title: "Find clothes from a picture | MatchMyStyle",
     description:
-      "Upload a photo of any outfit to find the clothes in it. We spot each piece and pull similar ones to shop in your size, at three price points plus vintage.",
+      "Upload a photo of any outfit to find the clothes in it. We spot each piece and pull similar ones to shop in your size, at three prices, plus vintage search links.",
   },
   "/concierge": {
     title: "Shopping Concierge | MatchMyStyle",
@@ -44,7 +44,7 @@ const PAGES: Record<string, Meta> = {
   },
   "/about": {
     title: "About MatchMyStyle",
-    description: "What MatchMyStyle does and why: find every piece of an outfit and shop real matches in your size, new or secondhand. Plus answers to common questions.",
+    description: "What MatchMyStyle does and why: find every piece of an outfit and shop similar ones in your size, with secondhand search links. Plus answers to common questions.",
   },
   "/privacy": {
     title: "Privacy | MatchMyStyle",
@@ -56,7 +56,7 @@ const PAGES: Record<string, Meta> = {
   },
   "/results": {
     title: "Your Look | MatchMyStyle",
-    description: "Your analyzed outfit, rebuilt from real products in your size across Budget, Mid, Splurge and vintage.",
+    description: "Your analyzed outfit, rebuilt from real products in your size at Budget, Mid and Splurge prices, plus vintage search links.",
     noindex: true,
   },
 };

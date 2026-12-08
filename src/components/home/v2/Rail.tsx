@@ -45,7 +45,7 @@ export default function Rail() {
             </svg>
             <span className="block mx-2.5 mt-2.5 px-3 py-4 lg:py-5 border-2 border-dashed bg-white" style={{ borderColor: ED.ink }}>
               <span className="block text-[23px] lg:text-[27px] leading-[1.05]" style={{ fontFamily: ED.serif }}>Your outfit here</span>
-              <span className="block mt-2 mb-2.5 text-[14px] leading-snug" style={{ color: ED.body }}>Got a photo? We find every piece.</span>
+              <span className="block mt-2 mb-2.5 text-[14px] leading-snug" style={{ color: ED.body }}>Got a photo? We find similar pieces.</span>
               <span className="text-[14px] font-bold underline underline-offset-4">Upload it</span>
             </span>
           </Link>

@@ -1,13 +1,13 @@
 # MatchMyStyle
 
-> See a look you love? Shop it in your size. MatchMyStyle analyzes outfit photos and finds real products to match, in your size, at Budget, Mid and Splurge price points, plus vintage.
+> See a look you love? Shop it in your size. MatchMyStyle analyzes outfit photos and finds real products to match, in your size, at Budget, Mid and Splurge prices, plus links to search for each piece secondhand. Its Looks pages mix real vintage with new.
 
 MatchMyStyle is an AI fashion styling and shopping-discovery site, not a retailer. Upload a photo of an outfit, and it identifies each piece, names the look's aesthetic and finds matching products from real stores. A shopping concierge builds full looks from a description, an occasion or an aesthetic.
 
 ## Pages
 
 - [Home](https://matchmystyle.app/): What MatchMyStyle does and how it works.
-- [Outfit Analyzer](https://matchmystyle.app/analyzer): Upload an outfit photo to identify every piece and shop it in your size.
+- [Outfit Analyzer](https://matchmystyle.app/analyzer): Upload an outfit photo to identify each piece and shop similar ones in your size.
 - [Shopping Concierge](https://matchmystyle.app/concierge): Describe what you're dressing for and get a full look built from real products.
 - [Style aesthetics guide](https://matchmystyle.app/aesthetics): Twelve New York aesthetics, what each one is and how to wear it.
 

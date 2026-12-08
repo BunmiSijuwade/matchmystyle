@@ -27,7 +27,7 @@ export default function HomeV2() {
               <span className="whitespace-nowrap">A little vintage,</span><br /><em>a little new.</em>
             </h1>
             <div className="max-w-[460px]">
-              <p className="m-0 mb-4 text-[16px] lg:text-[17px] leading-relaxed" style={{ color: ED.body }}>Shop full outfits that mix vintage with new. Or show us one you love and we'll find it in your size.</p>
+              <p className="m-0 mb-4 text-[16px] lg:text-[17px] leading-relaxed" style={{ color: ED.body }}>Shop full outfits that mix vintage with new. Or show us one you love and we'll find similar pieces in your size.</p>
               <div className="flex flex-wrap gap-3">
                 <Link to="/analyzer" className={cta} style={{ background: ED.fill, borderColor: ED.ink, color: "#FFFFFF" }}>Upload a photo</Link>
                 <Link to="/looks" className={cta} style={{ borderColor: ED.ink, color: ED.ink }}>Shop the looks</Link>

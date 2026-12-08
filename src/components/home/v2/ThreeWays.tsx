@@ -51,7 +51,7 @@ export default function ThreeWays() {
       <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-11 lg:py-16">
         <h2 id="ways-h" className="m-0 mb-6 lg:mb-8 text-[36px] lg:text-[52px] leading-[1.05] text-white" style={{ fontFamily: ED.serif, fontWeight: 400 }}>Three ways to get dressed</h2>
         <ul className="list-none m-0 p-0 grid gap-3.5 lg:gap-5 lg:grid-cols-3">
-          <Way title="Got a photo?" text="We spot every piece and find it in your size, at your price, new or vintage.">
+          <Way title="Got a photo?" text="We spot each piece and find similar ones in your size, at three prices. Plus links to look for it vintage.">
             <input ref={fileRef} type="file" accept="image/*" className="hidden" data-testid="home-photo" onChange={(e) => { sendPhoto(e.target.files?.[0]); e.target.value = ""; }} />
             <button type="button" onClick={pick} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}
               className="w-full h-[116px] mb-3 border-2 border-dashed flex flex-col items-center justify-center gap-2 text-[15px] font-semibold"

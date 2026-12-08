@@ -324,7 +324,7 @@ export default function LookStudio(p: LookStudioProps) {
             {vintage ? (
               <section aria-label="Vintage">
                 <p className="px-4 py-3 text-[13px] font-bold" style={{ background: V2.okBg, color: V2.okText }}>
-                  Pre-loved pieces from Poshmark, Depop, ThredUp and Vestiaire. Prices vary.
+                  Look for each piece secondhand. These links open a search on Poshmark, Depop, ThredUp or Vestiaire.
                 </p>
                 {p.items.map((item, i) => (
                   <div key={item.id} className="py-4 border-b" style={{ borderColor: V2.line }}>
