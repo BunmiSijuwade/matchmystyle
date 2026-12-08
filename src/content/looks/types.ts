@@ -11,8 +11,9 @@ export type LookPiece = {
   details?: string;
   /** Secondhand, one of a kind, and where it ships from. */
   vintage?: "UK" | "Canada";
-  /** Puts the piece on the Home rail: garment length in cm for scale, and the size of <img>-rail.webp (a cutout). */
-  rail?: { cm: number; w: number; h: number };
+  /** Puts the piece on the Home rail: garment length in cm for scale, and the size of <img>-rail.webp (a cutout).
+   *  set 1 (default) is the coats and jackets everyone sees; set 2 slides in after them on desktop. */
+  rail?: { cm: number; w: number; h: number; set?: 2 };
   /** Set when a piece sells: strikes the price and offers "Find similar". */
   sold?: boolean;
 };

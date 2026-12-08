@@ -49,7 +49,7 @@ export const brownAndBlue: ShopLook = {
   keywords: ["brown and blue outfit", "camel coat outfit", "barrel pants outfit", "blue silk blouse"],
   pieces: [
     { img: "coat", rail: { cm: 92, w: 560, h: 614 }, name: "Double-breasted wool coat", shop: "Messina Hembry", size: "About US 10", price: 46, vintage: "UK", details: "Chest 42\", length 36\".", url: `${MH}vintage-womens-double-breasted-coat-uk-14-medium-beige-wool` },
-    { img: "blouse", name: "Draped silk blouse", shop: "Messina Hembry", size: "Medium", price: 16, vintage: "UK", details: "Oversized: chest 46\", length 23\". Mark on the front.", url: `${MH}vintage-womens-long-sleeve-oversized-blouse-top-it-42-medium-blue-silk` },
+    { img: "blouse", rail: { cm: 64, w: 560, h: 444, set: 2 }, name: "Draped silk blouse", shop: "Messina Hembry", size: "Medium", price: 16, vintage: "UK", details: "Oversized: chest 46\", length 23\". Mark on the front.", url: `${MH}vintage-womens-long-sleeve-oversized-blouse-top-it-42-medium-blue-silk` },
     { img: "pants", name: "Brown barrel pants, unisex", shop: "Rovaday", size: "M to XXL", price: 76, url: "https://rovaday.com/products/wide-leg-barrel-pants-brown-pants-for-women-men" },
     { img: "sneakers", name: "Adidas Tokyo, brown and blue", shop: "Shoebacca", size: "US 5 to 12", price: 74.95, url: "https://www.shoebacca.com/products/tokyo-shoes-sb1158-ih3992" },
     { img: "bag", name: "Reece bag, brown", shop: "Steve Madden", price: 69.99, url: "https://www.stevemadden.com/products/dt628315-brown" },
@@ -75,8 +75,8 @@ export const atEase: ShopLook = {
   keywords: ["napoleon jacket outfit", "military jacket outfit", "denim maxi skirt outfit", "yellow sweater outfit"],
   pieces: [
     { img: "jacket", rail: { cm: 62, w: 560, h: 517 }, name: "Napoleon jacket", shop: "Asertiva Boutique", size: "S to L", price: 69.99, url: "https://asertivaboutique.com/products/napoleon-jacket" },
-    { img: "turtleneck", name: "Yellow cable turtleneck", shop: "Proper Vintage", size: "Fits like a Small", price: 68, vintage: "Canada", details: "Tagged Medium. Pit to pit 17\", length 22\".", url: "https://propervintagecanada.com/products/vintage-1990s-wainscot-cable-knit-turtleneck-sweater-womens-s" },
-    { img: "skirt", name: "90s denim maxi skirt", shop: "Rokit", size: "Medium", price: 67, vintage: "UK", details: "Waist 32\", length 36\". Slight wear.", url: "https://www.rokit.co.uk/products/vintage-1990s-faded-glory-made-in-usa-denim-maxi-skirt-m" },
+    { img: "turtleneck", rail: { cm: 60, w: 560, h: 507, set: 2 }, name: "Yellow cable turtleneck", shop: "Proper Vintage", size: "Fits like a Small", price: 68, vintage: "Canada", details: "Tagged Medium. Pit to pit 17\", length 22\".", url: "https://propervintagecanada.com/products/vintage-1990s-wainscot-cable-knit-turtleneck-sweater-womens-s" },
+    { img: "skirt", rail: { cm: 92, w: 420, h: 728, set: 2 }, name: "90s denim maxi skirt", shop: "Rokit", size: "Medium", price: 67, vintage: "UK", details: "Waist 32\", length 36\". Slight wear.", url: "https://www.rokit.co.uk/products/vintage-1990s-faded-glory-made-in-usa-denim-maxi-skirt-m" },
     { img: "boots", name: "Ashton lace-up boots", shop: "Fashion Nova", size: "US 5.5 to 11", price: 41.99, url: "https://www.fashionnova.com/products/ashton-lace-up-boots-fncolorname-black" },
     { img: "bag", name: "Cierra bag, mustard", shop: "Steve Madden", price: 99.99, url: "https://www.stevemadden.com/products/bcierra-mustard" },
     { img: "belt", name: "Wide belt, big buckle", shop: "Jasgood", size: "Waist 23\" to 42\"", price: 26.99, url: "https://www.jasgood.com/products/jasgood-women-wide-belt-for-dresses-thick-leather-belt-with-big-gold-buckle-fashion-women-chunky-belt" },
@@ -101,7 +101,7 @@ export const stripesFlowers: ShopLook = {
   keywords: ["plus size vintage outfit", "stripes and florals", "plus size blazer outfit", "wide width boots"],
   pieces: [
     { img: "blazer", rail: { cm: 84, w: 560, h: 545 }, name: "Striped blazer", shop: "Messina Hembry", size: "2XL, about US 16", price: 30, vintage: "UK", details: "Chest 52\", length 33\".", url: `${MH}vintage-womens-double-breasted-blazer-jacket-uk-20-2xl-black-striped` },
-    { img: "shirt", name: "Red lace-yoke shirt", shop: "Messina Hembry", size: "2XL, about US 16", price: 17, vintage: "UK", details: "Chest 42\", length 27\". Mark on the sleeve.", url: `${MH}vintage-womens-shirt-blouse-uk-20-2xl-red` },
+    { img: "shirt", rail: { cm: 69, w: 560, h: 521, set: 2 }, name: "Red lace-yoke shirt", shop: "Messina Hembry", size: "2XL, about US 16", price: 17, vintage: "UK", details: "Chest 42\", length 27\". Mark on the sleeve.", url: `${MH}vintage-womens-shirt-blouse-uk-20-2xl-red` },
     { img: "skirt", name: "Pleated floral skirt", shop: "Messina Hembry", size: "2XL", price: 13, vintage: "UK", details: "Waist 40\", length 28\".", url: `${MH}vintage-womens-pleated-skirt-2xl-w40-multicoloured-floral-polyester` },
     { img: "booties", name: "Ronda wide-width booties", shop: "FazPaz", size: "US 7 to 11 wide", price: 34.95, url: "https://fazpaz.com/products/peerage-ronda-wide-width-leather-boots" },
     { img: "bag", name: "Lucia top handle bag, green croc", shop: "JW Pei", price: 99, url: "https://www.jwpei.com/products/lucia-classic-top-handbag-green-croc" },
@@ -128,7 +128,7 @@ export const littleOffLook: ShopLook = {
   keywords: ["pinstripe shirt outfit", "printed skirt outfit", "suede jacket outfit", "clashing prints"],
   pieces: [
     { img: "jacket", rail: { cm: 66, w: 560, h: 657 }, name: "Suede leather jacket", shop: "Messina Hembry", size: "Small", price: 52, vintage: "UK", details: "Chest 36\", length 19\". Mark on the inside.", url: `${MH}vintage-womens-suede-leather-jacket-uk-36-small-brown` },
-    { img: "shirt", name: "Pinstripe shirt", shop: "Rovaday", size: "S to L", price: 53, url: "https://rovaday.com/products/pinstripe-white-long-sleeve-shirt-oversized-button-front" },
+    { img: "shirt", rail: { cm: 76, w: 560, h: 589, set: 2 }, name: "Pinstripe shirt", shop: "Rovaday", size: "S to L", price: 53, url: "https://rovaday.com/products/pinstripe-white-long-sleeve-shirt-oversized-button-front" },
     { img: "skirt", name: "Printed pleated skirt", shop: "Messina Hembry", size: "Small", price: 17, vintage: "UK", details: "Waist 26\", length 27\".", url: `${MH}vintage-womens-pleated-skirt-small-w26-multicoloured-floral-2` },
     { img: "loafers", name: "Ronie loafers", shop: "Steve Madden", size: "US 5 to 11", price: 109.95, url: "https://www.stevemadden.com/products/ronie-burgundy-eel" },
     { img: "bag", name: "Candie bag, olive", shop: "Steve Madden", price: 89.99, url: "https://www.stevemadden.com/products/bcandies-olive" },

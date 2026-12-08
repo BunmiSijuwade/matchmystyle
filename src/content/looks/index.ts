@@ -10,8 +10,8 @@ export const looks: ShopLook[] = [leftBank, brownAndBlue, atEase, stripesFlowers
 export const newest = looks.slice(0, 3);
 export const recent = looks.slice(3, 12);
 
-/** Home's clothing rail: up to five coats and jackets from the newest looks. A piece marked sold drops off by itself. */
-export const railPieces = (from: ShopLook[] = looks) => from.flatMap((look) => look.pieces.filter((p) => p.rail && !p.sold).map((piece) => ({ look, piece }))).slice(0, 5);
+/** Home's clothing rail: up to five pieces per set from the newest looks, coats and jackets in set 1. A piece marked sold drops off by itself. */
+export const railPieces = (from: ShopLook[] = looks, set: 1 | 2 = 1) => from.flatMap((look) => look.pieces.filter((p) => p.rail && (p.rail.set ?? 1) === set && !p.sold).map((piece) => ({ look, piece }))).slice(0, 5);
 
 /** The next three looks in the list, wrapping round, so every look is always linked from another one. */
 export const moreLooks = (slug: string) => {

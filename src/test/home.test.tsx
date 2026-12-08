@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { existsSync } from "node:fs";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AnalysisProvider } from "@/contexts/AnalysisContext";
 import HomeV2 from "@/components/home/v2/HomeV2";
 import Analyzer from "@/pages/Analyzer";
+import { HOLD_MS } from "@/components/home/v2/Rail";
 import { looks, railPieces } from "@/content/looks";
 import { lookImg, lookPath } from "@/content/looks/types";
 
@@ -30,6 +31,32 @@ describe("Home rail", () => {
   it("drops a piece once it's sold", () => {
     const sold = looks.map((l, i) => i ? l : { ...l, pieces: l.pieces.map((p) => ({ ...p, sold: true })) });
     expect(railPieces(sold)).toHaveLength(4);
+  });
+  it("slides to a second set on desktop, waits for a hover or Pause, and hides the set that's off the rail", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    try {
+      app();
+      const one = screen.getByRole("list", { name: "On the rail" }), two = screen.getByLabelText("More on the rail");
+      for (const { look, piece } of railPieces(undefined, 2)) {
+        expect(two).toHaveTextContent(piece.name);
+        expect(existsSync(`public${lookImg(look, `${piece.img}-rail.webp`)}`)).toBe(true);
+      }
+      expect([one.hasAttribute("inert"), two.hasAttribute("inert")]).toEqual([false, true]);
+      const wait = () => act(() => { vi.advanceTimersByTime(HOLD_MS + 10); });
+      wait();
+      expect([one.hasAttribute("inert"), two.hasAttribute("inert")]).toEqual([true, false]);
+      fireEvent.click(screen.getByRole("button", { name: "Pause the moving rail" }));
+      wait();
+      expect(two.hasAttribute("inert")).toBe(false);
+      fireEvent.click(screen.getByRole("button", { name: "Play the moving rail" }));
+      fireEvent.mouseEnter(two.closest(".rail-window")!.parentElement!);
+      wait();
+      expect(two.hasAttribute("inert")).toBe(false);
+      fireEvent.mouseLeave(two.closest(".rail-window")!.parentElement!);
+      wait();
+      expect(one.hasAttribute("inert")).toBe(false);
+    } finally { vi.useRealTimers(); }
   });
 });
 
