@@ -13,7 +13,7 @@ MatchMyStyle is an AI fashion styling and shopping-discovery site, not a retaile
 
 ## Looks
 
-Full outfits to shop piece by piece, vintage mixed with new. Each page lists every shop, size and price. Totals don't include shipping or import duties, and vintage pieces are one of a kind.
+A little vintage, a little new: every look mixes one-of-a-kind vintage with pieces you can buy new. Each page lists every shop, size and price. Totals don't include shipping or import duties, and vintage pieces are one of a kind.
 
 - [All looks](https://matchmystyle.app/looks): The newest looks.
 - [Left Bank, louder](https://matchmystyle.app/looks/left-bank-louder): French girl style minus the beige: a vintage leather coat, a geometric turtleneck and a patchwork skirt. Every piece linked, with prices and sizes. $185.98 for six pieces, prices checked December 8, 2026.

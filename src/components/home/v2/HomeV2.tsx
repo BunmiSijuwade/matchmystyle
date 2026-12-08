@@ -200,7 +200,7 @@ export default function HomeV2() {
       <section aria-labelledby="home-looks" className="border-b" style={{ borderColor: V2.line }}>
         <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-10 lg:py-14">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-5 lg:mb-7">
-            <h2 id="home-looks" className="m-0 text-[34px] lg:text-[46px] leading-[1.05]" style={{ fontFamily: ED.serif, fontWeight: 400 }}>New looks to shop</h2>
+            <h2 id="home-looks" className="m-0 [text-wrap:balance] text-[34px] lg:text-[46px] leading-[1.05]" style={{ fontFamily: ED.serif, fontWeight: 400 }}>A little vintage, a little new</h2>
             <Link to="/looks" className="min-h-[44px] inline-flex items-center text-[15px] font-semibold underline underline-offset-4" style={{ color: V2.ink }}>See all looks</Link>
           </div>
           <ul className="list-none m-0 p-0 flex gap-4 overflow-x-auto snap-x -mx-5 px-5 scroll-px-5 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 sm:gap-6 lg:gap-8 lg:max-w-[1200px]">

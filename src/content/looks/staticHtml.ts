@@ -3,7 +3,7 @@
 import { esc, renderPage } from "../journal/staticHtml";
 import { conciergeHref } from "../journal/types";
 import { LOOKS_META, looks, moreLooks, newest, recent } from "./index";
-import { lookFaq, lookImg, lookPath, lookTotal, longDate, money, SHIPPING_NOTE, similarHref, type ShopLook } from "./types";
+import { lookFaq, lookGroups, lookImg, lookMix, lookPath, lookTotal, longDate, money, SHIPPING_NOTE, similarHref, type LookPiece, type ShopLook } from "./types";
 
 const BASE = "https://matchmystyle.app";
 const crumbs = (...extra: { name: string; item: string }[]) => ({
@@ -44,26 +44,26 @@ export function looksJsonLd() {
   };
 }
 
-const card = (l: ShopLook) => `<li><a href="${lookPath(l)}"><img src="${lookImg(l, "cover.webp")}" alt="${esc(l.coverAlt)}" width="1080" height="1440" loading="lazy"><h3>${esc(l.title)}</h3></a><p>${esc(l.sizes)} · ${lookTotal(l)} whole look</p><p>${esc(l.description)}</p></li>`;
+const card = (l: ShopLook) => `<li><a href="${lookPath(l)}"><img src="${lookImg(l, "cover.webp")}" alt="${esc(l.coverAlt)}" width="1080" height="1440" loading="lazy"><h3>${esc(l.title)}</h3></a><p>${lookMix(l)} · ${lookTotal(l)}</p><p>${esc(l.sizes)}</p><p>${esc(l.description)}</p></li>`;
 
 export function looksBodyHtml() {
-  return `<main><h1>${LOOKS_META.heading}</h1><p>${esc(LOOKS_META.intro)}</p><h2>Just added</h2><ul>${newest.map(card).join("")}</ul>${recent.length ? `<h2>Recent looks</h2><ul>${recent.map(card).join("")}</ul>` : ""}<h2>Got an outfit of your own in mind?</h2><p>Upload a photo and we'll find every piece in your size. <a href="/analyzer">Upload a photo</a></p></main>`;
+  return `<main><p>${LOOKS_META.eyebrow}</p><h1>${LOOKS_META.heading}</h1><p>${esc(LOOKS_META.intro)}</p><h2>Just added</h2><ul>${newest.map(card).join("")}</ul>${recent.length ? `<h2>Recent looks</h2><ul>${recent.map(card).join("")}</ul>` : ""}<h2>Got an outfit of your own in mind?</h2><p>Upload a photo and we'll find every piece in your size. <a href="/analyzer">Upload a photo</a></p></main>`;
 }
 
 export function lookBodyHtml(l: ShopLook) {
-  const pieces = l.pieces.map((p) => [
+  const row = (p: LookPiece) => [
     `<li><h3>${esc(p.name)}</h3><p>${esc([p.shop, p.size, p.vintage ? `${p.vintage} vintage` : "New"].filter(Boolean).join(" · "))}</p>`,
     p.details ? `<p>${esc(p.details)}</p>` : "",
     p.sold ? `<p>Sold. <s>${money(p.price)}</s> <a href="${esc(similarHref(p))}" rel="nofollow">Find similar</a></p>`
       : `<p>${money(p.price)} <a href="${esc(p.url)}" rel="noopener nofollow sponsored">Shop at ${esc(p.shop)}</a></p>`,
     `</li>`,
-  ].join("")).join("");
+  ].join("");
   return [
     `<main><nav><a href="/">Home</a> / <a href="/looks">Looks</a></nav><article>`,
     `<h1>${esc(l.title)}</h1><p>${esc(l.intro)}</p>`,
-    `<p>${lookTotal(l)} for the whole look · ${esc(l.sizes)} · Prices checked <time datetime="${l.checked}">${longDate(l.checked)}</time></p>`,
+    `<p>${lookTotal(l)} for the whole look · ${lookMix(l)} · ${esc(l.sizes)} · Prices checked <time datetime="${l.checked}">${longDate(l.checked)}</time></p>`,
     `<img src="${lookImg(l, "cover.webp")}" alt="${esc(l.coverAlt)}" width="1080" height="1440">`,
-    `<h2>The pieces</h2><ul>${pieces}</ul><p>Whole look: ${lookTotal(l)}. ${SHIPPING_NOTE}</p>`,
+    `${lookGroups(l).map((g) => `<h2>${g.title}</h2><p>${g.total}</p><ul>${g.pieces.map(row).join("")}</ul>`).join("")}<p>Whole look: ${lookTotal(l)}. ${SHIPPING_NOTE}</p>`,
     `<p><a href="${esc(conciergeHref(l.prompt))}" rel="nofollow">Restyle it with the Concierge</a></p>`,
     `<h2>${esc(l.how.heading)}</h2><ol>${l.how.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`,
     l.related ? `<p><a href="${l.related.href}">${esc(l.related.label)}</a></p>` : "",

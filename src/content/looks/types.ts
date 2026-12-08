@@ -39,7 +39,15 @@ export const SHIPPING_NOTE = "Shipping and import duties aren't included.";
 export const lookPath = (l: ShopLook) => `/looks/${l.slug}`;
 export const lookImg = (l: ShopLook, name: string) => `/images/looks/${l.slug}/${name}`;
 export const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
-export const lookTotal = (l: ShopLook) => money(Math.round(l.pieces.reduce((n, p) => n + p.price * 100, 0)) / 100);
+const sum = (ps: LookPiece[]) => money(Math.round(ps.reduce((n, p) => n + p.price * 100, 0)) / 100);
+export const lookTotal = (l: ShopLook) => sum(l.pieces);
+/** Every look is a little vintage, a little new: the two groups its page lists, each with its own subtotal. */
+export const lookGroups = (l: ShopLook) => [
+  { title: "A little vintage", pieces: l.pieces.filter((p) => p.vintage) },
+  { title: "A little new", pieces: l.pieces.filter((p) => !p.vintage) },
+].map((g) => ({ ...g, total: sum(g.pieces) }));
+/** "3 vintage, 3 new" */
+export const lookMix = (l: ShopLook) => { const v = l.pieces.filter((p) => p.vintage).length; return `${v} vintage, ${l.pieces.length - v} new`; };
 export const similarHref = (p: LookPiece) => conciergeHref(`Find me something like this: ${p.name}${p.size ? `, ${p.size}` : ""}`);
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

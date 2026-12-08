@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { looks, moreLooks, newest, recent } from "@/content/looks";
-import { lookFaq, lookImg, lookPath, lookTotal, longDate } from "@/content/looks/types";
+import { lookFaq, lookGroups, lookImg, lookPath, lookTotal, longDate } from "@/content/looks/types";
 import { lookJsonLd, looksJsonLd, looksPages } from "@/content/looks/staticHtml";
 import { entries } from "@/content/journal";
 import Looks from "@/pages/Looks";
@@ -34,6 +34,11 @@ describe("looks list", () => {
 });
 
 describe.each(looks.map((l) => [l.slug, l] as const))("look %s", (slug, l) => {
+  it("is a little vintage, a little new", () => {
+    for (const g of lookGroups(l)) expect(g.pieces.length).toBeGreaterThanOrEqual(2);
+    show(<LookPage look={l} />);
+    for (const g of lookGroups(l)) expect(screen.getByRole("heading", { level: 2, name: g.title })).toBeInTheDocument();
+  });
   it("has clean links, images on disk and a Concierge request that fits", () => {
     for (const p of l.pieces) {
       expect(p.url).toMatch(/^https:\/\//); expect(p.url).not.toMatch(/utm_|_gsid/);

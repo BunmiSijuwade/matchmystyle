@@ -8,7 +8,7 @@ import { ED, loadHomeSerif } from "@/components/home/v2/editorial";
 import LookCard from "@/components/looks/LookCard";
 import PhotoCta from "@/components/looks/PhotoCta";
 import { moreLooks } from "@/content/looks";
-import { lookFaq, lookImg, lookTotal, longDate, money, SHIPPING_NOTE, similarHref, type LookPiece, type ShopLook } from "@/content/looks/types";
+import { lookFaq, lookGroups, lookImg, lookMix, lookTotal, longDate, money, SHIPPING_NOTE, similarHref, type LookPiece, type ShopLook } from "@/content/looks/types";
 import { lookJsonLd } from "@/content/looks/staticHtml";
 import { conciergeHref } from "@/content/journal/types";
 
@@ -61,9 +61,16 @@ export default function LookPage({ look }: { look: ShopLook }) {
             <div>
               <h1 className="m-0 text-[40px] lg:text-[56px] leading-[1.02]" style={serif}>{look.title}</h1>
               <p className="mt-4 mb-0 text-[17px] leading-relaxed" style={{ color: ED.body }}>{look.intro}</p>
-              <p className="mt-4 mb-0 text-[16px]"><b>{lookTotal(look)}</b> for the whole look · {look.sizes}</p>
-              <h2 className="mt-7 mb-3 text-[28px]" style={serif}>The pieces</h2>
-              <ul className="m-0 p-0 list-none">{look.pieces.map((p) => <Piece key={p.url} look={look} p={p} />)}</ul>
+              <p className="mt-4 mb-0 text-[16px]"><b>{lookTotal(look)}</b> for the whole look · {lookMix(look)} · {look.sizes}</p>
+              {lookGroups(look).map((g) => (
+                <section key={g.title} aria-label={g.title}>
+                  <div className="mt-7 mb-3 flex items-baseline justify-between gap-4">
+                    <h2 className="m-0 text-[28px]" style={serif}>{g.title}</h2>
+                    <span className="text-[16px]" style={{ color: ED.body, fontVariantNumeric: "tabular-nums" }}>{g.total}</span>
+                  </div>
+                  <ul className="m-0 p-0 list-none">{g.pieces.map((p) => <Piece key={p.url} look={look} p={p} />)}</ul>
+                </section>
+              ))}
               <div className="pt-4 border-t flex justify-between text-[18px] font-semibold" style={{ borderColor: ED.ink }}>
                 <span>Whole look</span><span style={{ fontVariantNumeric: "tabular-nums" }}>{lookTotal(look)}</span>
               </div>

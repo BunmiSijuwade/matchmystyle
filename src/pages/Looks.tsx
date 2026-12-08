@@ -24,7 +24,8 @@ export default function Looks() {
       <TopNav active="looks" bg={ED.page} />
       <main>
         <div className="max-w-[1200px] mx-auto px-5 lg:px-8 pt-8 lg:pt-14">
-          <h1 className="m-0 text-[44px] lg:text-[68px] leading-[1.02]" style={serif}>{LOOKS_META.heading}</h1>
+          <p className="m-0 mb-2 text-[12px] uppercase tracking-[0.14em] font-semibold" style={{ color: ED.accent }}>{LOOKS_META.eyebrow}</p>
+          <h1 className="m-0 [text-wrap:balance] text-[44px] lg:text-[68px] leading-[1.02]" style={serif}>{LOOKS_META.heading}</h1>
           <p className="mt-3 mb-0 text-[17px] max-w-[620px] leading-relaxed" style={{ color: ED.body }}>{LOOKS_META.intro}</p>
           <h2 className="mt-8 lg:mt-10 mb-4 pt-4 border-t text-[26px] lg:text-[30px]" style={{ ...serif, borderColor: ED.ink }}>Just added</h2>
           <ul className="m-0 p-0 list-none grid gap-8 sm:gap-6 sm:grid-cols-3">{newest.map((l, i) => <li key={l.slug}><LookCard look={l} eager={i === 0} /></li>)}</ul>

@@ -17,8 +17,9 @@ export const moreLooks = (slug: string) => {
 };
 
 export const LOOKS_META = {
-  title: "Outfit ideas to shop, new and vintage | MatchMyStyle",
-  description: "Full outfits you can shop piece by piece, mixing vintage finds with new. Every look lists the shops, sizes, prices and the total, plus size included.",
-  heading: "Looks",
-  intro: "Full outfits to shop piece by piece, vintage mixed with new. Each one lists every shop, size and price, and what the whole look costs.",
+  title: "Vintage and new outfits to shop | MatchMyStyle",
+  description: "A little vintage, a little new: full outfits that mix one-of-a-kind vintage with pieces you can buy new. Every shop, size and price listed, plus size too.",
+  eyebrow: "Looks",
+  heading: "A little vintage, a little new",
+  intro: "Every look mixes one-of-a-kind vintage with pieces you can buy new. Shop it piece by piece, with every shop, size and price, and what the whole look costs.",
 };
