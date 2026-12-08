@@ -16,6 +16,8 @@ const Body = z.object({
   limit: z.number().int().min(1).max(50).optional(),
   priceMin: z.number().int().min(0).max(10_000_000).optional(),
   priceMax: z.number().int().min(0).max(10_000_000).optional(),
+  // Only secondhand listings. Never falls back to a plain search, so a new product can't be shown as secondhand.
+  condition: z.literal("secondhand").optional(),
 });
 
 // deno-lint-ignore no-explicit-any
@@ -38,6 +40,20 @@ function matchInfo(p: any) {
     color: labels(v?.options, /colou?r/i).join(" "),
     rating: typeof rating?.value === "number" ? rating.value : null,
     ratingCount: typeof rating?.count === "number" ? rating.count : null,
+  };
+}
+
+/** For secondhand searches: the listing's own condition, and the cheapest shipping the shop quotes in USD. */
+// deno-lint-ignore no-explicit-any
+function secondhandInfo(p: any) {
+  const v = Array.isArray(p?.variants) ? p.variants[0] : undefined;
+  // deno-lint-ignore no-explicit-any
+  const quotes = (Array.isArray(v?.fulfillment?.methods) ? v.fulfillment.methods : []).flatMap((m: any) => (Array.isArray(m?.options) ? m.options : []))
+    // deno-lint-ignore no-explicit-any
+    .filter((o: any) => typeof o?.total?.amount === "number" && o.total.currency === "USD").sort((a: any, b: any) => a.total.amount - b.total.amount);
+  return {
+    condition: Array.isArray(v?.condition) ? v.condition.filter((x: unknown): x is string => typeof x === "string") : [],
+    shipping: quotes.length ? { amount: quotes[0].total.amount / 100, overseas: /international|worldwide|overseas/i.test(String(quotes[0].title)) } : null,
   };
 }
 
@@ -72,7 +88,7 @@ Deno.serve(withCors(async (req) => {
   try { raw = await req.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
   const parsed = Body.safeParse(raw);
   if (!parsed.success) return json({ error: "Please enter 2–300 characters." }, 400);
-  const { query, country = "US", limit, priceMin, priceMax } = parsed.data;
+  const { query, country = "US", limit, priceMin, priceMax, condition } = parsed.data;
   const price = priceMin !== undefined || priceMax !== undefined
     ? { ...(priceMin !== undefined && { min: priceMin }), ...(priceMax !== undefined && { max: priceMax }) }
     : null;
@@ -93,7 +109,7 @@ Deno.serve(withCors(async (req) => {
             catalog: {
               query,
               context: { address_country: country, intent: query, ...(extras && price && { currency: "USD" }) },
-              filters: { ships_to: { country }, available: true, ...(extras && price && { price }) },
+              filters: { ships_to: { country }, available: true, ...(extras && price && { price }), ...(condition && { condition: [condition] }) },
               ...(extras && limit && { pagination: { limit } }),
             },
           },
@@ -105,7 +121,7 @@ Deno.serve(withCors(async (req) => {
     let body: any = await read(res);
     // If Shopify refuses the optional limit or price range, run the plain search once rather than show nothing.
     // Not for 429: asking again would only add to the throttling.
-    if ((limit || price) && res.status !== 429 && !Array.isArray(body?.result?.structuredContent?.products)) {
+    if ((limit || price) && !condition && res.status !== 429 && !Array.isArray(body?.result?.structuredContent?.products)) {
       console.error(JSON.stringify({ tool, optionsRefused: true, status: res.status, reason: body?.error?.message ?? null }));
       res = await ask(false);
       body = await read(res);
@@ -120,7 +136,7 @@ Deno.serve(withCors(async (req) => {
 
     const products = body.result?.structuredContent?.products;
     if (!Array.isArray(products)) return json({ error: "Unexpected response from Shopify.", meta: { tool, durationMs } }, 502);
-    const items = products.map((p) => (limit ? { ...normalize(p), match: matchInfo(p) } : normalize(p))).filter((p) => p.productId && p.title);
+    const items = products.map((p) => (limit ? { ...normalize(p), match: { ...matchInfo(p), ...(condition && secondhandInfo(p)) } } : normalize(p))).filter((p) => p.productId && p.title);
     console.log(JSON.stringify({ tool, resultCount: items.length }));
     return json({ products: items, meta: { tool, durationMs, count: items.length } });
   } catch (e) {

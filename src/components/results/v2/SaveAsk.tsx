@@ -37,7 +37,7 @@ export default function SaveAsk({ state, layout, onSave, onDismiss }: Props) {
   const heading = (
     <div className="flex flex-col gap-1.5">
       <p className="text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: SOFT }}>Don't lose this look</p>
-      <h2 id={`keep-${layout}`} className={`${layout === "band" ? "text-[30px]" : "text-[24px]"} leading-[1.05] uppercase`} style={display}>Keep what you just found</h2>
+      <h2 id={`keep-${layout}`} className={`${layout === "band" ? "text-[30px]" : "text-[24px]"} leading-[1.05] uppercase`} style={{ ...display, color: "#FFFFFF" }}>Keep what you just found</h2>
     </div>
   );
   const save = (

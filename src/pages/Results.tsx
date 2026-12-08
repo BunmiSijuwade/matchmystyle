@@ -10,9 +10,10 @@ import ShopAesthetic from "@/components/results/ShopAesthetic";
 import LookCardDialog from "@/components/concierge/LookCardDialog";
 import { getAesthetic } from "@/data/aesthetics";
 import { buildLookHandoff } from "@/lib/buildLookRequest";
-import { alternativesFor, assembleLook, lookReady, TIER_NAMES, type LookPiece, type ShopTier } from "@/lib/assembleLook";
+import { alternativesFor, assembleLook, assembleMixed, lookReady, TIER_NAMES, type LookPiece, type ShopTier } from "@/lib/assembleLook";
 import { useAnalysis, type DetectedItem, type LookTier } from "@/contexts/AnalysisContext";
-import { useLiveMatches, sizeForItem } from "@/hooks/useLiveMatches";
+import { useLiveMatches, sizeForItem, sizeGroupFor } from "@/hooks/useLiveMatches";
+import { useSecondhand } from "@/hooks/useSecondhand";
 import { CATALOG_GENDER, formatPrice, majorAmount, readProfileSize, searchCatalog, type CatalogProduct } from "@/lib/shopCatalog";
 import { getSizeRecommendation, brandFitNote, type UserMeasurements } from "@/services/sizingService";
 import { isRedesign } from "@/lib/redesign";
@@ -45,18 +46,19 @@ const Results = () => {
   const { toast } = useToast();
   const [reanalyzing, setReanalyzing] = useState(false);
 
-  const [tier, setTier] = useState<LookTier>(lookPrefs.tier);
+  const [redesign] = useState(() => isRedesign());
+  // The redesign opens on Mixed (a little vintage, a little new); see `tier` below for when there is nothing to mix in.
+  const [pickedTier, setTier] = useState<LookTier>(() => (isRedesign() && lookPrefs.tier === "midRange" ? "mixed" : lookPrefs.tier));
   const [overrides, setOverrides] = useState<Record<string, Override>>({});
   const [swapId, setSwapId] = useState<string | null>(null);
   const [shopOpen, setShopOpen] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
   const [ask, setAsk] = useState("");
-  const [redesign] = useState(() => isRedesign());
   const [more, setMore] = useState<Record<string, { status: "loading" | "done" | "error"; products: CatalogProduct[] }>>({});
-  // Pieces unticked on the Analyzer's review step start removed (in both price tiers) so they can be added back.
+  // Pieces unticked on the Analyzer's review step start removed (in every look) so they can be added back.
   useEffect(() => {
     const skip = lookPrefs.skip ?? [];
-    setOverrides(Object.fromEntries(skip.flatMap((id) => [[`budget:${id}`, "removed" as const], [`midRange:${id}`, "removed" as const]])));
+    setOverrides(Object.fromEntries(skip.flatMap((id) => [[`budget:${id}`, "removed" as const], [`midRange:${id}`, "removed" as const], [`mixed:${id}`, "removed" as const]])));
   }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Original items (without profile) for reverting
@@ -94,7 +96,14 @@ const Results = () => {
 
   const size = lookPrefs.size ?? readProfileSize();
   const { state: liveState } = useLiveMatches(items, lookPrefs.size, lookPrefs.sizes);
+  const secondhand = useSecondhand(items, size, lookPrefs.sizes, redesign);
+  const mixed = useMemo(() => assembleMixed(items ?? [], liveState, secondhand, lookPrefs.skip), [items, liveState, secondhand, lookPrefs.skip]);
+  // Mixed shows while it loads, once something was swapped in, or once the shopper adds a secondhand piece. Otherwise it's the Mid look.
+  const hasMixed = redesign && (!mixed.ready || mixed.swaps > 0 || Object.entries(overrides).some(([k, v]) => k.startsWith("mixed:") && v !== "removed" && !!v.secondhand));
+  const tier: LookTier = pickedTier === "mixed" && !hasMixed ? "midRange" : pickedTier;
   const sizeNoteFor = useCallback((p: CatalogProduct, item: DetectedItem): string | null => {
+    // One of a kind: the size it comes in is the only one, so "order L" makes no sense.
+    if (p.secondhand) return p.secondhand.size ? (p.secondhand.fits ? p.secondhand.size : `${p.secondhand.size}, check the fit`) : sizeGroupFor(item) ? "Check the size at the shop" : null;
     const title = `${p.merchantName ?? ""} ${p.title}`;
     const rec = userMeasurements ? getSizeRecommendation(title, item.description, userMeasurements) : null;
     if (rec) return `${rec.brandRunsSmall ? "Runs small, " : rec.brandRunsLarge ? "Runs large, " : ""}order ${rec.recommendedSize}`;
@@ -195,15 +204,15 @@ const Results = () => {
   const secondary = aesthetics.find((a) => a !== primary && getAesthetic(a.name));
   const aestheticName = info?.name ?? primary?.name ?? "your";
 
-  const piecesFor = (t: "budget" | "midRange"): ShownPiece[] =>
-    assembleLook(items, liveState, t).map((p) => {
+  const piecesFor = (t: "budget" | "midRange" | "mixed"): ShownPiece[] =>
+    (t === "mixed" ? mixed.pieces : assembleLook(items, liveState, t)).map((p) => {
       const o = overrides[`${t}:${p.item.id}`];
       if (o === "removed") return { ...p, product: null, removed: true, swapped: false };
       if (o) return { ...p, product: o, fromTier: null, removed: false, swapped: true };
       return { ...p, removed: false, swapped: false };
     });
   const totalOf = (ps: ShownPiece[]) => ps.reduce((s, p) => s + (p.product ? majorAmount(p.product.price) : 0), 0);
-  const looks = { budget: piecesFor("budget"), midRange: piecesFor("midRange") };
+  const looks = { budget: piecesFor("budget"), midRange: piecesFor("midRange"), mixed: piecesFor("mixed") };
   const current = tier === "vintage" ? null : looks[tier];
   const visible = current?.filter((p) => !p.removed) ?? [];
   const bought = visible.filter((p) => p.product);
@@ -229,9 +238,10 @@ const Results = () => {
     setMore((m) => ({ ...m, [item.id]: { status: ok ? "done" : "error", products: fresh } }));
   };
   const loadMore = (item: DetectedItem) => loadMoreFor(item, [swapPiece?.product?.key ?? "", ...swapAlts.map((a) => a.product.key)]);
-  const setOverride = (itemId: string, v: Override) => {
-    if (tier === "vintage") return;
-    setOverrides((o) => ({ ...o, [`${tier}:${itemId}`]: v }));
+  /** `on`: which look to change when it isn't the one showing (Pre-loved adds to Mixed, Splurge builds on Mid). */
+  const setOverride = (itemId: string, v: Override, on: LookTier = tier) => {
+    if (on === "vintage") return;
+    setOverrides((o) => ({ ...o, [`${on}:${itemId}`]: v }));
     setSwapId(null);
   };
   const clearOverride = (itemId: string) => {
@@ -355,7 +365,11 @@ const Results = () => {
           liveState={liveState}
           more={more}
           onMore={loadMoreFor}
-          onUse={(id, product) => setOverride(id, product)}
+          onUse={(id, product, on) => setOverride(id, product, on)}
+          secondhand={secondhand}
+          hasMixed={hasMixed}
+          mixedPieces={looks.mixed}
+          midPieces={looks.midRange}
           onRemove={(id) => setOverride(id, "removed")}
           onRestore={clearOverride}
           sizeNoteFor={sizeNoteFor}
@@ -504,7 +518,7 @@ const Results = () => {
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {visible.map((p) => (
-                  <PieceCard key={p.item.id} piece={p} lookTier={tier} sizeNote={p.product ? sizeNoteFor(p.product, p.item) : null} onSwap={() => setSwapId(p.item.id)} />
+                  <PieceCard key={p.item.id} piece={p} lookTier={tier === "mixed" ? "midRange" : tier} sizeNote={p.product ? sizeNoteFor(p.product, p.item) : null} onSwap={() => setSwapId(p.item.id)} />
                 ))}
               </div>
             )}

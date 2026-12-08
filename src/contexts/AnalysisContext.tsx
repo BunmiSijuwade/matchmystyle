@@ -57,7 +57,8 @@ interface AnalysisState {
   aestheticSummary: string;
 }
 
-export type LookTier = "budget" | "midRange" | "vintage";
+/** "mixed" and the Pre-loved tab ("vintage") use real secondhand pieces; the previous design never uses "mixed". */
+export type LookTier = "budget" | "midRange" | "vintage" | "mixed";
 /** Sizes picked on the Analyzer's review step, per kind of piece. null = not picked (falls back to `size`). */
 export interface PieceSizes { tops: string | null; bottoms: string | null; shoes: string | null }
 /** size: the general clothing size. sizes: per-kind sizes from the review step. skip: piece ids unticked on the

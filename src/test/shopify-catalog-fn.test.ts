@@ -43,6 +43,16 @@ describe("shopify-catalog function", () => {
     expect((await load(busy as never)({ query: "leopard skirt", limit: 30 })).status).toBe(502);
     expect(busy).toHaveBeenCalledTimes(1);
   });
+  it("asks for secondhand only, returns condition and shipping, and never falls back to new products", async () => {
+    const used = { ...shopProduct, variants: [{ ...shopProduct.variants[0], condition: ["secondhand"], fulfillment: { methods: [{ options: [{ title: "Express", total: { amount: 3000, currency: "USD" } }, { title: "International Shipping", total: { amount: 1400, currency: "USD" } }] }] } }] };
+    const f = vi.fn(async () => new Response(JSON.stringify({ result: { structuredContent: { products: [used] } } })));
+    const out = await (await load(f as never)({ query: "wool coat", limit: 50, condition: "secondhand" })).json();
+    expect(sent(f).filters.condition).toEqual(["secondhand"]);
+    expect(out.products[0].match).toMatchObject({ condition: ["secondhand"], shipping: { amount: 14, overseas: true } });
+    const refused = vi.fn(async () => new Response(JSON.stringify({ error: { message: "bad filter" } })));
+    expect((await load(refused as never)({ query: "wool coat", limit: 50, condition: "secondhand" })).status).toBe(502);
+    expect(refused).toHaveBeenCalledTimes(1);
+  });
   it("refuses out-of-range options", async () => {
     const f = vi.fn();
     expect((await load(f as never)({ query: "leopard skirt", limit: 500 })).status).toBe(400);

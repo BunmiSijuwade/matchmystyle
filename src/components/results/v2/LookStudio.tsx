@@ -5,18 +5,18 @@
 // already owns (tabs and price picks call onUse / onTier / onRemove), so this screen can't show a product the
 // catalog didn't return.
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, ExternalLink, Loader2, Search, Sparkles, RotateCcw, Bookmark, ArrowRight, X } from "lucide-react";
-import LookStyledTab, { type StylePiece } from "@/components/concierge/LookStyledTab";
+import { ArrowLeft, ExternalLink, Loader2, Search, RotateCcw, Bookmark, ArrowRight, X } from "lucide-react";
 import { TIER_NAMES, type LookPiece, type ShopTier } from "@/lib/assembleLook";
 import type { DetectedItem, LookTier } from "@/contexts/AnalysisContext";
 import { PRICE_TIERS, type LiveMatchState } from "@/hooks/useLiveMatches";
+import type { SecondhandState } from "@/hooks/useSecondhand";
 import { formatPrice, majorAmount, type CatalogProduct } from "@/lib/shopCatalog";
 import { loadRedesignFont, V2 } from "@/lib/redesign";
 import SaveAsk, { type SaveState } from "@/components/results/v2/SaveAsk";
 import type { SavedTier } from "@/lib/savedLooks";
 
 export type StudioPiece = LookPiece & { removed: boolean; swapped: boolean };
-type View = "board" | "ai" | "original";
+type View = "board" | "original";
 type More = Record<string, { status: "loading" | "done" | "error"; products: CatalogProduct[] }>;
 
 export interface LookStudioProps {
@@ -30,7 +30,8 @@ export interface LookStudioProps {
   liveState: Record<string, LiveMatchState>;
   more: More;
   onMore: (item: DetectedItem, exclude: string[]) => void;
-  onUse: (itemId: string, product: CatalogProduct) => void;
+  /** `on` changes a look other than the one showing. */
+  onUse: (itemId: string, product: CatalogProduct, on?: LookTier) => void;
   onRemove: (itemId: string) => void;
   onRestore: (itemId: string) => void;
   sizeNoteFor: (p: CatalogProduct, item: DetectedItem) => string | null;
@@ -47,6 +48,11 @@ export interface LookStudioProps {
   profileToggle: ReactNode;
   vintagePlatforms: { name: string; url: (q: string) => string }[];
   footer: ReactNode;
+  /** Real secondhand pieces per item, and the "a little vintage, a little new" look made with them. */
+  secondhand?: SecondhandState;
+  hasMixed?: boolean;
+  mixedPieces?: StudioPiece[];
+  midPieces?: StudioPiece[];
   /** Save / soft sign-up ask. Left out, nothing is shown (e.g. in tests of other parts). */
   saveState?: SaveState;
   saveDismissed?: boolean;
@@ -83,7 +89,6 @@ export default function LookStudio(p: LookStudioProps) {
   const all = p.pieces ?? [];
   const shown = all.filter((x) => !x.removed);
   const bought = shown.filter((x) => x.product);
-  const stylePieces: StylePiece[] = bought.slice(0, 4).map((x) => ({ label: x.item.category, title: x.product!.title, imageUrl: x.product!.imageUrl }));
   const activeView: View = vintage ? "original" : view;
   // The price panel opens only once a piece is picked (on the board or with Change in the list).
   const sel = selId ? all.find((x) => x.item.id === selId) ?? null : null;
@@ -104,7 +109,7 @@ export default function LookStudio(p: LookStudioProps) {
     p.onUse(piece.item.id, product);
     const t = productTier(p, piece.item.id, product);
     setToast({
-      text: `Swapped in ${t ? `a ${TIER_NAMES[t]} ` : "a new "}${piece.item.category.toLowerCase()}`,
+      text: `Swapped in ${product.secondhand ? "a secondhand " : t ? `a ${TIER_NAMES[t]} ` : "a new "}${piece.item.category.toLowerCase()}`,
       undo: prev ? () => p.onUse(piece.item.id, prev) : null,
     });
   };
@@ -118,7 +123,7 @@ export default function LookStudio(p: LookStudioProps) {
   };
   const tierName = (x: StudioPiece) => {
     const t = tierOf(x);
-    return t ? TIER_NAMES[t] : "Picked";
+    return x.product?.secondhand ? usedTag(x.product) : t ? TIER_NAMES[t] : "Picked";
   };
 
   // Which look is showing: the base tier until a piece is changed; after that, a tier only if every piece is
@@ -126,40 +131,58 @@ export default function LookStudio(p: LookStudioProps) {
   const changed = shown.some((x) => x.swapped);
   const boughtTiers = bought.map(tierOf);
   const uniform = boughtTiers.length > 0 && boughtTiers.every((t) => t && t === boughtTiers[0]) ? boughtTiers[0] : null;
-  const current: ShopTier | "vintage" | "mix" = vintage ? "vintage" : !changed ? (p.tier as ShopTier) : uniform ?? "mix";
+  const current: ShopTier | "vintage" | "mix" | "mixed" = vintage ? "vintage" : p.tier === "mixed" ? "mixed" : !changed ? (p.tier as ShopTier) : uniform ?? "mix";
   const mixCounts = SHOP_TIERS.map((t) => [t, boughtTiers.filter((x) => x === t).length] as const).filter(([, n]) => n > 0)
     .map(([t, n]) => `${n} ${TIER_NAMES[t]}`);
-  const picked = boughtTiers.filter((t) => t === null).length;
-  const mixLine = [...mixCounts, ...(picked ? [`${picked} picked by you`] : [])].join(" · ");
+  const used = bought.filter((x) => x.product!.secondhand).length;
+  const picked = boughtTiers.filter((t) => t === null).length - used;
+  const mixLine = current === "mixed" ? `${used} secondhand, ${bought.length - used} new`
+    : [...mixCounts, ...(used ? [`${used} secondhand`] : []), ...(picked ? [`${picked} picked by you`] : [])].join(" · ");
 
   const pickTier = (t: ShopTier) => {
-    if (vintage) return p.onTier(t === "luxury" ? "midRange" : t);
+    // Splurge is built on top of the Mid look, so coming from Mixed or Pre-loved it changes that one.
+    if (vintage || p.tier === "mixed") {
+      p.onTier(t === "luxury" ? "midRange" : t);
+      if (t === "luxury") (p.midPieces ?? []).filter((x) => !x.removed).forEach((x) => {
+        const top = matchesOf(x.item.id)?.luxury?.[0];
+        if (top) p.onUse(x.item.id, top, "midRange");
+      });
+      return;
+    }
     if (t !== "luxury" && t !== p.tier) return p.onTier(t);
     shown.forEach((x) => {
       const top = matchesOf(x.item.id)?.[t]?.[0];
       if (top && top.key !== x.product?.key) p.onUse(x.item.id, top);
     });
   };
-  const splurgeTops = shown.map((x) => matchesOf(x.item.id)?.luxury?.[0]).filter(Boolean) as CatalogProduct[];
+  const splurgeBase = vintage || p.tier === "mixed" ? (p.midPieces ?? []).filter((x) => !x.removed) : shown;
+  const splurgeTops = splurgeBase.map((x) => matchesOf(x.item.id)?.luxury?.[0]).filter(Boolean) as CatalogProduct[];
   const splurgeTotal = splurgeTops.length ? usd(splurgeTops.reduce((s, x) => s + majorAmount(x.price), 0)) : null;
-  const splurgeSub = splurgeTops.length && splurgeTops.length < shown.length ? `${splurgeTops.length} of ${shown.length} pieces` : TAB_SUB.luxury;
+  const splurgeSub = splurgeTops.length && splurgeTops.length < splurgeBase.length ? `${splurgeTops.length} of ${splurgeBase.length} pieces` : TAB_SUB.luxury;
   const tabTotal = (t: ShopTier | "vintage") => (t === "luxury" ? splurgeTotal ?? "None yet" : p.tierTotal(t));
 
-  const tabs: { id: ShopTier | "vintage" | "mix"; name: string; sub: string; total: string | null; onClick?: () => void }[] = [
+  // Pre-loved: how many pieces have a real secondhand match. Nothing found (or no search) still leaves the resale links.
+  const usedOf = (id: string) => p.secondhand?.[id]?.products ?? [];
+  const usedLoading = p.items.some((i) => p.secondhand?.[i.id]?.status === "loading");
+  const usedFound = p.items.filter((i) => usedOf(i.id).length).length;
+  const usedTotal = usedLoading ? null : usedFound ? `${usedFound} of ${p.items.length}` : "Links";
+
+  const tabs: { id: ShopTier | "vintage" | "mix" | "mixed"; name: string; sub: string; total: string | null; onClick?: () => void }[] = [
+    ...(p.hasMixed ? [{ id: "mixed" as const, name: "Mixed", sub: "A little vintage, a little new", total: p.tierTotal("mixed"), onClick: () => p.onTier("mixed") }] : []),
     ...SHOP_TIERS.map((t) => ({ id: t, name: TIER_NAMES[t], sub: t === "luxury" ? splurgeSub : TAB_SUB[t], total: tabTotal(t), onClick: () => pickTier(t) })),
-    { id: "vintage" as const, name: "Vintage", sub: "Pre-owned, prices vary", total: "Varies", onClick: () => p.onTier("vintage") },
+    { id: "vintage" as const, name: "Pre-loved", sub: "Secondhand and vintage", total: usedTotal, onClick: () => p.onTier("vintage") },
     ...(current === "mix" ? [{ id: "mix" as const, name: "Your mix", sub: mixLine, total: p.running(p.tier) }] : []),
   ];
-  const lookName = current === "mix" ? "Your mix" : current === "vintage" ? "Vintage finds" : `The ${TIER_NAMES[current]} look`;
-  const shopLabel = current === "mix" ? "Shop your mix" : "Shop the full look";
+  const lookName = current === "mix" ? "Your mix" : current === "mixed" ? "A little vintage, a little new" : current === "vintage" ? "Secondhand and vintage" : `The ${TIER_NAMES[current]} look`;
+  const shopLabel = current === "mix" || current === "mixed" ? "Shop your mix" : "Shop the full look";
   // The ask comes only after there's a result to keep.
   const showSave = !!p.saveState && !!p.onSave && !vintage && bought.length > 0 && !(p.saveState === "signedOut" && p.saveDismissed);
   const saveAsk = (layout: "card" | "band") => showSave && (
-    <SaveAsk state={p.saveState!} layout={layout} onSave={() => p.onSave!({ name: lookName, tier: current })} onDismiss={() => p.onDismissSave?.()} />
+    <SaveAsk state={p.saveState!} layout={layout} onSave={() => p.onSave!({ name: lookName, tier: current === "mixed" ? "mix" : current })} onDismiss={() => p.onDismissSave?.()} />
   );
 
   // Tier labels only matter once tiers are mixed; in a one-tier look they'd all say the same thing.
-  const showTier = current === "mix";
+  const showTier = current === "mix" || current === "mixed";
   const onBoard = shown.filter((x) => x.product).slice(0, SPOTS.length);
   const board = (
     <div style={{ background: V2.sand }}>
@@ -174,7 +197,8 @@ export default function LookStudio(p: LookStudioProps) {
                 className="absolute bg-white p-1.5 pb-0 flex flex-col text-left"
                 style={{ left: `${s.l}%`, top: `${s.t}%`, width: `${s.w}%`, height: `${s.h}%`, transform: `rotate(${s.r}deg)`, zIndex: on ? 20 : i + 1,
                   boxShadow: "0 4px 12px rgba(10,30,50,0.16)", outline: on ? `2px solid ${V2.ink}` : "none" }}>
-                <img src={x.product!.imageUrl} alt="" className="w-full flex-1 min-h-0 object-cover bg-white" loading="lazy" />
+                <img src={x.product!.imageUrl} alt="" className={`w-full flex-1 min-h-0 bg-white ${x.product!.secondhand ? "object-contain" : "object-cover"}`} loading="lazy" />
+                {x.product!.secondhand && <span className="absolute left-2.5 top-2.5"><UsedTag product={x.product!} small /></span>}
                 <span className="flex justify-between gap-1 py-1 px-0.5 text-[11px]" style={{ color: V2.ink }}>
                   <span className="font-bold truncate">{x.item.category}</span>
                   <span className="font-semibold">{formatPrice(x.product!.price)}</span>
@@ -196,28 +220,19 @@ export default function LookStudio(p: LookStudioProps) {
     <section aria-label="The look" className="border overflow-hidden" style={{ background: V2.card, borderColor: V2.ink }}>
       {!vintage && (
         <div role="tablist" aria-label="View" className="flex border-b" style={{ borderColor: V2.ink }}>
-          {([["board", "Flat lay"], ["ai", "On a model · AI"], ...(p.imageUrl ? [["original", "Original"]] : [])] as [View, string][]).map(([id, name]) => {
+          {([["board", "Flat lay"], ...(p.imageUrl ? [["original", "Your photo"]] : [])] as [View, string][]).map(([id, name]) => {
             const on = view === id;
             return (
               <button key={id} role="tab" aria-selected={on} onClick={() => setView(id)}
                 className="flex-1 min-h-[44px] px-2 text-[11px] uppercase tracking-[0.04em] whitespace-nowrap border-l first:border-l-0"
                 style={on ? { background: V2.ink, color: V2.paper, fontWeight: 800, borderColor: V2.ink } : { background: V2.card, color: V2.ink, fontWeight: 600, borderColor: V2.ink }}>
-                {id === "ai" && <Sparkles className="inline w-3.5 h-3.5 mr-1 -mt-0.5" aria-hidden="true" />}{name}
+                {name}
               </button>
             );
           })}
         </div>
       )}
       {activeView === "board" && board}
-      {activeView === "ai" && (
-        <div className="p-2.5">
-          {stylePieces.length ? (
-            <LookStyledTab pieces={stylePieces} aesthetic={p.aestheticName} occasion={null} onImage={() => {}} />
-          ) : (
-            <p className="aspect-[4/5] flex items-center justify-center text-sm" style={{ background: V2.sand, color: V2.muted }}>Waiting for your pieces…</p>
-          )}
-        </div>
-      )}
       {activeView === "original" && p.imageUrl && (
         <div className="p-2.5">
           <img src={p.imageUrl} alt="The photo you matched" className="w-full max-h-[520px] object-cover bg-muted" />
@@ -229,6 +244,20 @@ export default function LookStudio(p: LookStudioProps) {
 
   const strip = !vintage && !sel && onBoard.length > 0 && (
     <p className="mt-2.5 text-[13px]" style={{ color: V2.muted }}>Tap a piece to change its price or swap it.</p>
+  );
+
+  // What Mixed did, and what it saves against the Mid look with shipping counted. Says nothing about savings it can't back up.
+  const midOf = (id: string) => p.midPieces?.find((x) => x.item.id === id)?.product ?? null;
+  const usedPieces = bought.filter((x) => x.product!.secondhand);
+  const saved = usedPieces.every((x) => midOf(x.item.id) && x.product!.secondhand!.shipping !== null)
+    ? usedPieces.reduce((s, x) => s + majorAmount(midOf(x.item.id)!.price) - majorAmount(x.product!.price) - (x.product!.secondhand!.shipping ?? 0), 0) : 0;
+  const mixedNote = current === "mixed" && usedPieces.length > 0 && (
+    <div className="px-4 py-3.5" style={{ background: V2.okBg, color: V2.okText }}>
+      <p className="text-[24px] lg:text-[28px] leading-tight" style={{ fontFamily: V2.serif }}>A little vintage, a little new</p>
+      <p className="mt-1.5 text-[14px] lg:text-[15px] font-semibold leading-relaxed">
+        {usedPieces.length} secondhand {usedPieces.length === 1 ? "piece" : "pieces"}, the rest new.{saved >= 1 ? ` About ${usd(saved)} less than buying ${usedPieces.length === 1 ? "it" : "them"} new, with shipping.` : ""} Switch any of them back below.
+      </p>
+    </div>
   );
 
   const totals = !vintage && (
@@ -313,6 +342,7 @@ export default function LookStudio(p: LookStudioProps) {
           <div className="lg:w-[44%] lg:max-w-[760px] lg:flex-shrink-0">
             {stage}
             {strip}
+            {mixedNote && <div className="lg:hidden mt-4">{mixedNote}</div>}
             {!vintage && sel && <PiecePanel key={sel.item.id} piece={sel} p={p} onClose={() => setSelId(null)} />}
             {totals}
             <div className="lg:hidden">{saveAsk("card")}</div>
@@ -322,32 +352,46 @@ export default function LookStudio(p: LookStudioProps) {
           {/* Right: the pieces */}
           <div className="flex-1 min-w-0 mt-8 lg:mt-0">
             {vintage ? (
-              <section aria-label="Vintage">
-                <p className="px-4 py-3 text-[13px] font-bold" style={{ background: V2.okBg, color: V2.okText }}>
-                  Look for each piece secondhand. These links open a search on Poshmark, Depop, ThredUp or Vestiaire.
+              <section aria-label="Pre-loved">
+                <p className="px-4 py-3 text-[14px] font-semibold leading-relaxed" style={{ background: V2.okBg, color: V2.okText }}>
+                  {usedLoading ? "Looking for secondhand and vintage pieces close to yours…"
+                    : usedFound ? "Real secondhand and vintage pieces close to the ones in your photo. Most are one of a kind, so they can sell at any time. Shipping is extra, and so are duties from overseas."
+                    : "Look for each piece secondhand. These links open a search on Poshmark, Depop, ThredUp or Vestiaire."}
                 </p>
                 {p.items.map((item, i) => (
                   <div key={item.id} className="py-4 border-b" style={{ borderColor: V2.line }}>
                     <p className={label} style={{ color: V2.muted }}>{i + 1} · {item.category}</p>
                     <p className="text-[15px] font-bold leading-snug mt-0.5">{item.description}</p>
-                    <div className="flex flex-wrap gap-2 mt-3">
+                    {p.secondhand?.[item.id]?.status === "loading" ? (
+                      <p className="mt-2 text-[14px] flex items-center gap-2" style={{ color: V2.muted }}><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />Looking…</p>
+                    ) : usedOf(item.id).length ? (
+                      <div className="mt-3 grid gap-5 xl:grid-cols-2">
+                        {usedOf(item.id).map((x) => (
+                          <UsedCard key={x.key} product={x} note={p.sizeNoteFor(x, item)} on={p.mixedPieces?.find((m) => m.item.id === item.id)?.product?.key === x.key}
+                            onUse={() => { p.onUse(item.id, x, "mixed"); setToast({ text: "Added to your Mixed look", undo: null }); }} />
+                        ))}
+                      </div>
+                    ) : usedFound > 0 && <p className="mt-2 text-[14px]" style={{ color: V2.muted }}>Nothing close enough right now, so we left it out.</p>}
+                    <p className="mt-2 flex flex-wrap items-center gap-x-4 text-[14px]" style={{ color: V2.muted }}>
+                      {usedOf(item.id).length ? "More on" : "Look for it on"}
                       {p.vintagePlatforms.map((pl) => (
                         <a key={pl.name} href={pl.url(encodeURIComponent(item.description))} target="_blank" rel="noopener noreferrer"
-                          className="min-h-[44px] px-4 border text-[13px] font-bold inline-flex items-center gap-1.5" style={{ borderColor: V2.vintage, color: V2.vintage }}>
-                          {pl.name} <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                          className="min-h-[44px] inline-flex items-center gap-1 font-bold underline underline-offset-4" style={{ color: V2.vintage }}>
+                          {pl.name}<ExternalLink className="w-3 h-3" aria-hidden="true" />
                         </a>
                       ))}
-                    </div>
+                    </p>
                   </div>
                 ))}
               </section>
             ) : (
               <section aria-label="Pieces in this look" className="border-t" style={{ borderColor: V2.ink }}>
+                {mixedNote && <div className="hidden lg:block">{mixedNote}</div>}
                 <div className="flex justify-between items-baseline pt-4">
                   <h2 className="text-[22px] uppercase" style={display}>The pieces</h2>
                   <span className="text-[13px]" style={{ color: V2.muted }}>{bought.length} pieces · {p.running(p.tier)}</span>
                 </div>
-                {all.map((x) => <PieceRow key={x.item.id} piece={x} p={p} tier={showTier ? tierName(x) : null} onPick={() => pick(x.item.id, true)} />)}
+                {all.map((x) => <PieceRow key={x.item.id} piece={x} p={p} tier={showTier && !x.product?.secondhand ? (current === "mixed" ? "New" : tierName(x)) : null} was={current === "mixed" && x.product?.secondhand ? midOf(x.item.id) : null} onPick={() => pick(x.item.id, true)} />)}
               </section>
             )}
             <p className="mt-4 text-[12px] leading-relaxed" style={{ color: V2.muted }}>
@@ -469,7 +513,7 @@ function AllOptions({ pieces, p, onSwap }: { pieces: StudioPiece[]; p: LookStudi
 function OptionTile({ piece, product, current, p, onUse }: { piece: StudioPiece; product: CatalogProduct; current: CatalogProduct | null; p: LookStudioProps; onUse: () => void }) {
   const on = current?.key === product.key;
   const tier = productTier(p, piece.item.id, product);
-  const tierText = tier ? TIER_NAMES[tier] : "More options";
+  const tierText = product.secondhand ? usedTag(product) : tier ? TIER_NAMES[tier] : "More options";
   const diff = current && !on ? majorAmount(product.price) - majorAmount(current.price) : 0;
   const diffText = diff ? `${diff < 0 ? "−" : "+"}${usd(Math.abs(diff))}` : "";
   const note = p.sizeNoteFor(product, piece.item);
@@ -516,10 +560,11 @@ function optionPool(piece: StudioPiece, p: LookStudioProps): CatalogProduct[] {
   add(piece.product);
   const others: CatalogProduct[] = [
     ...SHOP_TIERS.flatMap((t) => (matches?.[t] ?? []).slice(0, 2)),
+    ...(p.secondhand?.[piece.item.id]?.products ?? []).slice(0, 1),
     ...(extra?.status === "done" ? extra.products : []),
   ].sort((a, b) => majorAmount(a.price) - majorAmount(b.price));
   others.forEach(add);
-  return pool.slice(0, extra?.status === "done" ? 12 : 6);
+  return pool.slice(0, extra?.status === "done" ? 12 : p.secondhand?.[piece.item.id]?.products.length ? 8 : 6);
 }
 
 /** Which price range a product came from for this piece; null when it came from More options. */
@@ -573,7 +618,7 @@ function PiecePanel({ piece, p, onClose }: { piece: StudioPiece; p: LookStudioPr
           )}
 
           <p className="mt-3 flex flex-wrap items-center gap-x-3 text-[13px]">
-            <span className="font-bold uppercase tracking-[0.06em] text-[11px]" style={{ color: V2.vintage }}>Vintage</span>
+            <span className="font-bold uppercase tracking-[0.06em] text-[11px]" style={{ color: V2.vintage }}>Search secondhand</span>
             {p.vintagePlatforms.map((pl) => (
               <a key={pl.name} href={pl.url(encodeURIComponent(item.description))} target="_blank" rel="noopener noreferrer"
                 className="min-h-[44px] inline-flex items-center gap-1 font-semibold underline underline-offset-4" style={{ color: V2.vintage }}>
@@ -601,7 +646,7 @@ function PiecePanel({ piece, p, onClose }: { piece: StudioPiece; p: LookStudioPr
 }
 
 /** One row in the piece list: what's in the look, its price and a direct Shop link. */
-function PieceRow({ piece, p, tier, onPick }: { piece: StudioPiece; p: LookStudioProps; tier: string | null; onPick: () => void }) {
+function PieceRow({ piece, p, tier, was, onPick }: { piece: StudioPiece; p: LookStudioProps; tier: string | null; was: CatalogProduct | null; onPick: () => void }) {
   const { item, product, status, removed } = piece;
   const note = product ? p.sizeNoteFor(product, item) : null;
   return (
@@ -613,7 +658,8 @@ function PieceRow({ piece, p, tier, onPick }: { piece: StudioPiece; p: LookStudi
       )}
       <div className="flex-1 min-w-0">
         <p className="text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: V2.muted }}>
-          {item.category}{tier && <span className="ml-1.5 px-1 py-px" style={{ background: V2.ink, color: V2.paper }}>{tier}</span>}
+          {item.category}{tier && !removed && product && <span className="ml-1.5 px-1 py-px" style={tier === "New" ? { background: V2.sand, color: V2.ink } : { background: V2.ink, color: V2.paper }}>{tier}</span>}
+          {product?.secondhand && !removed && <span className="ml-1.5"><UsedTag product={product} small /></span>}
         </p>
         {removed ? (
           <p className="text-[14px]" style={{ color: V2.muted }}>Removed from the look</p>
@@ -622,10 +668,16 @@ function PieceRow({ piece, p, tier, onPick }: { piece: StudioPiece; p: LookStudi
         ) : product ? (
           <>
             <p className="text-[14px] font-bold leading-snug truncate">{product.title}</p>
-            <p className="text-[13px] truncate" style={{ color: V2.muted }}>
+            <p className={`text-[13px] ${product.secondhand ? "" : "truncate"}`} style={{ color: V2.muted }}>
               <span className="font-bold" style={{ color: V2.ink }}>{formatPrice(product.price)}</span>
-              {product.merchantName ? ` · ${product.merchantName}` : ""}{note ? ` · ${note}` : ""}
+              {product.secondhand ? ` ${shipText(product)}` : ""}{product.merchantName ? ` · ${product.merchantName}` : ""}{note ? ` · ${note}` : ""}
             </p>
+            {was && (
+              <p className="text-[13px] flex flex-wrap items-center gap-x-2" style={{ color: V2.muted }}>
+                <span>Instead of {formatPrice(was.price)} new</span>
+                <button onClick={() => p.onUse(item.id, was)} aria-label={`Switch the ${item.category.toLowerCase()} back to the new one`} className="min-h-[44px] -my-2 font-bold underline underline-offset-4" style={{ color: V2.ink }}>Switch back</button>
+              </p>
+            )}
           </>
         ) : (
           <p className="text-[13px] truncate" style={{ color: V2.muted }}>No verified match yet</p>
@@ -655,11 +707,48 @@ function PieceRow({ piece, p, tier, onPick }: { piece: StudioPiece; p: LookStudi
   );
 }
 
+/** "Vintage" only when the shop's own title says so; everything else is plain secondhand. */
+const usedTag = (x: CatalogProduct) => (x.secondhand?.vintage ? "Vintage" : "Secondhand");
+const shipText = (x: CatalogProduct) => {
+  const s = x.secondhand;
+  if (!s || s.shipping === null) return "+ shipping";
+  return s.shipping === 0 ? "free shipping" : `+ ${formatPrice({ amount: Math.round(s.shipping * 100), currency: "USD" })} shipping`;
+};
+function UsedTag({ product, small }: { product: CatalogProduct; small?: boolean }) {
+  const v = product.secondhand?.vintage;
+  return <span className={`inline-block font-bold normal-case tracking-normal ${small ? "px-1.5 py-0.5 text-[11px]" : "px-2 py-0.5 text-[12px]"}`} style={v ? { background: V2.vintage, color: "#FFFFFF" } : { background: V2.okBg, color: V2.okText }}>{usedTag(product)}</span>;
+}
+
+/** A real secondhand piece on the Pre-loved tab. */
+function UsedCard({ product, note, on, onUse }: { product: CatalogProduct; note: string | null; on: boolean; onUse: () => void }) {
+  return (
+    <article className="flex gap-3.5 min-w-0">
+      <img src={product.imageUrl} alt="" className="w-28 h-36 lg:w-32 lg:h-40 object-contain bg-white border flex-shrink-0" style={{ borderColor: V2.line }} loading="lazy" />
+      <div className="flex-1 min-w-0 flex flex-col items-start">
+        <UsedTag product={product} />
+        <h3 className="mt-1.5 text-[15px] font-bold leading-snug line-clamp-2">{product.title}</h3>
+        <p className="mt-0.5 text-[14px] leading-snug" style={{ color: V2.muted }}>
+          {product.merchantName}{note && <><br />{note}</>}{product.secondhand?.overseas && <><br />Ships from overseas</>}
+        </p>
+        <p className="mt-1.5 text-[14px]"><b className="text-[16px]">{formatPrice(product.price)}</b> <span style={{ color: V2.muted }}>{shipText(product)}</span></p>
+        <div className="mt-2 flex items-center gap-4">
+          <button onClick={() => !on && onUse()} aria-pressed={on} aria-label={on ? `${product.title}, in your Mixed look` : `Add ${product.title} to your look`}
+            className="min-h-[44px] px-4 text-[13px] font-bold border" style={on ? { background: V2.ink, color: V2.paper, borderColor: V2.ink } : { background: V2.card, color: V2.ink, borderColor: V2.ink }}>
+            {on ? "✓ In your look" : "Add to look"}
+          </button>
+          <a href={product.productUrl} target="_blank" rel="noopener noreferrer" aria-label={`Shop ${product.title}`} className="min-h-[44px] inline-flex items-center text-[14px] font-bold underline underline-offset-4" style={{ color: V2.ink }}>Shop</a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 /** One option for a piece, like a product tile: photo, brand, name, price, and add / in your look. */
 function OptionCard({ product, on, onUse }: { product: CatalogProduct; on: boolean; onUse: () => void }) {
   return (
     <div className="flex flex-col">
       <img src={product.imageUrl} alt="" className="w-full aspect-[4/5] object-cover bg-white border" style={{ borderColor: on ? V2.ink : V2.line, borderWidth: on ? 2 : 1 }} loading="lazy" />
+      {product.secondhand && <span className="mt-2"><UsedTag product={product} small /></span>}
       {product.merchantName && <span className="block text-[10px] font-semibold uppercase tracking-[0.1em] mt-2 truncate" style={{ color: V2.muted }}>{product.merchantName}</span>}
       <span className="block text-[13px] leading-snug mt-0.5 line-clamp-2">{product.title}</span>
       <span className="block text-[14px] font-bold mt-0.5">{formatPrice(product.price)}</span>

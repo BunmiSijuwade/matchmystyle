@@ -11,11 +11,15 @@ export type CatalogProduct = {
   merchantName: string | null;
   productUrl: string;
   /** Extra facts for ordering photo results. Only on searches that ask for a `limit`; removed before anything is shown or saved. */
-  match?: { text?: string; sizes?: string[]; color?: string; rating?: number | null; ratingCount?: number | null };
+  match?: { text?: string; sizes?: string[]; color?: string; rating?: number | null; ratingCount?: number | null; condition?: string[]; shipping?: { amount: number; overseas: boolean } | null };
+  /** How well a photo match fits its piece (rankMatches). Used to compare a secondhand piece with the new one; never shown. */
+  score?: number;
+  /** Set only on checked secondhand pieces (src/lib/secondhand.ts). `shipping` is the shop's US quote in dollars. */
+  secondhand?: { vintage: boolean; size: string | null; fits: boolean; shipping: number | null; overseas: boolean };
 };
 
 /** Optional extras for a search. Prices are USD cents. Left out, the search works as it always has. */
-export type SearchOptions = { limit?: number; priceMin?: number; priceMax?: number };
+export type SearchOptions = { limit?: number; priceMin?: number; priceMax?: number; condition?: "secondhand" };
 
 export function readProfileSize(): string | null {
   try {
@@ -29,12 +33,12 @@ export function readProfileSize(): string | null {
   }
 }
 
-export function readCache<T>(key: string): T | null {
+export function readCache<T>(key: string, ttl = TTL): T | null {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const { at, data } = JSON.parse(raw);
-    if (typeof at !== "number" || Date.now() - at > TTL) return null;
+    if (typeof at !== "number" || Date.now() - at > ttl) return null;
     return data as T;
   } catch {
     return null;

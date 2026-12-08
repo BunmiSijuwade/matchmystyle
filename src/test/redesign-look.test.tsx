@@ -5,7 +5,6 @@ import LookStudio, { type LookStudioProps, type StudioPiece } from "@/components
 import type { DetectedItem } from "@/contexts/AnalysisContext";
 import type { CatalogProduct } from "@/lib/shopCatalog";
 
-vi.mock("@/components/concierge/LookStyledTab", () => ({ default: () => <p>ai preview mounted</p> }));
 
 describe("redesign switch", () => {
   beforeEach(() => localStorage.clear());
@@ -91,10 +90,10 @@ describe("LookStudio", () => {
     expect(screen.getByRole("button", { name: "Camel coat, in your look" }).getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("shows Budget, Mid, Splurge and Vintage looks as tabs, and one row of options per piece with brands", () => {
+  it("shows Budget, Mid, Splurge and Pre-loved looks as tabs, and one row of options per piece with brands", () => {
     setup();
     const tabs = screen.getAllByRole("tab").map((t) => t.textContent ?? "");
-    for (const name of ["Budget", "Mid", "Splurge", "Vintage"]) expect(tabs.some((t) => t.startsWith(name))).toBe(true);
+    for (const name of ["Budget", "Mid", "Splurge", "Pre-loved"]) expect(tabs.some((t) => t.startsWith(name))).toBe(true);
     expect(screen.queryByText("Luxury")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^Coat,/ }));
     expect(screen.getByText("Options")).toBeTruthy();
@@ -160,21 +159,19 @@ describe("LookStudio", () => {
     expect(p2.onRestore).toHaveBeenCalledWith("c");
   });
 
-  it("only loads the AI preview when that view is picked", () => {
+  it("has no AI model view (hidden Dec 8, 2026; it costs credits and is switched off)", () => {
     setup();
-    expect(screen.queryByText("ai preview mounted")).toBeNull();
-    fireEvent.click(screen.getByRole("tab", { name: /On a model/ }));
-    expect(screen.getByText("ai preview mounted")).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: /On a model/ })).toBeNull();
   });
 
   it("always shows the original photo, and tapping it opens it full size", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "See the original photo full size" }));
-    expect(screen.getByRole("tab", { name: "Original" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: "Your photo" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getAllByAltText(/photo you matched/i).length).toBe(2);
   });
 
-  it("vintage shows marketplace searches instead of the piece list", () => {
+  it("Pre-loved shows marketplace searches when no real pieces were found", () => {
     setup({ tier: "vintage", tierTotal: () => "Varies", running: () => "Varies" });
     expect(screen.queryByRole("heading", { name: "The pieces" })).toBeNull();
     expect(screen.getAllByRole("link", { name: /Depop/ }).length).toBe(2);

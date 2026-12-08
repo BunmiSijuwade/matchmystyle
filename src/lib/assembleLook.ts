@@ -1,6 +1,8 @@
 import type { DetectedItem } from "@/contexts/AnalysisContext";
 import type { LiveMatchState, TieredMatches } from "@/hooks/useLiveMatches";
 import { majorAmount, type CatalogProduct } from "@/lib/shopCatalog";
+import { chooseSwaps } from "@/lib/secondhand";
+import type { SecondhandState } from "@/hooks/useSecondhand";
 
 export type ShopTier = keyof TieredMatches;
 export const TIER_NAMES: Record<ShopTier, string> = { budget: "Budget", midRange: "Mid", luxury: "Splurge" };
@@ -28,6 +30,16 @@ export function assembleLook(items: DetectedItem[], state: Record<string, LiveMa
     }
     return { item, status: "done", product: null, fromTier: null };
   });
+}
+
+/** "A little vintage, a little new": the Mid look with up to two pieces swapped for real secondhand ones (chooseSwaps).
+ *  Pieces wait until every search is in, so the look doesn't change under the shopper. `skip` = pieces left out. */
+export function assembleMixed(items: DetectedItem[], state: Record<string, LiveMatchState>, secondhand: SecondhandState, skip: string[] = []): { pieces: LookPiece[]; swaps: number; ready: boolean } {
+  const base = assembleLook(items, state, "midRange");
+  const ready = lookReady(base) && items.every((i) => secondhand[i.id]?.status === "done");
+  if (!ready) return { pieces: base.map((p) => ({ ...p, status: "loading", product: null, fromTier: null })), swaps: 0, ready };
+  const swaps = chooseSwaps(base.filter((p) => !skip.includes(p.item.id)).map((p) => ({ id: p.item.id, fresh: p.product, secondhand: secondhand[p.item.id].products })));
+  return { pieces: base.map((p) => (swaps[p.item.id] ? { ...p, product: swaps[p.item.id], fromTier: null } : p)), swaps: Object.keys(swaps).length, ready };
 }
 
 export const lookReady = (pieces: LookPiece[]) => pieces.every((p) => p.status === "done");

@@ -10,16 +10,16 @@ import {
   type CatalogProduct,
   type SearchOptions,
 } from "@/lib/shopCatalog";
-import { rankMatches } from "@/lib/rankMatches";
+import { rankMatches, scoreMatch } from "@/lib/rankMatches";
 
-const STAGGER_MS = 120;
-const RETRY_DELAY_MS = 700;
+export const STAGGER_MS = 120;
+export const RETRY_DELAY_MS = 700;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Price tier thresholds in the product's own currency (major units). Edit here. */
 export const PRICE_TIERS = { budgetMax: 75, luxuryMin: 250 } as const;
 const PER_TIER = 2;
-const MAX_ITEMS = 6;
+export const MAX_ITEMS = 6;
 /** Results asked for per search, and the most searches one piece can use (normally 3). */
 const RESULTS_PER_SEARCH = 30;
 const MAX_SEARCHES = 5;
@@ -50,7 +50,7 @@ function bucket(item: DetectedItem, products: CatalogProduct[], size: string | n
     const tier = v < PRICE_TIERS.budgetMax ? out.budget : v > PRICE_TIERS.luxuryMin ? out.luxury : out.midRange;
     if (v <= PRICE_CEILING) tier.push(p);
   }
-  const best = (list: CatalogProduct[]) => rankMatches(item, list, size, PER_TIER).map(({ match: _match, ...p }) => p);
+  const best = (list: CatalogProduct[]) => rankMatches(item, list, size, PER_TIER).map((p) => { const { match: _match, ...rest } = p; return { ...rest, score: scoreMatch(item, p, size) ?? 0 }; });
   return { budget: best(out.budget), midRange: best(out.midRange), luxury: best(out.luxury) };
 }
 
@@ -123,8 +123,8 @@ export function useLiveMatches(items: DetectedItem[] | null, sizeOverride?: stri
     for (const item of list) {
       const itemSize = sizeForItem(item, sizes, size);
       const sizePart = itemSize ? ` size ${itemSize}` : "";
-      // v3: ranked results (Dec 7, 2026); older unranked results are ignored.
-      const key = `mms_live_matches:v3:${item.description.toLowerCase()}:${(item.color ?? "").toLowerCase()}:${itemSize ?? "none"}:${CATALOG_GENDER}`;
+      // v4: ranked results that keep their score (Dec 8, 2026); older results are ignored.
+      const key = `mms_live_matches:v4:${item.description.toLowerCase()}:${(item.color ?? "").toLowerCase()}:${itemSize ?? "none"}:${CATALOG_GENDER}`;
       const cached = readCache<TieredMatches>(key);
       if (cached) initial[item.id] = { status: "done", matches: cached };
       else {
