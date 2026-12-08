@@ -224,7 +224,7 @@ const Analyzer = () => {
         <div className="mb-8 sm:mb-10 max-w-[720px] mx-auto lg:mx-0">
           {redesign ? (
             <p className="flex items-center gap-3 mb-3">
-              <span aria-hidden="true" className="block w-7 h-[3px]" style={{ background: V2.red }} />
+              <span aria-hidden="true" className="block w-7 h-[3px]" style={{ background: V2.caramel }} />
               <span className="text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: V2.accent }}>Step 1 of 4 · Upload</span>
             </p>
           ) : (

@@ -17,11 +17,11 @@ export default function ClosetHeader() {
       <h1 className="text-[34px] sm:text-[44px] leading-none tracking-[-1px]" style={display}>Your closet</h1>
 
       {known.length > 0 ? (
-        <section aria-label="Your aesthetic" className="mt-5 rounded-[22px] p-4 sm:p-5 grid grid-cols-[1fr_auto] gap-4" style={{ background: V2.ink, color: V2.paper }}>
+        <section aria-label="Your aesthetic" className="mt-5 rounded-[22px] p-4 sm:p-5 grid grid-cols-[1fr_auto] gap-4" style={{ background: V2.caramel, color: V2.paper }}>
           <div className="min-w-0 flex flex-col gap-1.5">
             <p className="text-[11px] font-extrabold tracking-[1px] uppercase opacity-80">Your aesthetic</p>
             <p className="text-[24px] sm:text-[28px] leading-[1.05]" style={display}>
-              {known[0].name}{known[1] && <span style={{ color: "#E8B4A8" }}> + {known[1].name}</span>}
+              {known[0].name}{known[1] && <span style={{ color: V2.onCaramel }}> + {known[1].name}</span>}
             </p>
             <p className="text-[13px] leading-snug opacity-85 line-clamp-3">{known[0].about}</p>
             <div className="flex flex-wrap gap-2 mt-auto pt-2">

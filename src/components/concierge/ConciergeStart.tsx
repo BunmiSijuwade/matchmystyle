@@ -36,8 +36,8 @@ export const PhotoSoon = ({ className = "" }: { className?: string }) => (
 export const ConciergeHeadV2 = ({ compact = false }: { compact?: boolean }) => (
   <div className={compact ? "mb-4" : "mb-6"}>
     <p className="m-0 mb-3 flex items-center gap-3">
-      <span aria-hidden="true" className="block h-[3px] w-7" style={{ background: "#FA283C" }} />
-      <span className="text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: "#75633F" }}>The concierge</span>
+      <span aria-hidden="true" className="block h-[3px] w-7" style={{ background: "#8F5F3C" }} />
+      <span className="text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: "#1C4A36" }}>The concierge</span>
     </p>
     {compact ? (
       <h1 className="sr-only">MatchMyStyle shopping concierge</h1>
@@ -46,7 +46,7 @@ export const ConciergeHeadV2 = ({ compact = false }: { compact?: boolean }) => (
         <h1 className="m-0 text-[36px] uppercase leading-[1] sm:text-[52px]" style={{ fontFamily: "Archivo, Manrope, sans-serif", fontWeight: 800, fontStretch: "115%" }}>
           Tell us what you're after.
         </h1>
-        <p className="m-0 mt-3 text-[19px] italic sm:text-[21px]" style={{ fontFamily: "Newsreader, Georgia, serif", color: "#4A5866" }}>
+        <p className="m-0 mt-3 text-[19px] italic sm:text-[21px]" style={{ fontFamily: "Newsreader, Georgia, serif", color: "#654C3A" }}>
           Like a stylist on the floor. Describe it, or start with one of these.
         </p>
       </>
@@ -58,7 +58,7 @@ const ConciergeStartV2 = ({ onChoose, onAesthetic, composer }: { onChoose: (id: 
   <div>
     <ConciergeHeadV2 />
     {composer}
-    <p className="mt-8 mb-3 text-[12px] font-semibold uppercase tracking-[0.14em]" style={{ color: "#4A5866" }}>Or start with</p>
+    <p className="mt-8 mb-3 text-[12px] font-semibold uppercase tracking-[0.14em]" style={{ color: "#654C3A" }}>Or start with</p>
     <div className="grid gap-3 md:grid-cols-3">
       {CHOICES.map((c) => (
         <button key={c.id} type="button" onClick={() => onChoose(c.id)}
@@ -71,7 +71,7 @@ const ConciergeStartV2 = ({ onChoose, onAesthetic, composer }: { onChoose: (id: 
         </button>
       ))}
     </div>
-    <p className="mt-8 mb-3 text-[12px] font-semibold uppercase tracking-[0.14em]" style={{ color: "#4A5866" }}>Or wander into an aesthetic</p>
+    <p className="mt-8 mb-3 text-[12px] font-semibold uppercase tracking-[0.14em]" style={{ color: "#654C3A" }}>Or wander into an aesthetic</p>
     <div className="flex flex-wrap gap-2">
       {AESTHETICS.map((a) => (
         <button key={a.slug} type="button" onClick={() => onAesthetic(a)} className="mono-outline mono-press flex min-h-[44px] items-center bg-white px-4 text-[15px] italic"

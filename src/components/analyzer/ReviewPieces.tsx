@@ -48,7 +48,7 @@ export default function ReviewPieces({ items, imageUrl, initialSize, onBack, onC
             <li key={s} aria-current={now ? "step" : undefined} className="py-3 flex items-center gap-2.5 text-[12px] uppercase tracking-[0.08em]"
               style={{ color: now ? V2.ink : V2.muted, fontWeight: now ? 800 : 500, boxShadow: now ? `inset 0 -3px 0 ${V2.ink}` : "none" }}>
               {done ? <Check className="w-4 h-4" strokeWidth={2.4} style={{ color: V2.accent }} aria-hidden="true" />
-                : <span aria-hidden="true" className="block w-3.5 h-3.5 rounded-full" style={now ? { background: V2.ink } : { border: `2px solid ${V2.muted}` }} />}
+                : <span aria-hidden="true" className="block w-3.5 h-3.5 rounded-full" style={now ? { background: V2.fill } : { border: `2px solid ${V2.muted}` }} />}
               {i + 1} · {s}{done && <span className="sr-only"> (done)</span>}
             </li>
           );
@@ -88,7 +88,7 @@ export default function ReviewPieces({ items, imageUrl, initialSize, onBack, onC
                 <input type="checkbox" checked={!!ticked[item.id]} onChange={(e) => setTicked((t) => ({ ...t, [item.id]: e.target.checked }))}
                   className="w-[22px] h-[22px] flex-shrink-0" style={{ accentColor: V2.ink }} />
                 <span aria-hidden="true" className="w-[26px] h-[26px] rounded-full border-2 flex items-center justify-center text-[12px] font-bold flex-shrink-0"
-                  style={{ borderColor: V2.red, color: V2.ink, background: V2.card }}>{i + 1}</span>
+                  style={{ borderColor: V2.caramel, color: V2.ink, background: V2.card }}>{i + 1}</span>
                 <span className="flex flex-col min-w-0">
                   <strong className={`text-[15px] ${ticked[item.id] ? "" : "line-through"}`} style={{ color: ticked[item.id] ? V2.ink : V2.muted }}>{item.category}</strong>
                   <span className="text-[13px] leading-snug" style={{ color: V2.muted }}>{item.description}</span>

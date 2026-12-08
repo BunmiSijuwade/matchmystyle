@@ -196,7 +196,7 @@ export default function LookStudio(p: LookStudioProps) {
                 aria-label={`${x.item.category}, ${tierName(x)}${on ? ", selected" : ""}. Change this piece`}
                 className="absolute bg-white p-1.5 pb-0 flex flex-col text-left"
                 style={{ left: `${s.l}%`, top: `${s.t}%`, width: `${s.w}%`, height: `${s.h}%`, transform: `rotate(${s.r}deg)`, zIndex: on ? 20 : i + 1,
-                  boxShadow: "0 4px 12px rgba(10,30,50,0.16)", outline: on ? `2px solid ${V2.ink}` : "none" }}>
+                  boxShadow: "0 4px 12px rgba(74,46,29,0.16)", outline: on ? `2px solid ${V2.ink}` : "none" }}>
                 <img src={x.product!.imageUrl} alt="" className={`w-full flex-1 min-h-0 bg-white ${x.product!.secondhand ? "object-contain" : "object-cover"}`} loading="lazy" />
                 {x.product!.secondhand && <span className="absolute left-2.5 top-2.5"><UsedTag product={x.product!} small /></span>}
                 <span className="flex justify-between gap-1 py-1 px-0.5 text-[11px]" style={{ color: V2.ink }}>
@@ -225,7 +225,7 @@ export default function LookStudio(p: LookStudioProps) {
             return (
               <button key={id} role="tab" aria-selected={on} onClick={() => setView(id)}
                 className="flex-1 min-h-[44px] px-2 text-[11px] uppercase tracking-[0.04em] whitespace-nowrap border-l first:border-l-0"
-                style={on ? { background: V2.ink, color: V2.paper, fontWeight: 800, borderColor: V2.ink } : { background: V2.card, color: V2.ink, fontWeight: 600, borderColor: V2.ink }}>
+                style={on ? { background: V2.fill, color: V2.paper, fontWeight: 800, borderColor: V2.fill } : { background: V2.card, color: V2.ink, fontWeight: 600, borderColor: V2.ink }}>
                 {name}
               </button>
             );
@@ -295,7 +295,7 @@ export default function LookStudio(p: LookStudioProps) {
               <button onClick={() => setView("original")} aria-label="See the original photo full size"
                 className="relative flex-shrink-0 w-[64px] h-[80px] overflow-hidden border" style={{ borderColor: V2.ink }}>
                 <img src={p.imageUrl} alt="The photo you matched" className="w-full h-full object-cover" />
-                <span className="absolute inset-x-0 bottom-0 text-[9px] font-extrabold uppercase tracking-[0.6px] py-0.5 text-center" style={{ background: V2.ink, color: V2.paper }}>Original</span>
+                <span className="absolute inset-x-0 bottom-0 text-[9px] font-extrabold uppercase tracking-[0.6px] py-0.5 text-center" style={{ background: V2.fill, color: V2.paper }}>Original</span>
               </button>
             )}
             <div className="min-w-0">
@@ -408,7 +408,7 @@ export default function LookStudio(p: LookStudioProps) {
 
       {/* Desktop: the total and Shop stay pinned to the bottom of the screen while you browse options. */}
       {!vintage && (
-        <div className="hidden lg:block sticky bottom-0 z-30 border-t" style={{ background: V2.card, borderColor: V2.ink, boxShadow: "0 -6px 20px rgba(10,30,50,0.08)" }}>
+        <div className="hidden lg:block sticky bottom-0 z-30 border-t" style={{ background: V2.card, borderColor: V2.ink, boxShadow: "0 -6px 20px rgba(74,46,29,0.08)" }}>
           <div className="max-w-[1900px] mx-auto px-10 2xl:px-14 py-3.5 flex items-center justify-between gap-6">
             <div className="min-w-0">
               <p className={label} style={{ color: V2.muted }}>{lookName} · {bought.length} {bought.length === 1 ? "piece" : "pieces"}{bought.length ? ` · ${mixLine}` : ""}</p>
@@ -424,7 +424,7 @@ export default function LookStudio(p: LookStudioProps) {
 
       {toast && (
         <div role="status" className="fixed z-50 right-4 lg:right-10 bottom-[96px] lg:bottom-[104px] flex items-center gap-4 px-4 py-3 text-[14px] max-w-[calc(100vw-32px)]"
-          style={{ background: V2.ink, color: V2.paper, boxShadow: "0 6px 20px rgba(10,30,50,0.25)" }}>
+          style={{ background: V2.fill, color: V2.paper, boxShadow: "0 6px 20px rgba(74,46,29,0.25)" }}>
           <span className="truncate">{toast.text}</span>
           {toast.undo && (
             <button onClick={() => { toast.undo?.(); setToast(null); }} className="min-h-[40px] px-3 border text-[12px] font-bold uppercase tracking-[0.1em] flex-shrink-0" style={{ borderColor: V2.paper }}>Undo</button>
@@ -455,7 +455,7 @@ function AllOptions({ pieces, p, onSwap }: { pieces: StudioPiece[]; p: LookStudi
   const rows = pieces.filter((x) => x.status !== "loading" || x.product);
   if (!rows.length) return null;
   const visible = only ? rows.filter((x) => x.item.id === only) : rows;
-  const chip = (on: boolean) => (on ? { background: V2.ink, color: V2.paper, borderColor: V2.ink } : { background: V2.card, color: V2.ink, borderColor: V2.ink });
+  const chip = (on: boolean) => (on ? { background: V2.fill, color: V2.paper, borderColor: V2.fill } : { background: V2.card, color: V2.ink, borderColor: V2.ink });
   return (
     <section aria-labelledby="all-options" className="mt-14 lg:mt-20 border-t pt-5" style={{ borderColor: V2.ink }}>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -522,7 +522,7 @@ function OptionTile({ piece, product, current, p, onUse }: { piece: StudioPiece;
       <div className="relative aspect-[4/5] w-full bg-white" style={{ border: on ? `2px solid ${V2.ink}` : `1px solid ${V2.line}` }}>
         <img src={product.imageUrl} alt="" className="w-full h-full object-contain" loading="lazy" />
         <span className="absolute left-2 top-2 max-w-[calc(100%-16px)] truncate px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em]"
-          style={on ? { background: V2.ink, color: V2.paper } : { background: V2.card, color: V2.ink, border: `1px solid ${V2.line}` }}>
+          style={on ? { background: V2.fill, color: V2.paper } : { background: V2.card, color: V2.ink, border: `1px solid ${V2.line}` }}>
           {on ? `In your look · ${tierText}` : tierText}
         </span>
       </div>
@@ -658,7 +658,7 @@ function PieceRow({ piece, p, tier, was, onPick }: { piece: StudioPiece; p: Look
       )}
       <div className="flex-1 min-w-0">
         <p className="text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: V2.muted }}>
-          {item.category}{tier && !removed && product && <span className="ml-1.5 px-1 py-px" style={tier === "New" ? { background: V2.sand, color: V2.ink } : { background: V2.ink, color: V2.paper }}>{tier}</span>}
+          {item.category}{tier && !removed && product && <span className="ml-1.5 px-1 py-px" style={tier === "New" ? { background: V2.sand, color: V2.ink } : { background: V2.fill, color: V2.paper }}>{tier}</span>}
           {product?.secondhand && !removed && <span className="ml-1.5"><UsedTag product={product} small /></span>}
         </p>
         {removed ? (
@@ -692,7 +692,7 @@ function PieceRow({ piece, p, tier, was, onPick }: { piece: StudioPiece; p: Look
           <>
             <button onClick={onPick} aria-label={`Change ${item.category}`} className="min-h-[44px] px-2 text-[12px] font-bold uppercase tracking-[0.06em] underline underline-offset-4" style={{ color: V2.ink }}>Change</button>
             <a href={product.productUrl} target="_blank" rel="noopener noreferrer" aria-label={`Shop ${product.title}`}
-              className="min-h-[44px] px-4 text-[12px] font-bold uppercase tracking-[0.08em] inline-flex items-center" style={{ background: V2.ink, color: V2.paper }}>
+              className="min-h-[44px] px-4 text-[12px] font-bold uppercase tracking-[0.08em] inline-flex items-center" style={{ background: V2.fill, color: V2.paper }}>
               Shop
             </a>
           </>
@@ -733,7 +733,7 @@ function UsedCard({ product, note, on, onUse }: { product: CatalogProduct; note:
         <p className="mt-1.5 text-[14px]"><b className="text-[16px]">{formatPrice(product.price)}</b> <span style={{ color: V2.muted }}>{shipText(product)}</span></p>
         <div className="mt-2 flex items-center gap-4">
           <button onClick={() => !on && onUse()} aria-pressed={on} aria-label={on ? `${product.title}, in your Mixed look` : `Add ${product.title} to your look`}
-            className="min-h-[44px] px-4 text-[13px] font-bold border" style={on ? { background: V2.ink, color: V2.paper, borderColor: V2.ink } : { background: V2.card, color: V2.ink, borderColor: V2.ink }}>
+            className="min-h-[44px] px-4 text-[13px] font-bold border" style={on ? { background: V2.fill, color: V2.paper, borderColor: V2.fill } : { background: V2.card, color: V2.ink, borderColor: V2.ink }}>
             {on ? "✓ In your look" : "Add to look"}
           </button>
           <a href={product.productUrl} target="_blank" rel="noopener noreferrer" aria-label={`Shop ${product.title}`} className="min-h-[44px] inline-flex items-center text-[14px] font-bold underline underline-offset-4" style={{ color: V2.ink }}>Shop</a>
@@ -754,7 +754,7 @@ function OptionCard({ product, on, onUse }: { product: CatalogProduct; on: boole
       <span className="block text-[14px] font-bold mt-0.5">{formatPrice(product.price)}</span>
       <button onClick={() => !on && onUse()} aria-pressed={on} aria-label={on ? `${product.title}, in your look` : `Use ${product.title}`}
         className="mt-2 self-start min-h-[44px] px-4 text-[12px] font-bold border"
-        style={on ? { background: V2.ink, color: V2.paper, borderColor: V2.ink } : { background: V2.card, color: V2.ink, borderColor: V2.ink }}>
+        style={on ? { background: V2.fill, color: V2.paper, borderColor: V2.fill } : { background: V2.card, color: V2.ink, borderColor: V2.ink }}>
         {on ? "✓ In your look" : "Add to look"}
       </button>
     </div>

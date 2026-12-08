@@ -21,7 +21,7 @@ export default function HomeV2() {
     <div className="min-h-screen pb-24 md:pb-0" style={{ background: ED.page, color: ED.ink }}>
       <TopNav active="home" bg={ED.page} />
       <main>
-        <section className="pt-7 lg:pt-11" style={{ background: "#EFECE6" }}>
+        <section className="pt-7 lg:pt-11" style={{ background: ED.band }}>
           <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
             <h1 className="m-0 text-[clamp(38px,12vw,76px)] lg:text-[88px] leading-[0.98] tracking-[-0.01em]" style={serif}>
               <span className="whitespace-nowrap">A little vintage,</span><br /><em>a little new.</em>
@@ -29,7 +29,7 @@ export default function HomeV2() {
             <div className="max-w-[460px]">
               <p className="m-0 mb-4 text-[16px] lg:text-[17px] leading-relaxed" style={{ color: ED.body }}>Shop full outfits that mix vintage with new. Or show us one you love and we'll find similar pieces in your size.</p>
               <div className="flex flex-wrap gap-3">
-                <Link to="/analyzer" className={cta} style={{ background: ED.fill, borderColor: ED.ink, color: "#FFFFFF" }}>Upload a photo</Link>
+                <Link to="/analyzer" className={cta} style={{ background: ED.fill, borderColor: ED.fill, color: "#FFFFFF" }}>Upload a photo</Link>
                 <Link to="/looks" className={cta} style={{ borderColor: ED.ink, color: ED.ink }}>Shop the looks</Link>
               </div>
             </div>
@@ -60,7 +60,7 @@ export default function HomeV2() {
               <h2 id="journal-teaser" className="m-0 text-[34px] lg:text-[52px] leading-[1]" style={{ fontFamily: ED.serif, fontWeight: 400 }}>{journalArticle.title}</h2>
               <p className="m-0 text-[17px] lg:text-[19px] italic leading-snug" style={{ fontFamily: ED.serif, color: V2.muted }}>{journalArticle.dek}</p>
               <p className="m-0 text-[14px]" style={{ color: V2.muted }}>Three looks to shop · {journalArticle.readTime}</p>
-              <span className="self-start mt-1 min-h-[48px] px-6 inline-flex items-center text-[13px] font-bold uppercase tracking-[0.12em] group-hover:opacity-90" style={{ background: V2.ink, color: V2.paper }}>Read the story</span>
+              <span className="self-start mt-1 min-h-[48px] px-6 inline-flex items-center text-[13px] font-bold uppercase tracking-[0.12em] group-hover:opacity-90" style={{ background: V2.fill, color: V2.paper }}>Read the story</span>
             </div>
           </Link>
         </section>

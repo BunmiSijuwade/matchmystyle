@@ -18,7 +18,7 @@ function Piece({ look, p }: { look: ShopLook; p: LookPiece }) {
   const btn = "min-h-[44px] px-4 inline-flex items-center text-[14px] font-semibold border whitespace-nowrap";
   return (
     <li className="flex gap-4 py-4 border-t" style={{ borderColor: ED.hair }}>
-      <img src={lookImg(look, `${p.img}.webp`)} alt={p.name} width={360} height={420} loading="lazy" className={`w-[84px] h-[98px] object-cover flex-shrink-0 ${p.sold ? "opacity-50" : ""}`} style={{ background: "#EFECE6" }} />
+      <img src={lookImg(look, `${p.img}.webp`)} alt={p.name} width={360} height={420} loading="lazy" className={`w-[84px] h-[98px] object-cover flex-shrink-0 ${p.sold ? "opacity-50" : ""}`} style={{ background: ED.stone }} />
       <div className="flex-1 min-w-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex-[1_1_180px] min-w-0">
           <h3 className="m-0 text-[17px] leading-snug font-semibold">{p.name}</h3>
@@ -57,7 +57,7 @@ export default function LookPage({ look }: { look: ShopLook }) {
             <Link to="/" style={{ color: ED.body }}>Home</Link> / <Link to="/looks" style={{ color: ED.body }}>Looks</Link>
           </nav>
           <div className="grid gap-8 lg:gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
-            <img src={lookImg(look, "cover.webp")} alt={look.coverAlt} width={1080} height={1440} className="w-full h-auto block lg:sticky lg:top-6" style={{ background: "#EFECE6" }} />
+            <img src={lookImg(look, "cover.webp")} alt={look.coverAlt} width={1080} height={1440} className="w-full h-auto block lg:sticky lg:top-6" style={{ background: ED.stone }} />
             <div>
               <h1 className="m-0 text-[40px] lg:text-[56px] leading-[1.02]" style={serif}>{look.title}</h1>
               <p className="mt-4 mb-0 text-[17px] leading-relaxed" style={{ color: ED.body }}>{look.intro}</p>

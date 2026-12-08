@@ -84,7 +84,7 @@
   h1, h2, h3 {
     font-family: 'Manrope', sans-serif;
     font-weight: 300;
-    color: hsl(0, 0%, 10%);
+    color: inherit; /* so headings follow the page's ink, and stay readable on dark bands */
   }
 }
 
@@ -226,35 +226,35 @@
 /* let the look sidebar stick: overflow-x hidden on html/body breaks position: sticky (Concierge page only) */
 html:has(.theme-concierge), body:has(.theme-concierge) { overflow-x: clip; }
 
-/* Redesign theme (default, see src/lib/redesign.ts). Remaps the shared tokens to white / navy / sand with a deep
-   gold text accent, and restyles the Concierge's mono-* layer, without changing any page logic. */
+/* Redesign theme (default, see src/lib/redesign.ts). Remaps the shared tokens to white / brown text / sage panels, with
+   bottle green buttons and accents, and restyles the Concierge's mono-* layer, without changing any page logic. */
 .theme-v2 {
   --background: 0 0% 100%;
-  --foreground: 210 67% 12%;
+  --foreground: 23 44% 20%;
   --card: 0 0% 100%;
-  --card-foreground: 210 67% 12%;
+  --card-foreground: 23 44% 20%;
   --popover: 0 0% 100%;
-  --popover-foreground: 210 67% 12%;
-  --primary: 210 67% 12%;
+  --popover-foreground: 23 44% 20%;
+  --primary: 154 45% 20%;
   --primary-foreground: 0 0% 100%;
-  --muted: 43 23% 91%;
-  --muted-foreground: 210 16% 35%;
-  --accent: 43 23% 91%;
-  --accent-foreground: 210 67% 12%;
-  --border: 42 11% 82%;
-  --input: 42 11% 82%;
-  --ring: 210 67% 12%;
-  --secondary: 43 23% 91%;
-  --secondary-foreground: 210 67% 12%;
+  --muted: 93 24% 84%;
+  --muted-foreground: 25 27% 31%;
+  --accent: 93 24% 84%;
+  --accent-foreground: 23 44% 20%;
+  --border: 44 20% 78%;
+  --input: 44 20% 78%;
+  --ring: 154 45% 20%;
+  --secondary: 93 24% 84%;
+  --secondary-foreground: 23 44% 20%;
   --destructive: 354 78% 46%;
-  --border-medium: 210 16% 35%;
+  --border-medium: 25 27% 31%;
   background: #FFFFFF;
-  color: #0A1E32;
+  color: #4A2E1D;
 }
 /* Extended-width headlines. font-stretch only changes fonts with a width axis (Archivo), so headings still set
    in Manrope are unaffected. Kept at 115% (not the full 125%) so long headlines fit at 390px. */
 .theme-v2 h1, .theme-v2 h2, .theme-v2 .mono-display { font-stretch: 115%; }
-.theme-v2 h1, .theme-v2 h2, .theme-v2 h3 { color: #0A1E32; }
+.theme-v2 .bg-foreground { background-color: #1C4A36; } /* buttons and picked options are green; brown is for text */
 /* Square corners on redesigned pages that still use shared rounded classes (the Analyzer). Only boxes and buttons
    are squared; small round icons and dots stay round. */
 .theme-v2.mms-square :is(.rounded, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl),
@@ -263,14 +263,14 @@ html:has(.theme-concierge), body:has(.theme-concierge) { overflow-x: clip; }
 .theme-v2.mms-square h2 { text-transform: uppercase; font-stretch: 115%; }
 .theme-concierge.theme-v2 {
   --concierge-bg: #FFFFFF;
-  --concierge-ink: #0A1E32;
-  --concierge-accent: #0A1E32;
+  --concierge-ink: #4A2E1D;
+  --concierge-accent: #1C4A36;
   --concierge-accent-ink: #FFFFFF;
-  --concierge-panel: #EEEBE4;
-  --concierge-soft-ink: #4A5866;
+  --concierge-panel: #D5E0CC;
+  --concierge-soft-ink: #654C3A;
   --concierge-font-display: 'Archivo', 'Manrope', sans-serif;
-  --concierge-border: 1px solid #D5D2CB;
-  --concierge-border-dashed: 1px dashed #D5D2CB;
+  --concierge-border: 1px solid #D3CDBD;
+  --concierge-border-dashed: 1px dashed #D3CDBD;
   --concierge-radius-tile: 0;
   --concierge-radius-card: 0;
   --concierge-radius-pill: 0;
@@ -278,10 +278,10 @@ html:has(.theme-concierge), body:has(.theme-concierge) { overflow-x: clip; }
 /* Square product images and cards in the redesigned Concierge (small round avatars use rounded-full and stay). */
 .theme-concierge.theme-v2 [class*="rounded-["] { border-radius: 0; }
 .theme-v2 .mono-display { font-weight: 800; letter-spacing: -0.5px; }
-.theme-v2 .mono-display em { font-style: normal; color: #75633F; }
-.theme-v2 .mono-accent-text { color: #75633F; }
-.theme-v2 .mono-ink-bg { background: #0A1E32; color: #FFFFFF; }
-.theme-v2 .mono-outline:hover, .theme-v2 .mono-outline:focus-visible, .theme-v2 .mono-outline:focus-within { border-color: #0A1E32; }
-.theme-v2 .look-polaroid__label { font-family: 'Archivo', 'Manrope', sans-serif; font-stretch: 112%; font-style: normal; font-weight: 700; color: #0A1E32; }
-.theme-v2 .look-polaroid__price { color: #0A1E32; font-weight: 700; }
-.theme-v2 .look-polaroid--empty { background: #EEEBE4; border-color: #D5D2CB; }
+.theme-v2 .mono-display em { font-style: normal; color: #1C4A36; }
+.theme-v2 .mono-accent-text { color: #1C4A36; }
+.theme-v2 .mono-ink-bg { background: #1C4A36; color: #FFFFFF; }
+.theme-v2 .mono-outline:hover, .theme-v2 .mono-outline:focus-visible, .theme-v2 .mono-outline:focus-within { border-color: #4A2E1D; }
+.theme-v2 .look-polaroid__label { font-family: 'Archivo', 'Manrope', sans-serif; font-stretch: 112%; font-style: normal; font-weight: 700; color: #4A2E1D; }
+.theme-v2 .look-polaroid__price { color: #4A2E1D; font-weight: 700; }
+.theme-v2 .look-polaroid--empty { background: #D5E0CC; border-color: #D3CDBD; }

@@ -31,10 +31,10 @@ const ConciergeComposer = ({ value, loading, onChange, onSubmit, placeholder, in
             className="h-[60px] w-full min-w-0 bg-white sm:w-auto sm:flex-1 px-4 text-[18px] outline-none placeholder:text-[var(--concierge-soft-ink)] sm:h-[64px] sm:px-5 sm:text-[20px]"
             style={{ fontFamily: "Newsreader, Georgia, serif" }}
           />
-          <div className="flex w-full border-t border-[#D5D2CB] sm:w-auto sm:border-t-0">
+          <div className="flex w-full border-t border-[#D3CDBD] sm:w-auto sm:border-t-0">
             <button type="button" aria-label="voice input, coming soon" title="voice is coming soon"
               className="flex h-[52px] w-[60px] flex-col items-center justify-center bg-white sm:h-[64px] sm:w-[64px]"
-              style={{ borderLeft: "1px solid #D5D2CB", color: "var(--concierge-soft-ink)" }}>
+              style={{ borderLeft: "1px solid #D3CDBD", color: "var(--concierge-soft-ink)" }}>
               <Mic className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               <span className="text-[9px] font-bold uppercase tracking-[0.08em]">soon</span>
             </button>

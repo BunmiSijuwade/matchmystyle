@@ -44,7 +44,7 @@ export default function SignUpSheet({ open, onOpenChange, snapshot }: Props) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50" style={{ background: "rgba(10,30,50,0.55)" }} />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50" style={{ background: "rgba(74,46,29,0.55)" }} />
         <DialogPrimitive.Content
           aria-describedby={undefined}
           className="fixed z-50 inset-x-0 bottom-0 max-h-[92vh] overflow-y-auto px-6 pt-3 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-[440px] sm:pt-6"

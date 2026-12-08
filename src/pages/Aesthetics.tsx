@@ -72,11 +72,11 @@ export default function Aesthetics() {
           ))}
         </section>
 
-        <section style={{ background: ED.fill, color: "#FFFFFF" }}>
+        <section style={{ background: ED.caramel, color: "#FFFFFF" }}>
           <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-16 flex flex-wrap items-center justify-between gap-8">
             <div className="flex-1 min-w-0 basis-[480px] max-w-[640px]">
               <h2 className="m-0 text-[36px] lg:text-[44px] leading-[1.05]" style={serif}>Not sure which one you are?</h2>
-              <p className="mt-4 mb-0 text-[17px]" style={{ color: ED.hair }}>
+              <p className="mt-4 mb-0 text-[17px]">
                 Upload a photo of an outfit you love. We'll name the aesthetic, mix included, and find every piece in your size.
               </p>
             </div>

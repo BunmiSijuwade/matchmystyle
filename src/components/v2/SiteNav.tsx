@@ -20,7 +20,7 @@ const TOP_LINKS: { key: NavKey; to: string; label: string }[] = [...TABS.slice(0
 
 export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 min-h-[44px]" style={{ color: "#1A1A1A" }} aria-label="MatchMyStyle home">
+    <Link to="/" className="flex items-center gap-2.5 min-h-[44px]" style={{ color: V2.ink }} aria-label="MatchMyStyle home">
       <span className="w-9 h-9 rounded-full border-2 flex items-center justify-center text-[13px] font-semibold tracking-[-1px]"
         style={{ borderColor: V2.ink, background: V2.sand, color: V2.ink }}>MM</span>
       <span className="text-[17px] font-semibold tracking-[-0.3px]">MatchMyStyle</span>

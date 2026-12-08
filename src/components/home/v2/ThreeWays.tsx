@@ -47,7 +47,7 @@ export default function ThreeWays() {
   };
 
   return (
-    <section id="how-it-works" aria-labelledby="ways-h" className="scroll-mt-4" style={{ background: ED.ink, color: "#FFFFFF" }}>
+    <section id="how-it-works" aria-labelledby="ways-h" className="scroll-mt-4" style={{ background: ED.caramel, color: "#FFFFFF" }}>
       <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-11 lg:py-16">
         <h2 id="ways-h" className="m-0 mb-6 lg:mb-8 text-[36px] lg:text-[52px] leading-[1.05] text-white" style={{ fontFamily: ED.serif, fontWeight: 400 }}>Three ways to get dressed</h2>
         <ul className="list-none m-0 p-0 grid gap-3.5 lg:gap-5 lg:grid-cols-3">
@@ -55,7 +55,7 @@ export default function ThreeWays() {
             <input ref={fileRef} type="file" accept="image/*" className="hidden" data-testid="home-photo" onChange={(e) => { sendPhoto(e.target.files?.[0]); e.target.value = ""; }} />
             <button type="button" onClick={pick} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}
               className="w-full h-[116px] mb-3 border-2 border-dashed flex flex-col items-center justify-center gap-2 text-[15px] font-semibold"
-              style={{ borderColor: over ? ED.ink : ED.muted, background: over ? ED.band : "#EFECE6", color: ED.ink }}>
+              style={{ borderColor: over ? ED.ink : ED.muted, background: over ? "#FFFFFF" : ED.band, color: ED.ink }}>
               <Upload className="w-7 h-7" strokeWidth={1.7} aria-hidden="true" />
               <span className="lg:hidden">Screenshot or saved photo</span>
               <span className="hidden lg:inline">Drop a photo here</span>
@@ -70,7 +70,7 @@ export default function ThreeWays() {
                 onChange={(e) => { setText(e.target.value); setLinkNote(false); }}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(); } }}
                 aria-invalid={linkNote || undefined} aria-describedby={linkNote ? "home-composer-note" : undefined}
-                className="block w-full h-[92px] mb-3 px-3.5 py-3 border rounded-none bg-white text-[16px] leading-snug resize-none focus:outline-none focus:ring-2"
+                className="block w-full h-[92px] mb-3 px-3.5 py-3 border rounded-none bg-white text-[16px] leading-snug resize-none placeholder:text-[#654C3A] focus:outline-none focus:ring-2"
                 style={{ borderColor: linkNote ? ED.error : ED.muted, color: ED.ink }} />
               {linkNote && <p id="home-composer-note" role="alert" className="m-0 mb-3 text-[14px] font-semibold" style={{ color: ED.error }}>Links can't be matched. Save or screenshot the photo, then upload it.</p>}
               <button type="submit" className={button} style={buttonStyle}>Ask the Concierge</button>
@@ -78,7 +78,7 @@ export default function ThreeWays() {
           </Way>
           <Way title="Just looking?" text="Full outfits, a little vintage and a little new. Every shop, size and price listed.">
             <div className="grid grid-cols-3 gap-2 mb-3">
-              {looks.slice(-3).map((l) => <img key={l.slug} src={lookImg(l, "cover.webp")} alt="" loading="lazy" className="block w-full h-[116px] object-cover" style={{ objectPosition: "center 45%", background: "#EFECE6" }} />)}
+              {looks.slice(-3).map((l) => <img key={l.slug} src={lookImg(l, "cover.webp")} alt="" loading="lazy" className="block w-full h-[116px] object-cover" style={{ objectPosition: "center 45%", background: ED.stone }} />)}
             </div>
             <Link to="/looks" className={`${button} no-underline`} style={buttonStyle}>Shop the looks</Link>
           </Way>

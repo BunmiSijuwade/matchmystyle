@@ -90,7 +90,7 @@ export default function ShopAesthetic({ aesthetics }: { aesthetics: AestheticRes
   const gender = "women's";
 
   if (!pInfo) return null;
-  // Redesign: navy / white / sand, square corners, Newsreader serif (src/lib/redesign.ts).
+  // Redesign: green / white / sage, square corners, Newsreader serif (src/lib/redesign.ts).
   const rd = isRedesign();
   const T = rd ? { SERIF: V2.serif, INK: V2.ink, CREAM: V2.sand, MUTED: V2.muted, BORDER: V2.line } : { SERIF, INK, CREAM, MUTED, BORDER };
   const info = tabs[active] ?? pInfo;

@@ -83,14 +83,14 @@ function Tiers({ look }: { look: Look }) {
           {tiers.map((x, i) => (
             <button key={x.label} type="button" aria-pressed={i === cur} onClick={() => setCur(i)}
               className="min-h-[44px] px-4 text-[14px] font-medium border"
-              style={{ borderColor: ED.ink, background: i === cur ? ED.ink : "transparent", color: i === cur ? "#FFFFFF" : ED.ink }}>{x.label}</button>
+              style={{ borderColor: ED.ink, background: i === cur ? ED.fill : "transparent", color: i === cur ? "#FFFFFF" : ED.ink }}>{x.label}</button>
           ))}
         </div>
       </div>
       <div className="mt-6 grid gap-5 grid-cols-[repeat(auto-fit,minmax(210px,1fr))]">
         {t.tiles.map((p) => (
           <div key={p.url + p.img} className="flex flex-col bg-white">
-            <div className="relative h-[280px]" style={{ background: "#EFECE6" }}>
+            <div className="relative h-[280px]" style={{ background: ED.stone }}>
               <img src={p.img} alt={p.name} loading="lazy" className="w-full h-full object-cover object-top block" />
               <span className="absolute left-3 top-3 bg-white px-2 py-1 text-[11px] uppercase tracking-[0.08em] font-semibold" style={{ color: ED.ink }}>{p.role}</span>
             </div>

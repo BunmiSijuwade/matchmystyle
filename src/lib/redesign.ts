@@ -26,27 +26,29 @@ export function loadRedesignFont() {
   document.head.appendChild(link);
 }
 
-/** Redesign colors (Nov 17, 2026): navy and white with a little gold; red is a small accent only, never a
- * surface for text (white on #FA283C is 3.9:1). Text pairs pass WCAG AA: ink 16.9:1 and muted 7.3:1 on white,
- * accent gold 5.8:1 on white and 4.9:1 on sand, redInk 5.4:1 on white. Headlines use Archivo at an extended
+/** Redesign colors (Dec 8, 2026, "Green and caramel"): brown text on white, bottle green buttons and accents, sage
+ * panels, and caramel for the one dark band on a page. Red is a small accent only, never a surface for text.
+ * Text pairs pass WCAG AA; see the numbers in src/test/theme-contrast.test.ts. Headlines use Archivo at an extended
  * width (font-stretch in index.css), standing in for Akzidenz-Grotesk Extended. */
 export const V2 = {
   paper: "#FFFFFF",
   card: "#FFFFFF",
-  ink: "#0A1E32",
-  muted: "#4A5866",
-  line: "#D5D2CB",
-  sand: "#EEEBE4",
-  fill: "#0A1E32",
-  accent: "#75633F",
-  gold: "#857151",
+  ink: "#4A2E1D",
+  muted: "#654C3A",
+  line: "#D3CDBD",
+  sand: "#D5E0CC",
+  fill: "#1C4A36",
+  accent: "#1C4A36",
+  caramel: "#8F5F3C",
+  onCaramel: "#FBF3E8",
+  gold: "#8F5F3C",
   red: "#FA283C",
   redInk: "#D11A2E",
   blush: "#E8EDF2",
   vintage: "#157A3B",
-  okBg: "#DCEBDD",
+  okBg: "#E4ECDD",
   okText: "#0F5E2C",
-  warnText: "#0A1E32",
+  warnText: "#4A2E1D",
   display: 'Archivo, Manrope, sans-serif',
   serif: 'Newsreader, Georgia, serif',
 } as const;

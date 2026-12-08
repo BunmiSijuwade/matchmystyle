@@ -12,12 +12,12 @@ export default function AnalyzingView({ imageUrl, step }: { imageUrl: string | n
         <figure className="m-0 relative lg:w-[45%] lg:max-w-[760px] flex-shrink-0">
           <img src={imageUrl} alt="Your photo" className="w-full aspect-[4/5] max-h-[720px] object-cover opacity-85"
             style={{ background: V2.sand, objectPosition: "center 30%" }} />
-          <span aria-hidden="true" className="absolute inset-x-0 top-[38%] h-[3px] motion-safe:animate-pulse" style={{ background: V2.red }} />
+          <span aria-hidden="true" className="absolute inset-x-0 top-[38%] h-[3px] motion-safe:animate-pulse" style={{ background: V2.caramel }} />
         </figure>
       )}
       <div role="status" aria-live="polite" className="flex-1 min-w-0">
         <p className="m-0 flex items-center gap-3">
-          <span aria-hidden="true" className="block w-7 h-[3px]" style={{ background: V2.red }} />
+          <span aria-hidden="true" className="block w-7 h-[3px]" style={{ background: V2.caramel }} />
           <span className="text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: V2.accent }}>One moment</span>
         </p>
         <h2 className="mt-3 mb-0 text-[34px] lg:text-[48px] leading-none uppercase" style={{ fontFamily: V2.display, fontWeight: 800, fontStretch: "115%" }}>

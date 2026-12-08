@@ -32,7 +32,7 @@ const Bubble = ({ from, children }: { from: "me" | "you"; children: React.ReactN
   </div>
 );
 
-// Redesign: your words as a navy block on the right; the concierge as a stylist's note in the serif.
+// Redesign: your words as a green block on the right; the concierge as a stylist's note in the serif.
 const BubbleV2 = ({ from, children }: { from: "me" | "you"; children: React.ReactNode }) =>
   from === "you" ? (
     <div className="flex justify-end">
@@ -517,10 +517,10 @@ const Concierge = () => {
             {briefBar}
             {brief.length > 0 && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: "#4A5866" }}>Your brief</span>
+                <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: "#654C3A" }}>Your brief</span>
                 {brief.map(([k, v]) => (
-                  <span key={k} className="border bg-white px-3 py-2 text-[13px]" style={{ borderColor: "#0A1E32" }}>
-                    <span style={{ color: "#4A5866" }}>{k}:</span> <strong>{v}</strong>
+                  <span key={k} className="border bg-white px-3 py-2 text-[13px]" style={{ borderColor: "#4A2E1D" }}>
+                    <span style={{ color: "#654C3A" }}>{k}:</span> <strong>{v}</strong>
                   </span>
                 ))}
               </div>
