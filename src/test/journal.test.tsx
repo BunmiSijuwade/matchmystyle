@@ -77,12 +77,12 @@ describe("Home Journal teaser", () => {
 });
 
 describe("Journal in the top menu", () => {
-  it("shows Journal after Aesthetics and marks it as the current page", async () => {
+  it("shows Journal after Looks and marks it as the current page", async () => {
     const { TopNav } = await import("@/components/v2/SiteNav");
     render(<MemoryRouter><TopNav active="journal" /></MemoryRouter>);
     const nav = screen.getByRole("navigation", { name: "Main" });
     const labels = [...nav.querySelectorAll("a")].map((a) => a.textContent);
-    expect(labels).toEqual(["Home", "Match", "Concierge", "Looks", "Aesthetics", "Journal", "Closet"]);
+    expect(labels).toEqual(["Home", "Match", "Concierge", "Looks", "Journal", "Closet"]);
     expect(screen.getByRole("link", { name: "Journal" })).toHaveAttribute("aria-current", "page");
   });
 });

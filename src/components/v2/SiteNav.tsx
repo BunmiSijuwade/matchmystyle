@@ -1,7 +1,7 @@
 // Redesign navigation: a top bar (links on desktop) and a phone tab bar. Shown only with the redesign switch on.
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Home, PlusCircle, MessageSquare, Shirt, Sparkles } from "lucide-react";
+import { Home, PlusCircle, MessageSquare, Shirt, LayoutGrid } from "lucide-react";
 import { loadRedesignFont, V2 } from "@/lib/redesign";
 
 export type NavKey = "home" | "match" | "concierge" | "aesthetics" | "closet" | "journal" | "looks";
@@ -10,12 +10,13 @@ const TABS: { key: NavKey; to: string; label: string; Icon: typeof Home }[] = [
   { key: "home", to: "/", label: "Home", Icon: Home },
   { key: "match", to: "/analyzer", label: "Match", Icon: PlusCircle },
   { key: "concierge", to: "/concierge", label: "Concierge", Icon: MessageSquare },
-  { key: "aesthetics", to: "/aesthetics", label: "Aesthetics", Icon: Sparkles },
+  { key: "looks", to: "/looks", label: "Looks", Icon: LayoutGrid },
   { key: "closet", to: "/profile", label: "Closet", Icon: Shirt },
 ];
 
-/** Desktop top menu: the tabs plus Looks (Dec 8, 2026) and Journal (Dec 7, 2026). The phone tab bar keeps 5 tabs; Home links both there. */
-const TOP_LINKS: { key: NavKey; to: string; label: string }[] = [...TABS.slice(0, 3), { key: "looks", to: "/looks", label: "Looks" }, TABS[3], { key: "journal", to: "/journal", label: "Journal" }, TABS[4]];
+/** Desktop top menu: the tabs plus Journal. The phone tab bar keeps 5 tabs; Home links the Journal there.
+ *  Looks took the Aesthetics spot in both (Dec 8, 2026); Aesthetics is in the footer. */
+const TOP_LINKS: { key: NavKey; to: string; label: string }[] = [...TABS.slice(0, 4), { key: "journal", to: "/journal", label: "Journal" }, TABS[4]];
 
 export function Logo() {
   return (
@@ -71,6 +72,7 @@ export function TabBar({ active }: { active: NavKey }) {
 const FOOTER_LINKS = [
   { to: "/about", label: "About" },
   { to: "/looks", label: "Looks" },
+  { to: "/aesthetics", label: "Aesthetics" },
   { to: "/journal", label: "Journal" },
   { to: "/#how-it-works", label: "How it works" },
   { to: "/about#faq", label: "FAQ" },

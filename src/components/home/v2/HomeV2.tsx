@@ -196,7 +196,7 @@ export default function HomeV2() {
         </div>
       </section>
 
-      {/* Looks (Dec 8, 2026): the three newest; on phones a side-scroll row, and the way into /looks there. */}
+      {/* Looks (Dec 8, 2026): the three newest; on phones a side-scroll row. */}
       <section aria-labelledby="home-looks" className="border-b" style={{ borderColor: V2.line }}>
         <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-10 lg:py-14">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-5 lg:mb-7">
