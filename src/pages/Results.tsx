@@ -17,6 +17,7 @@ import { useSecondhand } from "@/hooks/useSecondhand";
 import { CATALOG_GENDER, formatPrice, majorAmount, readProfileSize, searchCatalog, type CatalogProduct } from "@/lib/shopCatalog";
 import { getSizeRecommendation, brandFitNote, type UserMeasurements } from "@/services/sizingService";
 import { isRedesign } from "@/lib/redesign";
+import { TopNav, TabBar } from "@/components/v2/SiteNav";
 import LookStudio from "@/components/results/v2/LookStudio";
 import SignUpSheet from "@/components/auth/SignUpSheet";
 import type { SaveState } from "@/components/results/v2/SaveAsk";
@@ -352,7 +353,8 @@ const Results = () => {
   if (redesign) {
     return (
       <>
-        <Navbar />
+        <TopNav active="match" />
+        <TabBar active="match" />
         <Toaster />
         <LookStudio
           items={items}

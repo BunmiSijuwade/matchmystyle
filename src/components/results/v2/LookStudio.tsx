@@ -288,7 +288,7 @@ export default function LookStudio(p: LookStudioProps) {
 
   return (
     <div className="min-h-screen" style={{ background: V2.paper, color: V2.ink }}>
-      <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 pt-24 sm:pt-28 pb-40 lg:pb-16">
+      <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 pt-7 sm:pt-10 pb-44 md:pb-28 lg:pb-16">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="flex items-end gap-4">
             {p.imageUrl && (
@@ -423,7 +423,7 @@ export default function LookStudio(p: LookStudioProps) {
       )}
 
       {toast && (
-        <div role="status" className="fixed z-50 right-4 lg:right-10 bottom-[96px] lg:bottom-[104px] flex items-center gap-4 px-4 py-3 text-[14px] max-w-[calc(100vw-32px)]"
+        <div role="status" className="fixed z-50 right-4 lg:right-10 bottom-[148px] md:bottom-[96px] lg:bottom-[104px] flex items-center gap-4 px-4 py-3 text-[14px] max-w-[calc(100vw-32px)]"
           style={{ background: V2.fill, color: V2.paper, boxShadow: "0 6px 20px rgba(74,46,29,0.25)" }}>
           <span className="truncate">{toast.text}</span>
           {toast.undo && (
@@ -432,13 +432,13 @@ export default function LookStudio(p: LookStudioProps) {
         </div>
       )}
 
-      {/* Phone bottom bar */}
+      {/* Phone: the shop bar sits on top of the site's tab bar (64px). Tablets have no tab bar, so it sits at the bottom. */}
       {!vintage && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t px-4 pt-3 grid grid-cols-[52px_1fr] gap-2" style={{ background: V2.card, borderColor: V2.line, paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
-          <button onClick={p.onCard} disabled={!bought.length} aria-label="Look card" className="h-[52px] border-[1.5px] flex items-center justify-center disabled:opacity-50" style={{ borderColor: V2.ink }}>
+        <div className="lg:hidden fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] md:bottom-0 z-30 border-t px-4 py-2 md:pb-[max(8px,env(safe-area-inset-bottom))] grid grid-cols-[48px_1fr] gap-2" style={{ background: V2.card, borderColor: V2.line }}>
+          <button onClick={p.onCard} disabled={!bought.length} aria-label="Look card" className="h-[48px] border-[1.5px] flex items-center justify-center disabled:opacity-50" style={{ borderColor: V2.ink }}>
             <Bookmark className="w-5 h-5" aria-hidden="true" />
           </button>
-          <button onClick={p.onShop} disabled={!bought.length} className="h-[52px] text-white text-[13px] font-bold uppercase tracking-[0.1em] disabled:opacity-50" style={{ background: V2.fill }}>
+          <button onClick={p.onShop} disabled={!bought.length} className="h-[48px] text-white text-[13px] font-bold uppercase tracking-[0.1em] disabled:opacity-50" style={{ background: V2.fill }}>
             {shopLabel} · {p.running(p.tier)}
           </button>
         </div>
