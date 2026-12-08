@@ -22,7 +22,7 @@ export const leftBank: ShopLook = {
   prompt: "Build me a French girl look with prints: long brown leather coat, geometric turtleneck, brown patchwork pleated midi skirt, dark red suede slingbacks, burgundy shoulder bag, pearl drop earrings",
   keywords: ["french girl style", "print mixing", "vintage leather coat outfit", "patchwork skirt outfit"],
   pieces: [
-    { img: "coat", name: "Brown leather coat", shop: "Messina Hembry", size: "About US 10", price: 49, vintage: "UK", details: "Chest 40\", length 40\". Fair used condition, with a small damaged area on the front.", url: `${MH}vintage-womens-leather-coat-uk-14-medium-brown-11` },
+    { img: "coat", rail: { cm: 102, w: 551, h: 720 }, name: "Brown leather coat", shop: "Messina Hembry", size: "About US 10", price: 49, vintage: "UK", details: "Chest 40\", length 40\". Fair used condition, with a small damaged area on the front.", url: `${MH}vintage-womens-leather-coat-uk-14-medium-brown-11` },
     { img: "turtleneck", name: "Geometric turtleneck", shop: "Messina Hembry", size: "About US 8", price: 19, vintage: "UK", details: "Chest 36\", length 23\".", url: `${MH}vintage-womens-turtle-neck-jumper-sweater-uk-12-medium-brown-geometric` },
     { img: "skirt", name: "Brown patchwork skirt", shop: "Messina Hembry", size: "Medium", price: 7, vintage: "UK", details: "Waist 30\", length 29\".", url: `${MH}vintage-womens-pleated-skirt-medium-w30-brown-patchwork-cotton` },
     { img: "slingbacks", name: "Pearla suede slingbacks", shop: "Nine West", size: "US 5 to 12", price: 59.99, url: "https://ninewest.com/products/pearla-slingback-pumps-in-dark-red-suede-fnw-n-pearla-dre01" },
@@ -48,7 +48,7 @@ export const brownAndBlue: ShopLook = {
   prompt: "Build me a brown and blue look: camel double-breasted wool coat, bright blue silk blouse, dark brown barrel pants, brown and blue retro sneakers, brown leather bag, silver drop earrings",
   keywords: ["brown and blue outfit", "camel coat outfit", "barrel pants outfit", "blue silk blouse"],
   pieces: [
-    { img: "coat", name: "Double-breasted wool coat", shop: "Messina Hembry", size: "About US 10", price: 46, vintage: "UK", details: "Chest 42\", length 36\".", url: `${MH}vintage-womens-double-breasted-coat-uk-14-medium-beige-wool` },
+    { img: "coat", rail: { cm: 92, w: 560, h: 614 }, name: "Double-breasted wool coat", shop: "Messina Hembry", size: "About US 10", price: 46, vintage: "UK", details: "Chest 42\", length 36\".", url: `${MH}vintage-womens-double-breasted-coat-uk-14-medium-beige-wool` },
     { img: "blouse", name: "Draped silk blouse", shop: "Messina Hembry", size: "Medium", price: 16, vintage: "UK", details: "Oversized: chest 46\", length 23\". Mark on the front.", url: `${MH}vintage-womens-long-sleeve-oversized-blouse-top-it-42-medium-blue-silk` },
     { img: "pants", name: "Brown barrel pants, unisex", shop: "Rovaday", size: "M to XXL", price: 76, url: "https://rovaday.com/products/wide-leg-barrel-pants-brown-pants-for-women-men" },
     { img: "sneakers", name: "Adidas Tokyo, brown and blue", shop: "Shoebacca", size: "US 5 to 12", price: 74.95, url: "https://www.shoebacca.com/products/tokyo-shoes-sb1158-ih3992" },
@@ -74,7 +74,7 @@ export const atEase: ShopLook = {
   prompt: "Build me a look around a brown Napoleon military jacket: yellow cable knit turtleneck, denim maxi skirt, black lace-up heeled boots, mustard bag, wide brown belt with a big gold buckle",
   keywords: ["napoleon jacket outfit", "military jacket outfit", "denim maxi skirt outfit", "yellow sweater outfit"],
   pieces: [
-    { img: "jacket", name: "Napoleon jacket", shop: "Asertiva Boutique", size: "S to L", price: 69.99, url: "https://asertivaboutique.com/products/napoleon-jacket" },
+    { img: "jacket", rail: { cm: 62, w: 560, h: 517 }, name: "Napoleon jacket", shop: "Asertiva Boutique", size: "S to L", price: 69.99, url: "https://asertivaboutique.com/products/napoleon-jacket" },
     { img: "turtleneck", name: "Yellow cable turtleneck", shop: "Proper Vintage", size: "Fits like a Small", price: 68, vintage: "Canada", details: "Tagged Medium. Pit to pit 17\", length 22\".", url: "https://propervintagecanada.com/products/vintage-1990s-wainscot-cable-knit-turtleneck-sweater-womens-s" },
     { img: "skirt", name: "90s denim maxi skirt", shop: "Rokit", size: "Medium", price: 67, vintage: "UK", details: "Waist 32\", length 36\". Slight wear.", url: "https://www.rokit.co.uk/products/vintage-1990s-faded-glory-made-in-usa-denim-maxi-skirt-m" },
     { img: "boots", name: "Ashton lace-up boots", shop: "Fashion Nova", size: "US 5.5 to 11", price: 41.99, url: "https://www.fashionnova.com/products/ashton-lace-up-boots-fncolorname-black" },
@@ -100,7 +100,7 @@ export const stripesFlowers: ShopLook = {
   prompt: "Build me a plus size 2XL look mixing stripes and florals: black striped blazer, red shirt with lace detail, floral pleated midi skirt, black wide-width ankle boots, green croc top handle bag, fun hoop earrings",
   keywords: ["plus size vintage outfit", "stripes and florals", "plus size blazer outfit", "wide width boots"],
   pieces: [
-    { img: "blazer", name: "Striped blazer", shop: "Messina Hembry", size: "2XL, about US 16", price: 30, vintage: "UK", details: "Chest 52\", length 33\".", url: `${MH}vintage-womens-double-breasted-blazer-jacket-uk-20-2xl-black-striped` },
+    { img: "blazer", rail: { cm: 84, w: 560, h: 545 }, name: "Striped blazer", shop: "Messina Hembry", size: "2XL, about US 16", price: 30, vintage: "UK", details: "Chest 52\", length 33\".", url: `${MH}vintage-womens-double-breasted-blazer-jacket-uk-20-2xl-black-striped` },
     { img: "shirt", name: "Red lace-yoke shirt", shop: "Messina Hembry", size: "2XL, about US 16", price: 17, vintage: "UK", details: "Chest 42\", length 27\". Mark on the sleeve.", url: `${MH}vintage-womens-shirt-blouse-uk-20-2xl-red` },
     { img: "skirt", name: "Pleated floral skirt", shop: "Messina Hembry", size: "2XL", price: 13, vintage: "UK", details: "Waist 40\", length 28\".", url: `${MH}vintage-womens-pleated-skirt-2xl-w40-multicoloured-floral-polyester` },
     { img: "booties", name: "Ronda wide-width booties", shop: "FazPaz", size: "US 7 to 11 wide", price: 34.95, url: "https://fazpaz.com/products/peerage-ronda-wide-width-leather-boots" },
@@ -127,7 +127,7 @@ export const littleOffLook: ShopLook = {
   related: { href: "/journal/a-little-off-on-purpose", label: "Read the Journal story: how to clash clothes on purpose" },
   keywords: ["pinstripe shirt outfit", "printed skirt outfit", "suede jacket outfit", "clashing prints"],
   pieces: [
-    { img: "jacket", name: "Suede leather jacket", shop: "Messina Hembry", size: "Small", price: 52, vintage: "UK", details: "Chest 36\", length 19\". Mark on the inside.", url: `${MH}vintage-womens-suede-leather-jacket-uk-36-small-brown` },
+    { img: "jacket", rail: { cm: 66, w: 560, h: 657 }, name: "Suede leather jacket", shop: "Messina Hembry", size: "Small", price: 52, vintage: "UK", details: "Chest 36\", length 19\". Mark on the inside.", url: `${MH}vintage-womens-suede-leather-jacket-uk-36-small-brown` },
     { img: "shirt", name: "Pinstripe shirt", shop: "Rovaday", size: "S to L", price: 53, url: "https://rovaday.com/products/pinstripe-white-long-sleeve-shirt-oversized-button-front" },
     { img: "skirt", name: "Printed pleated skirt", shop: "Messina Hembry", size: "Small", price: 17, vintage: "UK", details: "Waist 26\", length 27\".", url: `${MH}vintage-womens-pleated-skirt-small-w26-multicoloured-floral-2` },
     { img: "loafers", name: "Ronie loafers", shop: "Steve Madden", size: "US 5 to 11", price: 109.95, url: "https://www.stevemadden.com/products/ronie-burgundy-eel" },

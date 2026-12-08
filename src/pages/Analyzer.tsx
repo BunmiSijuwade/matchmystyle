@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useCallback } from "react";
+import { useState, useRef, useMemo, useCallback, useEffect } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { Camera, X, Loader2, AlertCircle, ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -17,6 +17,7 @@ import PasteTipStrip from "@/components/PasteTipStrip";
 import { useClipboardPaste } from "@/hooks/useClipboardPaste";
 import { INPUT_LIMITS } from "../../supabase/functions/_shared/rateLimit";
 import { shrinkImage } from "@/lib/shrinkImage";
+import { takePendingPhoto } from "@/lib/pendingPhoto";
 import { isRedesign, V2 } from "@/lib/redesign";
 import { TopNav, TabBar } from "@/components/v2/SiteNav";
 import { WhatToExpect } from "@/components/analyzer/AnalyzerExample";
@@ -104,6 +105,12 @@ const Analyzer = () => {
     setUploadedFile(file);
     shrunkRef.current = { file, small: shrinkImage(file) };
   };
+
+  // A photo picked or dropped on Home arrives here ready to go; nothing is sent until "Find the pieces" is tapped.
+  useEffect(() => {
+    const file = takePendingPhoto();
+    if (file) handleFile(file);
+  }, []);
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
