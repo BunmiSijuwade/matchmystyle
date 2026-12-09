@@ -17,7 +17,7 @@ const read = (html: string) => { const d = document.createElement("div"); d.inne
 describe("looks list", () => {
   it("has the launch totals from the Instagram posts", () => {
     const t = Object.fromEntries(looks.map((l) => [l.slug, lookTotal(l)]));
-    expect(t).toMatchObject({ "left-bank-louder": "$185.98", "brown-and-blue-outfit": "$296.94", "napoleon-jacket-outfit": "$373.96", "stripes-and-florals-plus-size": "$208.90", "pinstripe-shirt-printed-skirt": "$346.94" });
+    expect(t).toMatchObject({ "fair-isle-sweater-velvet-skirt-outfit": "$258.94", "brocade-blazer-christmas-outfit-plus-size": "$242.90", "velvet-blazer-new-years-eve-outfit": "$191.98", "left-bank-louder": "$185.98", "brown-and-blue-outfit": "$296.94", "napoleon-jacket-outfit": "$373.96", "stripes-and-florals-plus-size": "$208.90", "pinstripe-shirt-printed-skirt": "$346.94" });
   });
   it("keeps titles and descriptions unique and short enough for search results", () => {
     const titles = [...looks.map((l) => l.seoTitle), ...entries.map((e) => e.article.seoTitle)];
@@ -69,7 +69,8 @@ describe.each(looks.map((l) => [l.slug, l] as const))("look %s", (slug, l) => {
 
 describe("a sold piece", () => {
   it("drops the shop link and offers something similar", () => {
-    const l = { ...looks[0], pieces: looks[0].pieces.map((p, i) => ({ ...p, sold: i === 0 })) };
+    const bb = looks.find((x) => x.slug === "left-bank-louder")!;
+    const l = { ...bb, pieces: bb.pieces.map((p, i) => ({ ...p, sold: i === 0 })) };
     show(<LookPage look={l} />);
     expect(screen.getByText("Sold. It was one of a kind.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Find something like Brown leather coat/ }).getAttribute("href")).toContain("/concierge?q=");

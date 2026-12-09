@@ -293,3 +293,7 @@ html:has(.theme-concierge), body:has(.theme-concierge) { overflow-x: clip; }
 .rail-swing-right { animation-name: rail-swing-right; }
 @keyframes rail-swing-left { 0%, 100% { transform: rotate(0); } 18%, 42% { transform: rotate(4deg); } 56% { transform: rotate(-2.4deg); } 70% { transform: rotate(1.3deg); } 85% { transform: rotate(-.6deg); } }
 @keyframes rail-swing-right { 0%, 100% { transform: rotate(0); } 18%, 42% { transform: rotate(-4deg); } 56% { transform: rotate(2.4deg); } 70% { transform: rotate(-1.3deg); } 85% { transform: rotate(.6deg); } }
+
+/* Home's New looks row: swipeable, no visible scrollbar */
+.looks-row { scrollbar-width: none; }
+.looks-row::-webkit-scrollbar { display: none; }

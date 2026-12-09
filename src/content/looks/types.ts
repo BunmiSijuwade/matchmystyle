@@ -10,7 +10,7 @@ export type LookPiece = {
   /** Measurements and flaws from the shop's own listing. */
   details?: string;
   /** Secondhand, one of a kind, and where it ships from. */
-  vintage?: "UK" | "Canada";
+  vintage?: "UK" | "Canada" | "US";
   /** Puts the piece on the Home rail: garment length in cm for scale, and the size of <img>-rail.webp (a cutout).
    *  set 1 (default) is the coats and jackets everyone sees; set 2 slides in after them on desktop. */
   rail?: { cm: number; w: number; h: number; set?: 2 };
@@ -63,7 +63,7 @@ const list = (xs: string[]) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).
 export function lookFaq(l: ShopLook) {
   const vintage = l.pieces.filter((p) => p.vintage);
   const sold = l.pieces.filter((p) => p.sold);
-  const places = [...new Set(vintage.map((p) => p.vintage === "UK" ? "the UK" : "Canada"))];
+  const places = [...new Set(vintage.map((p) => ({ UK: "the UK", Canada: "Canada", US: "the US" } as const)[p.vintage!]))];
   return [
     { q: "How much does this outfit cost?", a: `${lookTotal(l)} for all ${l.pieces.length} pieces, at the prices we checked on ${longDate(l.checked)}. ${SHIPPING_NOTE}${sold.length ? ` Since then, ${sold.length === 1 ? "one piece has" : `${sold.length} pieces have`} sold.` : ""}` },
     ...l.faq,

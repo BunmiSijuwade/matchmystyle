@@ -29,7 +29,8 @@ describe("Home rail", () => {
     expect(rail.querySelector('a[href="/analyzer"]')).toHaveTextContent("Your outfit here");
   });
   it("drops a piece once it's sold", () => {
-    const sold = looks.map((l, i) => i ? l : { ...l, pieces: l.pieces.map((p) => ({ ...p, sold: true })) });
+    const first = looks.findIndex((l) => l.pieces.some((p) => p.rail));
+    const sold = looks.map((l, i) => i !== first ? l : { ...l, pieces: l.pieces.map((p) => ({ ...p, sold: true })) });
     expect(railPieces(sold)).toHaveLength(4);
   });
   it("slides to a second set on desktop, waits for a hover or Pause, and hides the set that's off the rail", () => {
@@ -89,5 +90,15 @@ describe("Three ways to get dressed", () => {
     cleanup(); app();
     fireEvent.click(screen.getByRole("button", { name: "Ask the Concierge" }));
     expect(where()).toBe("/concierge");
+  });
+});
+
+describe("New looks row", () => {
+  it("puts every look in one swipeable row, with arrows that start at the beginning", () => {
+    app();
+    const row = screen.getByRole("list", { name: "New looks" });
+    for (const l of looks) expect(row.querySelector(`a[href="${lookPath(l)}"]`)).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Previous looks" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "More looks" })).toBeInTheDocument();
   });
 });

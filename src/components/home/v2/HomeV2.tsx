@@ -7,7 +7,7 @@ import { V2 } from "@/lib/redesign";
 import { ED, caps, loadHomeSerif } from "@/components/home/v2/editorial";
 import Rail from "@/components/home/v2/Rail";
 import ThreeWays from "@/components/home/v2/ThreeWays";
-import LookCard from "@/components/looks/LookCard";
+import LooksRow from "@/components/home/v2/LooksRow";
 import { latest } from "@/content/journal";
 import { looks } from "@/content/looks";
 
@@ -41,11 +41,7 @@ export default function HomeV2() {
 
         <section aria-labelledby="home-looks" className="border-b" style={{ borderColor: V2.line }}>
           <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-11 lg:py-16">
-            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 mb-5 lg:mb-6">
-              <h2 id="home-looks" className="m-0 text-[32px] lg:text-[44px] leading-[1.08]" style={serif}>New looks</h2>
-              <Link to="/looks" className="min-h-[44px] inline-flex items-center text-[15px] font-bold underline underline-offset-4" style={{ color: ED.ink }}>See all looks</Link>
-            </div>
-            <ul className="list-none m-0 p-0 grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-7 sm:gap-x-6">{looks.slice(0, 4).map((l) => <li key={l.slug}><LookCard look={l} /></li>)}</ul>
+            <LooksRow looks={looks} headingId="home-looks" />
           </div>
         </section>
 

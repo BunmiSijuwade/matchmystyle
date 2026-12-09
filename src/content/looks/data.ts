@@ -32,24 +32,24 @@ export const leftBank: ShopLook = {
 };
 
 export const brownAndBlue: ShopLook = {
-  ...DAY,
+  ...DAY, modified: "2026-12-09",
   slug: "brown-and-blue-outfit", title: "Brown and blue, obviously",
   seoTitle: "Brown and blue outfit: how to wear it | MatchMyStyle",
-  description: "A brown and blue outfit that works: camel vintage wool coat, bright blue silk blouse, brown barrel pants and brown and blue Adidas. Every piece linked.",
+  description: "A brown and blue outfit that works: camel vintage wool coat, oversized cobalt shirt, brown barrel pants and brown and blue Adidas. Every piece linked.",
   sizes: "Medium, about US 10",
-  coverAlt: "Flat lay of a camel double-breasted wool coat, bright blue draped silk blouse, dark brown barrel pants, brown and blue Adidas Tokyo sneakers, brown bag and silver drop earrings",
-  intro: "Yes, brown and blue go together. Here a bright blue vintage silk blouse sits between a camel wool coat and dark brown barrel pants, and brown Adidas with pale blue stripes tie the two colors together.",
+  coverAlt: "Flat lay of a camel double-breasted wool coat, oversized cobalt shirt, dark brown barrel pants, brown and blue Adidas Tokyo sneakers, brown bag and silver drop earrings",
+  intro: "Yes, brown and blue go together. Here an oversized cobalt vintage shirt sits between a camel wool coat and dark brown barrel pants, and brown Adidas with pale blue stripes tie the two colors together.",
   how: { heading: "How to wear brown and blue together", tips: [
     "Let one color lead. Brown does most of the work here and blue gets one big piece.",
     "Go bright with the blue. A strong blue looks chosen next to brown.",
     "Repeat both colors once more, low down. The sneakers do that.",
   ] },
-  faq: [{ q: "What shoes go with a brown and blue outfit?", a: "Brown shoes are the easy answer. Brown sneakers with a blue stripe, like the Adidas Tokyo here, pick up both colors and keep the silk and wool from feeling too dressed up." }],
-  prompt: "Build me a brown and blue look: camel double-breasted wool coat, bright blue silk blouse, dark brown barrel pants, brown and blue retro sneakers, brown leather bag, silver drop earrings",
-  keywords: ["brown and blue outfit", "camel coat outfit", "barrel pants outfit", "blue silk blouse"],
+  faq: [{ q: "What shoes go with a brown and blue outfit?", a: "Brown shoes are the easy answer. Brown sneakers with a blue stripe, like the Adidas Tokyo here, pick up both colors and keep the shiny shirt and wool from feeling too dressed up." }],
+  prompt: "Build me a brown and blue look: camel double-breasted wool coat, oversized cobalt shirt, dark brown barrel pants, brown and blue retro sneakers, brown leather bag, silver drop earrings",
+  keywords: ["brown and blue outfit", "camel coat outfit", "barrel pants outfit", "cobalt blue shirt"],
   pieces: [
     { img: "coat", rail: { cm: 92, w: 560, h: 614 }, name: "Double-breasted wool coat", shop: "Messina Hembry", size: "About US 10", price: 46, vintage: "UK", details: "Chest 42\", length 36\".", url: `${MH}vintage-womens-double-breasted-coat-uk-14-medium-beige-wool` },
-    { img: "blouse", rail: { cm: 64, w: 560, h: 444, set: 2 }, name: "Draped silk blouse", shop: "Messina Hembry", size: "Medium", price: 16, vintage: "UK", details: "Oversized: chest 46\", length 23\". Mark on the front.", url: `${MH}vintage-womens-long-sleeve-oversized-blouse-top-it-42-medium-blue-silk` },
+    { img: "blouse", rail: { cm: 66, w: 560, h: 459, set: 2 }, name: "Oversized cobalt shirt", shop: "Messina Hembry", size: "Labeled UK 14, worn oversized", price: 16, vintage: "UK", details: "Chest 56\", length 26\". Made in Italy.", url: `${MH}vintage-womens-oversized-shirt-blouse-uk-14-large-blue-floral-polyester` },
     { img: "pants", name: "Brown barrel pants, unisex", shop: "Rovaday", size: "M to XXL", price: 76, url: "https://rovaday.com/products/wide-leg-barrel-pants-brown-pants-for-women-men" },
     { img: "sneakers", name: "Adidas Tokyo, brown and blue", shop: "Shoebacca", size: "US 5 to 12", price: 74.95, url: "https://www.shoebacca.com/products/tokyo-shoes-sb1158-ih3992" },
     { img: "bag", name: "Reece bag, brown", shop: "Steve Madden", price: 69.99, url: "https://www.stevemadden.com/products/dt628315-brown" },
@@ -133,5 +133,88 @@ export const littleOffLook: ShopLook = {
     { img: "loafers", name: "Ronie loafers", shop: "Steve Madden", size: "US 5 to 11", price: 109.95, url: "https://www.stevemadden.com/products/ronie-burgundy-eel" },
     { img: "bag", name: "Candie bag, olive", shop: "Steve Madden", price: 89.99, url: "https://www.stevemadden.com/products/bcandies-olive" },
     { img: "bracelet", name: "Amber resin bracelet", shop: "Steve Madden", price: 25, url: "https://www.stevemadden.com/products/602150-brown" },
+  ],
+};
+
+// Holiday looks (Dec 8, 2026). Same rules as above: dated snapshots, checked on the shops' own pages that day.
+export const brocadeChristmas: ShopLook = {
+  ...DAY,
+  slug: "brocade-blazer-christmas-outfit-plus-size", title: "Brocade for dinner, satin for after",
+  seoTitle: "Plus size Christmas party outfit: brocade and satin | MatchMyStyle",
+  description: "A plus size Christmas party outfit: a vintage gold lace blazer, embroidered black top and emerald satin pants, with a 1940s mesh bag. Every piece linked.",
+  sizes: "Plus, 2XL", plus: true,
+  coverAlt: "Flat lay of a gold and black lace peplum blazer, black embroidered top, emerald satin wide-leg pants, gold mesh evening bag, black strappy heels and emerald drop earrings",
+  intro: "A plus size Christmas party outfit with a little vintage and a little new. A gold lace peplum blazer and an embroidered black top from the UK go over emerald satin wide-leg pants. A 1940s Whiting & Davis gold mesh bag, black wide-width heels and emerald earrings finish it.",
+  how: { heading: "How to dress up green satin pants", tips: [
+    "Keep the top plain and dark. Black lets the satin and the brocade both shine.",
+    "Bring the gold up top. The blazer and the bag repeat it, so it looks planned.",
+    "Match one small thing to the pants. Emerald earrings tie the green in.",
+  ] },
+  faq: [
+    { q: "What size are the clothes in this look?", a: "The top is sold as UK 20, about a US 16, and measures 52 inches at the chest. The blazer is labeled UK 18 XL but measures 50 inches at the chest, so it fits like a 2XL. The pants run XXS to XXL and the heels come in wide width. Go by the measurements, not the label." },
+    { q: "Will the vintage pieces arrive before Christmas?", a: "The blazer and top ship from the UK in 7 to 12 working days, with duties extra, so order them soon. The mesh bag ships from the US." },
+  ],
+  prompt: "Build me a plus size 2XL Christmas party look: gold lace or brocade blazer, black embroidered top, emerald satin wide-leg pants, gold evening bag, black wide-width strappy heels, emerald drop earrings",
+  keywords: ["plus size christmas party outfit", "brocade blazer outfit", "green satin pants outfit", "holiday party outfit plus size"],
+  pieces: [
+    { img: "blazer", name: "Gold lace peplum blazer", shop: "Messina Hembry", size: "Labeled XL, fits 2XL", price: 37, vintage: "UK", details: "Chest 50\", length 35\".", url: `${MH}vintage-womens-2-button-blazer-jacket-uk-18-xl-black-floral-1` },
+    { img: "top", name: "Embroidered black top", shop: "Messina Hembry", size: "2XL, about US 16", price: 17, vintage: "UK", details: "Chest 52\", length 24\".", url: `${MH}marks-spencer-womens-blouse-top-uk-20-2xl-black` },
+    { img: "bag", name: "1940s Whiting & Davis mesh bag", shop: "Jack's Daughter of All Trades", price: 61, vintage: "US", details: "7.75\" by 5.5\", with a chain handle.", url: "https://jacksdaughterofalltrades.com/products/vitnage-mid-century-gold-toned-pleated-mesh-evening-bag-whiting-and-davis-usa" },
+    { img: "pants", name: "Green satin wide-leg pants", shop: "Micas", size: "XXS to XXL", price: 20, url: "https://shopmicas.com/products/mcwbp2301050007" },
+    { img: "heels", name: "Mylee wide-width heels", shop: "Dolce Vita", size: "US 5W to 11W", price: 69.9, url: "https://www.dolcevita.com/products/mylee-wide-heels-black-leather" },
+    { img: "earrings", name: "Emerald crystal earrings", shop: "LBD by Design", price: 38, url: "https://lbdbydesign.com/products/emerald-green-crystal-statement-earrings" },
+  ],
+};
+
+export const midnightVelvet: ShopLook = {
+  ...DAY,
+  slug: "velvet-blazer-new-years-eve-outfit", title: "Midnight, in velvet",
+  seoTitle: "New Year's Eve outfit: velvet blazer and gold sequins | MatchMyStyle",
+  description: "A New Year's Eve outfit: a vintage black velvet blazer, a gold sequin top and a tiered lace skirt, with a gold beaded bag and gold pumps. Every piece linked.",
+  sizes: "Medium, about US 8",
+  coverAlt: "Flat lay of a black velvet blazer, black and gold sequin top, black tiered lace skirt, gold beaded clutch, gold pointed pumps and a rhinestone bow clip",
+  intro: "A New Year's Eve outfit that's mostly vintage. A black velvet blazer with jeweled buttons goes over a gold sequin top and a black tiered lace skirt, all from the UK. A gold beaded bag, gold pumps and a rhinestone bow add the sparkle.",
+  how: { heading: "How to wear sequins without overdoing it", tips: [
+    "Pick one shiny piece. The sequin top does the talking, everything else is black.",
+    "Add texture, not more shine. Velvet and lace feel rich without competing.",
+    "Repeat the gold twice, low and high: the pumps and the bag.",
+  ] },
+  faq: [{ q: "What size are the clothes in this look?", a: "The blazer is a UK 12, about a US 8, and measures 38 inches at the chest. The sequin top is a Medium and measures 40 inches at the chest. The skirt has a 28 inch waist and is 25 inches long." }],
+  prompt: "Build me a New Year's Eve look: black velvet blazer, black and gold sequin top, black tiered lace skirt, gold beaded clutch, gold pointed pumps, rhinestone bow hair clip",
+  keywords: ["new years eve outfit", "velvet blazer outfit", "sequin top outfit", "vintage party outfit"],
+  pieces: [
+    { img: "blazer", name: "Black velvet blazer", shop: "Messina Hembry", size: "About US 8", price: 39, vintage: "UK", details: "Chest 38\", length 25\".", url: `${MH}stefanel-womens-3-button-velvet-blazer-jacket-uk-12-medium-black` },
+    { img: "top", name: "Gold sequin top", shop: "Messina Hembry", size: "Medium", price: 13, vintage: "UK", details: "Chest 40\", length 26\".", url: `${MH}vintage-womens-sequin-blouse-top-it-42-medium-black-geometric-polyester` },
+    { img: "skirt", name: "Tiered black lace skirt", shop: "Messina Hembry", size: "Medium", price: 10, vintage: "UK", details: "Waist 28\", length 25\". Lined.", url: `${MH}vintage-womens-see-through-tiered-skirt-w28-medium-black` },
+    { img: "bag", name: "Gold beaded clutch", shop: "Veil & Vintage", price: 59.99, vintage: "US", details: "9\" by 4\", with a beaded strap.", url: "https://www.veilandvintage.com/products/la-regale-gold-beaded-clutch-crossbody-handbag" },
+    { img: "pumps", name: "Noir pumps, gold", shop: "Steve Madden", size: "US 5 to 13", price: 59.99, url: "https://www.stevemadden.com/products/noir-gold-leather" },
+    { img: "bow", name: "Rhinestone bow clip", shop: "Waverly Scarlet", price: 10, url: "https://waverlyscarlet.com/products/5-rhinestone-bow" },
+  ],
+};
+
+// Large look (Dec 9, 2026): all US shops.
+export const fairIsleLarge: ShopLook = {
+  ...DAY, published: "2026-12-09", modified: "2026-12-09", checked: "2026-12-09",
+  slug: "fair-isle-sweater-velvet-skirt-outfit", title: "Fair Isle, dressed up",
+  seoTitle: "Fair Isle sweater outfit, size Large: velvet and red | MatchMyStyle",
+  description: "A size Large winter outfit: a 90s Eddie Bauer Fair Isle sweater over a white shirt, a velvet midi skirt, a red box bag and Mary Janes. Every piece linked.",
+  sizes: "Large, about US 12 to 14",
+  coverAlt: "Flat lay of a blue Fair Isle sweater, white button-down shirt, dark velvet midi skirt, red patent box bag, black patent Mary Janes and silver hoops",
+  intro: "A size Large winter look with a little vintage and a little new, all from US shops. A 90s Eddie Bauer Fair Isle sweater goes over a white Ralph Lauren shirt and a velvet midi skirt. A red patent box bag, black Mary Janes and silver hoops dress it up.",
+  how: { heading: "How to dress up a Fair Isle sweater", tips: [
+    "Let a crisp collar peek out. A white shirt under the sweater makes it look sharper.",
+    "Pair the knit with something smooth. Velvet or satin keeps it from looking like weekend wear.",
+    "Pick one color that isn't in the sweater. A red bag pops without matching.",
+  ] },
+  faq: [{ q: "What size are the clothes in this look?", a: "The sweater measures 23 inches pit to pit, about 46 around, and fits a Large. The shirt is a men's Large, worn a little oversized. The skirt is a Large with an elastic waist. The Mary Janes come in wide width." }],
+  prompt: "Build me a size Large winter look: blue Fair Isle sweater, white button-down shirt underneath, dark velvet midi skirt, red patent mini bag, black patent Mary Janes, silver hoops",
+  keywords: ["fair isle sweater outfit", "velvet skirt outfit", "size large winter outfit", "mary janes outfit"],
+  pieces: [
+    { img: "sweater", name: "Eddie Bauer Fair Isle sweater", shop: "CobbleStore Vintage", size: "Fits Large", price: 47.95, vintage: "US", details: "Pit to pit 23\", length 26\". Made in the USA.", url: "https://cobblestore.com/products/vintage-90s-eddie-bauer-blue-fair-isle-chunky-knit-sweater" },
+    { img: "shirt", name: "Ralph Lauren white shirt", shop: "Thrifted.com", size: "Men's Large", price: 21, vintage: "US", details: "Cotton. Minor mark on the back.", url: "https://www.thrifted.com/products/ralph-lauren-shirt-mens-white-large-25367-usa" },
+    { img: "skirt", name: "Velvet midi skirt", shop: "The Revolving Closet", size: "Large", price: 20, vintage: "US", details: "Elastic waist.", url: "https://www.revolvingclosetcc.com/products/large-cm-shapes-black-velvet-skirt-8ec86" },
+    { img: "bag", name: "Mini box bag, red", shop: "Atorie", price: 85, url: "https://atorie.com/products/mini-box-chain-bag" },
+    { img: "maryjanes", name: "Okenna Mary Janes, wide", shop: "Journee", size: "US 6W to 12W", price: 59.99, url: "https://journeecollection.com/products/okenna-wd-black" },
+    { img: "hoops", name: "Mini chunky hoops, silver", shop: "Melody Ehsani", price: 25, url: "https://melodyehsani.com/products/silver-mini-chunky-hoops" },
   ],
 };
