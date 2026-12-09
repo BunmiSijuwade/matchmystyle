@@ -6,8 +6,6 @@ import { Upload } from "lucide-react";
 import { composerTarget } from "@/lib/composerTarget";
 import { setPendingPhoto } from "@/lib/pendingPhoto";
 import { ED } from "@/components/home/v2/editorial";
-import { looks } from "@/content/looks";
-import { lookImg } from "@/content/looks/types";
 
 const button = "w-full min-h-[52px] px-6 flex items-center justify-center text-[15px] font-bold";
 const buttonStyle = { background: ED.fill, color: "#FFFFFF" };
@@ -15,7 +13,7 @@ const buttonStyle = { background: ED.fill, color: "#FFFFFF" };
 function Way({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
     <li className="flex flex-col bg-white p-5 sm:p-7" style={{ color: ED.ink }}>
-      <h3 className="m-0 text-[28px] lg:text-[32px] leading-[1.08]" style={{ fontFamily: ED.serif, fontWeight: 400 }}>{title}</h3>
+      <h3 className="m-0 text-[30px] lg:text-[40px] leading-[1.05]" style={{ fontFamily: ED.serif, fontWeight: 400 }}>{title}</h3>
       <p className="mt-2 mb-5 text-[16px] leading-relaxed" style={{ color: ED.body }}>{text}</p>
       <div className="mt-auto">{children}</div>
     </li>
@@ -50,7 +48,7 @@ export default function ThreeWays() {
     <section id="how-it-works" aria-labelledby="ways-h" className="scroll-mt-4" style={{ background: ED.caramel, color: "#FFFFFF" }}>
       <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-11 lg:py-16">
         <h2 id="ways-h" className="m-0 mb-6 lg:mb-8 text-[36px] lg:text-[52px] leading-[1.05] text-white" style={{ fontFamily: ED.serif, fontWeight: 400 }}>Three ways to get dressed</h2>
-        <ul className="list-none m-0 p-0 grid gap-3.5 lg:gap-5 lg:grid-cols-3">
+        <ul className="list-none m-0 p-0 grid gap-3.5 lg:gap-5 lg:grid-cols-[1fr_1fr_0.62fr]">
           <Way title="Got a photo?" text="We spot each piece and find similar ones in your size, at three prices. Plus links to look for it vintage.">
             <input ref={fileRef} type="file" accept="image/*" className="hidden" data-testid="home-photo" onChange={(e) => { sendPhoto(e.target.files?.[0]); e.target.value = ""; }} />
             <button type="button" onClick={pick} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}
@@ -76,12 +74,13 @@ export default function ThreeWays() {
               <button type="submit" className={button} style={buttonStyle}>Ask the Concierge</button>
             </form>
           </Way>
-          <Way title="Just looking?" text="Full outfits, a little vintage and a little new. Every shop, size and price listed.">
-            <div className="grid grid-cols-3 gap-2 mb-3">
-              {looks.slice(-3).map((l) => <img key={l.slug} src={lookImg(l, "cover.webp")} alt="" loading="lazy" className="block w-full h-[116px] object-cover" style={{ objectPosition: "center 45%", background: ED.stone }} />)}
+          <li className="flex flex-col justify-between border-2 p-5 sm:p-7" style={{ borderColor: "rgba(255,255,255,0.55)", color: "#FFFFFF" }}>
+            <div>
+              <h3 className="m-0 text-[24px] lg:text-[28px] leading-[1.08]" style={{ fontFamily: ED.serif, fontWeight: 400 }}>Just looking?</h3>
+              <p className="mt-2 mb-5 text-[15px] leading-relaxed">Full outfits, a little vintage and a little new. Every shop, size and price listed.</p>
             </div>
-            <Link to="/looks" className={`${button} no-underline`} style={buttonStyle}>Shop the looks</Link>
-          </Way>
+            <Link to="/looks" className="min-h-[44px] inline-flex items-center gap-2 text-[16px] font-bold text-white underline underline-offset-4">Shop the looks <span aria-hidden="true">→</span></Link>
+          </li>
         </ul>
         <p className="mt-5 mb-0 text-[15px]">Free to try. No account needed, unless you want to save your looks.</p>
       </div>

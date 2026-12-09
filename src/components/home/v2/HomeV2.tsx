@@ -24,10 +24,10 @@ export default function HomeV2() {
         <section className="pt-7 lg:pt-11" style={{ background: ED.band }}>
           <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
             <h1 className="m-0 text-[clamp(38px,12vw,76px)] lg:text-[88px] leading-[0.98] tracking-[-0.01em]" style={serif}>
-              <span className="whitespace-nowrap">A little vintage,</span><br /><em>a little new.</em>
+              <span className="whitespace-nowrap">Show us an outfit</span><br /><em>you love.</em>
             </h1>
             <div className="max-w-[460px]">
-              <p className="m-0 mb-4 text-[16px] lg:text-[17px] leading-relaxed" style={{ color: ED.body }}>Shop full outfits that mix vintage with new. Or show us one you love and we'll find similar pieces in your size.</p>
+              <p className="m-0 mb-4 text-[16px] lg:text-[17px] leading-relaxed" style={{ color: ED.body }}>We'll find it in your size, a little vintage, a little new. Or tell the Concierge what you're dressing for.</p>
               <div className="flex flex-wrap gap-3">
                 <Link to="/analyzer" className={cta} style={{ background: ED.fill, borderColor: ED.fill, color: "#FFFFFF" }}>Upload a photo</Link>
                 <Link to="/looks" className={cta} style={{ borderColor: ED.ink, color: ED.ink }}>Shop the looks</Link>

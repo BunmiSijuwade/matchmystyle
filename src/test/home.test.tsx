@@ -102,4 +102,10 @@ describe("New looks row", () => {
     expect(screen.getByRole("button", { name: "Previous looks" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "More looks" })).toBeInTheDocument();
   });
+
+  it("ends the row with an upload card that leads to the photo match", () => {
+    app();
+    const items = screen.getByRole("list", { name: "New looks" }).querySelectorAll(":scope > li");
+    expect(items[items.length - 1].querySelector('a[href="/analyzer"]')).not.toBeNull();
+  });
 });
