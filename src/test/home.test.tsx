@@ -31,7 +31,9 @@ describe("Home rail", () => {
   it("drops a piece once it's sold", () => {
     const first = looks.findIndex((l) => l.pieces.some((p) => p.rail));
     const sold = looks.map((l, i) => i !== first ? l : { ...l, pieces: l.pieces.map((p) => ({ ...p, sold: true })) });
-    expect(railPieces(sold)).toHaveLength(4);
+    const gone = looks[first].pieces.find((p) => p.rail && (p.rail.set ?? 1) === 1)!;
+    expect(railPieces().some((x) => x.piece === gone)).toBe(true);
+    expect(railPieces(sold).some((x) => x.piece.name === gone.name && x.look.slug === looks[first].slug)).toBe(false);
   });
   it("slides to a second set on desktop, waits for a hover or Pause, and hides the set that's off the rail", () => {
     vi.useFakeTimers();

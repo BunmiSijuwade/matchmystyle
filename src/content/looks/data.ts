@@ -157,7 +157,7 @@ export const brocadeChristmas: ShopLook = {
   prompt: "Build me a plus size 2XL Christmas party look: gold lace or brocade blazer, black embroidered top, emerald satin wide-leg pants, gold evening bag, black wide-width strappy heels, emerald drop earrings",
   keywords: ["plus size christmas party outfit", "brocade blazer outfit", "green satin pants outfit", "holiday party outfit plus size"],
   pieces: [
-    { img: "blazer", name: "Gold lace peplum blazer", shop: "Messina Hembry", size: "Labeled XL, fits 2XL", price: 37, vintage: "UK", details: "Chest 50\", length 35\".", url: `${MH}vintage-womens-2-button-blazer-jacket-uk-18-xl-black-floral-1` },
+    { img: "blazer", rail: { cm: 89, w: 560, h: 636 }, name: "Gold lace peplum blazer", shop: "Messina Hembry", size: "Fits 2XL, labeled XL", price: 37, vintage: "UK", details: "Chest 50\", length 35\".", url: `${MH}vintage-womens-2-button-blazer-jacket-uk-18-xl-black-floral-1` },
     { img: "top", name: "Embroidered black top", shop: "Messina Hembry", size: "2XL, about US 16", price: 17, vintage: "UK", details: "Chest 52\", length 24\".", url: `${MH}marks-spencer-womens-blouse-top-uk-20-2xl-black` },
     { img: "bag", name: "1940s Whiting & Davis mesh bag", shop: "Jack's Daughter of All Trades", price: 61, vintage: "US", details: "7.75\" by 5.5\", with a chain handle.", url: "https://jacksdaughterofalltrades.com/products/vitnage-mid-century-gold-toned-pleated-mesh-evening-bag-whiting-and-davis-usa" },
     { img: "pants", name: "Green satin wide-leg pants", shop: "Micas", size: "XXS to XXL", price: 20, url: "https://shopmicas.com/products/mcwbp2301050007" },
@@ -183,7 +183,7 @@ export const midnightVelvet: ShopLook = {
   prompt: "Build me a New Year's Eve look: black velvet blazer, black and gold sequin top, black tiered lace skirt, gold beaded clutch, gold pointed pumps, rhinestone bow hair clip",
   keywords: ["new years eve outfit", "velvet blazer outfit", "sequin top outfit", "vintage party outfit"],
   pieces: [
-    { img: "blazer", name: "Black velvet blazer", shop: "Messina Hembry", size: "About US 8", price: 39, vintage: "UK", details: "Chest 38\", length 25\".", url: `${MH}stefanel-womens-3-button-velvet-blazer-jacket-uk-12-medium-black` },
+    { img: "blazer", rail: { cm: 64, w: 560, h: 536 }, name: "Black velvet blazer", shop: "Messina Hembry", size: "About US 8", price: 39, vintage: "UK", details: "Chest 38\", length 25\".", url: `${MH}stefanel-womens-3-button-velvet-blazer-jacket-uk-12-medium-black` },
     { img: "top", name: "Gold sequin top", shop: "Messina Hembry", size: "Medium", price: 13, vintage: "UK", details: "Chest 40\", length 26\".", url: `${MH}vintage-womens-sequin-blouse-top-it-42-medium-black-geometric-polyester` },
     { img: "skirt", name: "Tiered black lace skirt", shop: "Messina Hembry", size: "Medium", price: 10, vintage: "UK", details: "Waist 28\", length 25\". Lined.", url: `${MH}vintage-womens-see-through-tiered-skirt-w28-medium-black` },
     { img: "bag", name: "Gold beaded clutch", shop: "Veil & Vintage", price: 59.99, vintage: "US", details: "9\" by 4\", with a beaded strap.", url: "https://www.veilandvintage.com/products/la-regale-gold-beaded-clutch-crossbody-handbag" },
@@ -210,7 +210,7 @@ export const fairIsleLarge: ShopLook = {
   prompt: "Build me a size Large winter look: blue Fair Isle sweater, white button-down shirt underneath, dark velvet midi skirt, red patent mini bag, black patent Mary Janes, silver hoops",
   keywords: ["fair isle sweater outfit", "velvet skirt outfit", "size large winter outfit", "mary janes outfit"],
   pieces: [
-    { img: "sweater", name: "Eddie Bauer Fair Isle sweater", shop: "CobbleStore Vintage", size: "Fits Large", price: 47.95, vintage: "US", details: "Pit to pit 23\", length 26\". Made in the USA.", url: "https://cobblestore.com/products/vintage-90s-eddie-bauer-blue-fair-isle-chunky-knit-sweater" },
+    { img: "sweater", rail: { cm: 66, w: 560, h: 421 }, name: "Eddie Bauer Fair Isle sweater", shop: "CobbleStore Vintage", size: "Fits Large", price: 47.95, vintage: "US", details: "Pit to pit 23\", length 26\". Made in the USA.", url: "https://cobblestore.com/products/vintage-90s-eddie-bauer-blue-fair-isle-chunky-knit-sweater" },
     { img: "shirt", name: "Ralph Lauren white shirt", shop: "Thrifted.com", size: "Men's Large", price: 21, vintage: "US", details: "Cotton. Minor mark on the back.", url: "https://www.thrifted.com/products/ralph-lauren-shirt-mens-white-large-25367-usa" },
     { img: "skirt", name: "Velvet midi skirt", shop: "The Revolving Closet", size: "Large", price: 20, vintage: "US", details: "Elastic waist.", url: "https://www.revolvingclosetcc.com/products/large-cm-shapes-black-velvet-skirt-8ec86" },
     { img: "bag", name: "Mini box bag, red", shop: "Atorie", price: 85, url: "https://atorie.com/products/mini-box-chain-bag" },
