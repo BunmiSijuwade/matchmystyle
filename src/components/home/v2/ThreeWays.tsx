@@ -6,6 +6,7 @@ import { Upload } from "lucide-react";
 import { composerTarget } from "@/lib/composerTarget";
 import { setPendingPhoto } from "@/lib/pendingPhoto";
 import { ED } from "@/components/home/v2/editorial";
+import SeeItWork from "@/components/home/v2/SeeItWork";
 
 const button = "w-full min-h-[52px] px-6 flex items-center justify-center text-[15px] font-bold";
 const buttonStyle = { background: ED.fill, color: "#FFFFFF" };
@@ -82,6 +83,7 @@ export default function ThreeWays() {
             <Link to="/looks" className="min-h-[44px] inline-flex items-center gap-2 text-[16px] font-bold text-white underline underline-offset-4">Shop the looks <span aria-hidden="true">→</span></Link>
           </li>
         </ul>
+        <SeeItWork />
         <p className="mt-5 mb-0 text-[15px]">Free to try. No account needed, unless you want to save your looks.</p>
       </div>
     </section>

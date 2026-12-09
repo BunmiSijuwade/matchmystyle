@@ -93,6 +93,15 @@ describe("Three ways to get dressed", () => {
   });
 });
 
+describe("See what one photo gets you", () => {
+  it("keeps the real example run closed until it's opened, with a link to try it", () => {
+    app();
+    const details = screen.getByText("See what one photo gets you").closest("details")!;
+    expect(details.open).toBe(false);
+    expect(details.querySelector('a[href="/analyzer"]')).not.toBeNull();
+  });
+});
+
 describe("New looks row", () => {
   it("puts the gift guide and every look in one swipeable row, with arrows that start at the beginning", () => {
     app();
