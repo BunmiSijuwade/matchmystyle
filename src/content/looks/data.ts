@@ -138,13 +138,13 @@ export const littleOffLook: ShopLook = {
 
 // Holiday looks (Dec 8, 2026). Same rules as above: dated snapshots, checked on the shops' own pages that day.
 export const brocadeChristmas: ShopLook = {
-  ...DAY,
+  ...DAY, modified: "2026-12-09",
   slug: "brocade-blazer-christmas-outfit-plus-size", title: "Brocade for dinner, satin for after",
   seoTitle: "Plus size Christmas party outfit: brocade and satin | MatchMyStyle",
-  description: "A plus size Christmas party outfit: a vintage gold lace blazer, embroidered black top and emerald satin pants, with a 1940s mesh bag. Every piece linked.",
+  description: "A plus size Christmas party outfit: a vintage gold lace blazer, embroidered black top and emerald satin pants, with a vintage gold mesh bag. Every piece linked.",
   sizes: "Plus, 2XL", plus: true,
   coverAlt: "Flat lay of a gold and black lace peplum blazer, black embroidered top, emerald satin wide-leg pants, gold mesh evening bag, black strappy heels and emerald drop earrings",
-  intro: "A plus size Christmas party outfit with a little vintage and a little new. A gold lace peplum blazer and an embroidered black top from the UK go over emerald satin wide-leg pants. A 1940s Whiting & Davis gold mesh bag, black wide-width heels and emerald earrings finish it.",
+  intro: "A plus size Christmas party outfit with a little vintage and a little new. A gold lace peplum blazer and an embroidered black top from the UK go over emerald satin wide-leg pants. A vintage gold mesh evening bag, black wide-width heels and emerald earrings finish it.",
   how: { heading: "How to dress up green satin pants", tips: [
     "Keep the top plain and dark. Black lets the satin and the brocade both shine.",
     "Bring the gold up top. The blazer and the bag repeat it, so it looks planned.",
@@ -159,7 +159,7 @@ export const brocadeChristmas: ShopLook = {
   pieces: [
     { img: "blazer", rail: { cm: 89, w: 560, h: 636 }, name: "Gold lace peplum blazer", shop: "Messina Hembry", size: "Fits 2XL, labeled XL", price: 37, vintage: "UK", details: "Chest 50\", length 35\".", url: `${MH}vintage-womens-2-button-blazer-jacket-uk-18-xl-black-floral-1` },
     { img: "top", name: "Embroidered black top", shop: "Messina Hembry", size: "2XL, about US 16", price: 17, vintage: "UK", details: "Chest 52\", length 24\".", url: `${MH}marks-spencer-womens-blouse-top-uk-20-2xl-black` },
-    { img: "bag", name: "1940s Whiting & Davis mesh bag", shop: "Jack's Daughter of All Trades", price: 61, vintage: "US", details: "7.75\" by 5.5\", with a chain handle.", url: "https://jacksdaughterofalltrades.com/products/vitnage-mid-century-gold-toned-pleated-mesh-evening-bag-whiting-and-davis-usa" },
+    { img: "bag", name: "Gold mesh evening bag", shop: "Hoosier Collectibles", price: 20, vintage: "US", details: "Apri Nights. 7\" by 5.75\", with a detachable 22\" chain strap. Light wear under the clasp tab.", url: "https://hoosiercollectibles.shop/products/apri-nights-gold-tone-metal-mesh-small-evening-bag-purse" },
     { img: "pants", name: "Green satin wide-leg pants", shop: "Micas", size: "XXS to XXL", price: 20, url: "https://shopmicas.com/products/mcwbp2301050007" },
     { img: "heels", name: "Mylee wide-width heels", shop: "Dolce Vita", size: "US 5W to 11W", price: 69.9, url: "https://www.dolcevita.com/products/mylee-wide-heels-black-leather" },
     { img: "earrings", name: "Emerald crystal earrings", shop: "LBD by Design", price: 38, url: "https://lbdbydesign.com/products/emerald-green-crystal-statement-earrings" },
