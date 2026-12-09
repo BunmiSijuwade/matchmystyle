@@ -218,3 +218,30 @@ export const fairIsleLarge: ShopLook = {
     { img: "hoops", name: "Mini chunky hoops, silver", shop: "Melody Ehsani", price: 25, url: "https://melodyehsani.com/products/silver-mini-chunky-hoops" },
   ],
 };
+
+// College look (Dec 9, 2026): the all-black uniform students already wear, made interesting with texture. US shops.
+export const allBlack: ShopLook = {
+  published: "2026-12-09", modified: "2026-12-09", checked: "2026-12-09",
+  slug: "all-black-outfit-not-basic", title: "All black, not basic",
+  seoTitle: "All black outfit that isn't basic: leather and lace | MatchMyStyle",
+  description: "An all black college outfit with more going on: vintage leather jacket, lace top, vintage Levi's, lace flats and a chocolate chain bag. Every piece linked.",
+  sizes: "Small to Medium",
+  coverAlt: "Flat lay of a black leather jacket, black lace bell-sleeve top, black vintage Levi's, chocolate suede bag with a gold chain, black lace ballet flats and a silver cuff",
+  intro: "The all black outfit, without the basic. A vintage Wilsons leather jacket and 80s to 90s black Levi's go with a lace top with bell sleeves and lace ballet flats. A chocolate suede chain bag and a silver cuff break up the black.",
+  how: { heading: "How to make all black look interesting", tips: [
+    "Mix textures, not colors. Leather, lace, denim and mesh make one color look rich.",
+    "Add one warm color. A chocolate bag reads softer than another black one.",
+    "Finish with metal. A chunky silver cuff and a gold chain catch the light.",
+  ] },
+  faq: [{ q: "What size are the clothes in this look?", a: "The leather jacket and the Levi's are both a women's Medium. The lace top comes in S, M and 1X. The flats come in regular US sizes." }],
+  prompt: "Build me an all black outfit that isn't basic: vintage black leather jacket, black lace top with bell sleeves, vintage black Levi's, black lace ballet flats, chocolate suede bag with a gold chain, chunky silver cuff",
+  keywords: ["all black outfit", "college outfit", "leather jacket outfit", "lace top outfit"],
+  pieces: [
+    { img: "jacket", name: "Wilsons leather jacket", shop: "Thrift Heaven Vintage", size: "Women's Medium", price: 24.99, vintage: "US", url: "https://thriftheavenvintage.com/products/womens-m-vintage-wilsons-leather-pelle-studio-button-up-jacket-womens-m-black-coat" },
+    { img: "top", name: "Suki lace top, bell sleeves", shop: "Finesse", size: "S, M, 1X", price: 29, url: "https://finesse.us/products/suki-black-lace-long-sleeve-top" },
+    { img: "jeans", name: "80s to 90s Levi's black jeans", shop: "Colectic", size: "Women's Medium", price: 35, vintage: "US", details: "Slim, tapered leg. Rips and frayed hems.", url: "https://colecticshop.com/products/levi-strauss-vintage-black-jeans-womens-medium" },
+    { img: "bag", name: "9-to-9 chain bag, chocolate", shop: "ALDO", price: 54.98, url: "https://www.aldoshoes.com/products/the-9-to-9-bag-brown" },
+    { img: "flats", name: "Sierra lace ballet flats", shop: "Fabco Shoes", price: 16.99, url: "https://fabcoshoes.com/products/women-s-black-sierra-flat" },
+    { img: "cuff", name: "Hammered silver cuff", shop: "Kabbuh", price: 15, url: "https://www.kabbuhworld.com/products/hammered-statement-cuff-bracelet" },
+  ],
+};
