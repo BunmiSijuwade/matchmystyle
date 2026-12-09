@@ -16,6 +16,7 @@ import Journal from "./pages/Journal";
 import JournalArticle from "./pages/JournalArticle";
 import { entries } from "./content/journal";
 import Looks from "./pages/Looks";
+import Gifts from "./pages/Gifts";
 import LookPage from "./pages/LookPage";
 import { looks } from "./content/looks";
 import { lookPath } from "./content/looks/types";
@@ -48,6 +49,7 @@ const App = () => (
             <Route path="/journal" element={<Journal />} />
             {entries.map((e) => <Route key={e.article.slug} path={e.article.path} element={<JournalArticle key={e.article.slug} entry={e} />} />)}
             <Route path="/looks" element={<Looks />} />
+            <Route path="/gifts" element={<Gifts />} />
             {looks.map((l) => <Route key={l.slug} path={lookPath(l)} element={<LookPage key={l.slug} look={l} />} />)}
             <Route path="/about" element={<About />} />
             <Route path="/privacy" element={<Privacy />} />

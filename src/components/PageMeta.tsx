@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { entries } from "@/content/journal";
 import { LOOKS_META, looks } from "@/content/looks";
 import { lookPath } from "@/content/looks/types";
+import { GIFTS_META } from "@/content/gifts";
 
 const BASE = "https://matchmystyle.app";
 
@@ -35,6 +36,7 @@ const PAGES: Record<string, Meta> = {
   },
   ...Object.fromEntries(entries.map(({ article }) => [article.path, { title: article.seoTitle, description: article.description }])),
   "/looks": { title: LOOKS_META.title, description: LOOKS_META.description },
+  [GIFTS_META.path]: { title: GIFTS_META.title, description: GIFTS_META.description },
   ...Object.fromEntries(looks.map((l) => [lookPath(l), { title: l.seoTitle, description: l.description }])),
   "/profile": {
     title: "My Profile and Sizes | MatchMyStyle",

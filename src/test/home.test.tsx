@@ -94,10 +94,11 @@ describe("Three ways to get dressed", () => {
 });
 
 describe("New looks row", () => {
-  it("puts every look in one swipeable row, with arrows that start at the beginning", () => {
+  it("puts the gift guide and every look in one swipeable row, with arrows that start at the beginning", () => {
     app();
     const row = screen.getByRole("list", { name: "New looks" });
     for (const l of looks) expect(row.querySelector(`a[href="${lookPath(l)}"]`)).not.toBeNull();
+    expect(row.querySelector('a[href="/gifts"]')).not.toBeNull();
     expect(screen.getByRole("button", { name: "Previous looks" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "More looks" })).toBeInTheDocument();
   });

@@ -1,8 +1,9 @@
-// Home's "New looks" row (Dec 8, 2026): every look in one row you can swipe on a phone, with arrows on desktop.
+// Home's "New looks" row (Dec 8, 2026): the gift guide, then every look, in one row you can swipe on a phone, with arrows on desktop.
 // Native scroll with snap points, so swiping, trackpads and keyboards all just work. No backend calls.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import LookCard from "@/components/looks/LookCard";
+import GiftCard from "@/components/looks/GiftCard";
 import { ED } from "@/components/home/v2/editorial";
 import { V2 } from "@/lib/redesign";
 import type { ShopLook } from "@/content/looks/types";
@@ -12,13 +13,14 @@ const arrow = "w-11 h-11 inline-flex items-center justify-center border bg-white
 export default function LooksRow({ looks, headingId }: { looks: ShopLook[]; headingId: string }) {
   const row = useRef<HTMLUListElement>(null);
   const [at, setAt] = useState(0);
-  const [end, setEnd] = useState(looks.length <= 4);
+  const items = looks.length + 1;
+  const [end, setEnd] = useState(items <= 4);
 
   const read = () => {
     const el = row.current; if (!el) return;
     const first = el.children[0] as HTMLElement | undefined;
     const step = first ? first.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0") : el.clientWidth;
-    setAt(Math.min(looks.length - 1, Math.round(el.scrollLeft / Math.max(step, 1))));
+    setAt(Math.min(items - 1, Math.round(el.scrollLeft / Math.max(step, 1))));
     setEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -40,9 +42,10 @@ export default function LooksRow({ looks, headingId }: { looks: ShopLook[]; head
       </div>
       <ul ref={row} onScroll={read} aria-labelledby={headingId}
         className="looks-row list-none m-0 p-0 flex overflow-x-auto snap-x snap-mandatory gap-3 sm:gap-6 pb-1">
+        <li className="snap-start shrink-0 basis-[72%] sm:basis-[44%] lg:basis-[calc((100%-72px)/4)]"><GiftCard /></li>
         {looks.map((l) => <li key={l.slug} className="snap-start shrink-0 basis-[72%] sm:basis-[44%] lg:basis-[calc((100%-72px)/4)]"><LookCard look={l} /></li>)}
       </ul>
-      <p className="lg:hidden m-0 mt-3 text-[14px]" style={{ color: V2.muted }} aria-hidden="true">Swipe for more · {at + 1} of {looks.length}</p>
+      <p className="lg:hidden m-0 mt-3 text-[14px]" style={{ color: V2.muted }} aria-hidden="true">Swipe for more · {at + 1} of {items}</p>
     </>
   );
 }
