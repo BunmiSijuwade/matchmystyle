@@ -46,7 +46,7 @@ function MakeItMine({ look }: { look: ShopLook }) {
   const navigate = useNavigate();
   const { startFromLook, setLookPrefs } = useAnalysis();
   const { hash } = useLocation();
-  // Home's "Make a look mine" links here with #make-it-mine; the router doesn't scroll to it by itself.
+  // Links to #make-it-mine land on this box; the router doesn't scroll to it by itself.
   useEffect(() => {
     if (hash !== "#make-it-mine") return;
     const t = window.setTimeout(() => document.getElementById("make-it-mine")?.scrollIntoView?.({ block: "center" }), 60);
