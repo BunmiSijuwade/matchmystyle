@@ -92,11 +92,13 @@ describe("useLiveMatches", () => {
 
   it("marks pieces past the search limit as done instead of loading forever", async () => {
     search.mockResolvedValue({ ok: true, products: [product("x", 40)] });
-    const items = Array.from({ length: 7 }, (_, i) => item(`p${i}`, { description: `piece ${i}` }));
+    // 6 from the photo plus up to 3 Complete the look pieces are searched; a 10th is not.
+    const items = Array.from({ length: 10 }, (_, i) => item(`p${i}`, { description: `piece ${i}` }));
     const { result } = renderHook(() => useLiveMatches(items));
-    await waitFor(() => expect(result.current.state.p5?.status).toBe("done"));
-    expect(result.current.state.p6.status).toBe("done");
-    expect(result.current.state.p6.matches.budget).toHaveLength(0);
+    await waitFor(() => expect(result.current.state.p8?.status).toBe("done"), { timeout: 4000 });
+    expect(result.current.state.p8.matches.budget.length).toBeGreaterThan(0);
+    expect(result.current.state.p9.status).toBe("done");
+    expect(result.current.state.p9.matches.budget).toHaveLength(0);
   });
 });
 

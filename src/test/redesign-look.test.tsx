@@ -116,12 +116,12 @@ describe("LookStudio", () => {
     expect(props.onUse).toHaveBeenCalledWith("c", coatAlt);
   });
 
-  it("lays out every piece's options as tiles, with the price difference and an undo after a swap", () => {
+  it("lays out every piece's options as tiles after your pick, with the price difference and an undo after a swap", () => {
     const props = setup();
-    expect(screen.getByRole("heading", { name: "More options for each piece" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Swap any piece" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Open Camel coat at the store" })).toBeTruthy();
     expect(screen.getByText("+$69")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Use Dark wool coat for the coat" }));
+    fireEvent.click(screen.getByRole("button", { name: "Swap in Dark wool coat for the coat" }));
     expect(props.onUse).toHaveBeenCalledWith("c", coatAlt);
     expect(screen.getByRole("status").textContent).toContain("Swapped in a Mid coat");
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
@@ -131,7 +131,7 @@ describe("LookStudio", () => {
   it("filters the options to one piece and asks for more of that piece", () => {
     const props = setup();
     fireEvent.click(screen.getByRole("button", { name: "Top" }));
-    expect(screen.queryByRole("button", { name: "Use Dark wool coat for the coat" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Swap in Dark wool coat for the coat" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "More top options" }));
     expect(props.onMore).toHaveBeenCalledWith(top, ["t1"]);
   });
@@ -155,8 +155,31 @@ describe("LookStudio", () => {
       { item: coat, status: "done", product: null, fromTier: null, removed: true, swapped: false },
       { item: top, status: "done", product: topPick, fromTier: "budget", removed: false, swapped: false },
     ]);
-    fireEvent.click(screen.getByRole("button", { name: "Add back" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Add back" })[0]);
     expect(p2.onRestore).toHaveBeenCalledWith("c");
+  });
+
+  it("I own it takes a piece off the look and says it's from your closet", () => {
+    const props = setup();
+    fireEvent.click(screen.getAllByRole("button", { name: "I own the coat" })[0]);
+    expect(props.onRemove).toHaveBeenCalledWith("c");
+  });
+
+  it("pins your photo on the board with the price sticker", () => {
+    setup();
+    expect(screen.getByRole("button", { name: "Your photo. See it full size" })).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "Flat lay" })).toBeNull();
+    expect(screen.getAllByText("2 pieces").length).toBeGreaterThan(0);
+  });
+
+  it("Complete the look suggests pieces the photo didn't have and adds them", () => {
+    const bag = product("b1", "Black shoulder bag", 60);
+    const bagItem = item("extra-bag", "Bag");
+    const onAddExtra = vi.fn();
+    setup({ suggestions: [{ kind: "bag", item: bagItem, product: bag, status: "done" }], addedExtras: [], onAddExtra, onRemoveExtra: vi.fn() });
+    expect(screen.getByRole("heading", { name: "Complete the look" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add Black shoulder bag to your look" }));
+    expect(onAddExtra).toHaveBeenCalledWith(bagItem, bag);
   });
 
   it("has no AI model view (hidden Dec 8, 2026; it costs credits and is switched off)", () => {
@@ -164,11 +187,12 @@ describe("LookStudio", () => {
     expect(screen.queryByRole("tab", { name: /On a model/ })).toBeNull();
   });
 
-  it("always shows the original photo, and tapping it opens it full size", () => {
+  it("always shows the original photo, and tapping it opens it full size with a way back", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "See the original photo full size" }));
-    expect(screen.getByRole("tab", { name: "Your photo" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getAllByAltText(/photo you matched/i).length).toBe(2);
+    fireEvent.click(screen.getByRole("button", { name: "Back to your version" }));
+    expect(screen.getByRole("button", { name: "Your photo. See it full size" })).toBeTruthy();
   });
 
   it("Pre-loved shows marketplace searches when no real pieces were found", () => {
@@ -186,5 +210,14 @@ describe("Home composer routing", () => {
     expect(composerTarget("www.pinterest.com/pin/123")).toBeNull();
     expect(composerTarget("a camel coat look")).toBe("/concierge?q=a%20camel%20coat%20look");
     expect(composerTarget("javascript:alert(1)")).toBe("/concierge?q=javascript%3Aalert(1)");
+  });
+});
+
+describe("Complete the look", () => {
+  it("only suggests kinds the photo is missing", async () => {
+    const { missingKinds } = await import("@/hooks/useCompleteLook");
+    const it2 = (category: string, description: string): DetectedItem => ({ id: category, category, description, color: "", style: "", estimatedPrice: "", searchQuery: "" });
+    expect(missingKinds([it2("Coat", "camel wool coat"), it2("Shoes", "black loafers")]).map((k) => k.kind)).toEqual(["bag", "jewelry"]);
+    expect(missingKinds([it2("Bag", "black tote"), it2("Accessories", "gold hoop earrings"), it2("Footwear", "ankle boots")])).toEqual([]);
   });
 });

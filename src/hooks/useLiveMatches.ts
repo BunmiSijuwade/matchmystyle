@@ -20,6 +20,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const PRICE_TIERS = { budgetMax: 75, luxuryMin: 250 } as const;
 const PER_TIER = 2;
 export const MAX_ITEMS = 6;
+/** Room for up to three Complete the look pieces on top of the photo's own. */
+export const MAX_MATCHED = MAX_ITEMS + 3;
 /** Results asked for per search, and the most searches one piece can use (normally 3). */
 const RESULTS_PER_SEARCH = 30;
 const MAX_SEARCHES = 5;
@@ -117,7 +119,7 @@ export function useLiveMatches(items: DetectedItem[] | null, sizeOverride?: stri
   useEffect(() => {
     if (!items?.length) return;
     let cancelled = false;
-    const list = items.slice(0, MAX_ITEMS);
+    const list = items.slice(0, MAX_MATCHED);
     const initial: Record<string, LiveMatchState> = {};
     const toFetch: { item: DetectedItem; key: string; queries: string[]; luxury: string; itemSize: string | null }[] = [];
     for (const item of list) {
@@ -132,8 +134,8 @@ export function useLiveMatches(items: DetectedItem[] | null, sizeOverride?: stri
         toFetch.push({ item, key, queries: queriesFor(item, sizePart), luxury: luxuryQueryFor(item, sizePart), itemSize });
       }
     }
-    // Pieces past MAX_ITEMS aren't searched; mark them done so they show "no match" instead of loading forever.
-    for (const item of items.slice(MAX_ITEMS)) initial[item.id] = { status: "done", matches: empty() };
+    // Pieces past MAX_MATCHED aren't searched; mark them done so they show "no match" instead of loading forever.
+    for (const item of items.slice(MAX_MATCHED)) initial[item.id] = { status: "done", matches: empty() };
     setState(initial);
     console.log(`[LiveMatches] ${list.length} items, ${list.length - toFetch.length} from cache, ${toFetch.length} searches`);
     const t0 = performance.now();

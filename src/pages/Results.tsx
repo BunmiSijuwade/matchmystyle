@@ -14,6 +14,7 @@ import { alternativesFor, assembleLook, assembleMixed, lookReady, TIER_NAMES, ty
 import { useAnalysis, type DetectedItem, type LookTier } from "@/contexts/AnalysisContext";
 import { useLiveMatches, sizeForItem, sizeGroupFor } from "@/hooks/useLiveMatches";
 import { useSecondhand } from "@/hooks/useSecondhand";
+import { useCompleteLook } from "@/hooks/useCompleteLook";
 import { CATALOG_GENDER, formatPrice, majorAmount, readProfileSize, searchCatalog, type CatalogProduct } from "@/lib/shopCatalog";
 import { getSizeRecommendation, brandFitNote, type UserMeasurements } from "@/services/sizingService";
 import { isRedesign } from "@/lib/redesign";
@@ -96,12 +97,20 @@ const Results = () => {
   }, [profileData, useProfile]);
 
   const size = lookPrefs.size ?? readProfileSize();
-  const { state: liveState } = useLiveMatches(items, lookPrefs.size, lookPrefs.sizes);
+  // Complete the look: pieces the photo didn't have. An added one becomes a regular piece (matched, swappable,
+  // in every total), seeded with the product it was suggested with. Secondhand and Mixed stay on the photo's pieces.
+  const [extras, setExtras] = useState<{ item: DetectedItem; seed: CatalogProduct }[]>([]);
+  useEffect(() => { setExtras([]); }, [items]);
+  const extraItems = useMemo(() => extras.map((x) => x.item), [extras]);
+  const allItems = useMemo(() => (items ? [...items, ...extraItems] : null), [items, extraItems]);
+  const { state: liveState } = useLiveMatches(allItems, lookPrefs.size, lookPrefs.sizes);
   const secondhand = useSecondhand(items, size, lookPrefs.sizes, redesign);
   const mixed = useMemo(() => assembleMixed(items ?? [], liveState, secondhand, lookPrefs.skip), [items, liveState, secondhand, lookPrefs.skip]);
   // Mixed shows while it loads, once something was swapped in, or once the shopper adds a secondhand piece. Otherwise it's the Mid look.
   const hasMixed = redesign && (!mixed.ready || mixed.swaps > 0 || Object.entries(overrides).some(([k, v]) => k.startsWith("mixed:") && v !== "removed" && !!v.secondhand));
   const tier: LookTier = pickedTier === "mixed" && !hasMixed ? "midRange" : pickedTier;
+  const primaryName = (aesthetics.find((a) => a.role === "primary") ?? aesthetics[0])?.name ?? null;
+  const suggestions = useCompleteLook(items, primaryName ? getAesthetic(primaryName)?.name ?? primaryName : null, redesign);
   const sizeNoteFor = useCallback((p: CatalogProduct, item: DetectedItem): string | null => {
     // One of a kind: the size it comes in is the only one, so "order L" makes no sense.
     if (p.secondhand) return p.secondhand.size ? (p.secondhand.fits ? p.secondhand.size : `${p.secondhand.size}, check the fit`) : sizeGroupFor(item) ? "Check the size at the shop" : null;
@@ -205,8 +214,9 @@ const Results = () => {
   const secondary = aesthetics.find((a) => a !== primary && getAesthetic(a.name));
   const aestheticName = info?.name ?? primary?.name ?? "your";
 
+  const extraPieces: LookPiece[] = extras.map(({ item, seed }) => ({ item, status: "done", product: seed, fromTier: null }));
   const piecesFor = (t: "budget" | "midRange" | "mixed"): ShownPiece[] =>
-    (t === "mixed" ? mixed.pieces : assembleLook(items, liveState, t)).map((p) => {
+    [...(t === "mixed" ? mixed.pieces : assembleLook(items, liveState, t)), ...extraPieces].map((p) => {
       const o = overrides[`${t}:${p.item.id}`];
       if (o === "removed") return { ...p, product: null, removed: true, swapped: false };
       if (o) return { ...p, product: o, fromTier: null, removed: false, swapped: true };
@@ -358,6 +368,13 @@ const Results = () => {
         <Toaster />
         <LookStudio
           items={items}
+          suggestions={suggestions}
+          addedExtras={extras.map((x) => x.item.id)}
+          onAddExtra={(item, seed) => setExtras((xs) => (xs.some((x) => x.item.id === item.id) ? xs : [...xs, { item, seed }]))}
+          onRemoveExtra={(id) => {
+            setExtras((xs) => xs.filter((x) => x.item.id !== id));
+            setOverrides((o) => Object.fromEntries(Object.entries(o).filter(([k]) => !k.endsWith(`:${id}`))));
+          }}
           tier={tier}
           onTier={setTier}
           tabs={TABS}

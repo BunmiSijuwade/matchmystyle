@@ -45,6 +45,8 @@ export const V2 = {
   red: "#FA283C",
   redInk: "#D11A2E",
   blush: "#E8EDF2",
+  /** The playful accent: the price sticker on the look board. White text on it passes AA. */
+  cobalt: "#2E4FA3",
   vintage: "#157A3B",
   okBg: "#E4ECDD",
   okText: "#0F5E2C",
