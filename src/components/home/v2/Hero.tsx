@@ -1,5 +1,6 @@
 // Home hero (Dec 17, 2026, mockup "Main"): "Good style is in the mix", with real looks rotating on the right, each with
 // its total, its vintage/new mix and a Shop it link. Explore the Edit goes to /looks until Collections exist.
+// Make a look mine opens the Make It Mine box on the look that's showing.
 // Add a photo hands a picked or dropped photo to the Analyzer; nothing is sent to AI until it's confirmed there.
 // Slides move every HOLD_MS and stop while hovered or focused, when paused, or when someone asks for less motion.
 import { useEffect, useRef, useState, type DragEvent } from "react";
@@ -62,7 +63,7 @@ export default function Hero() {
         </p>
         <div className="flex flex-wrap gap-3">
           <Link to="/looks" className={btn} style={{ background: ED.fill, color: "#FFFFFF" }}>Explore the Edit</Link>
-          <Link to="/analyzer" className={`${btn} border-[1.5px]`} style={{ borderColor: ED.ink, color: ED.ink }}>Make a look mine</Link>
+          <Link to={slides[at] ? `${lookPath(slides[at])}#make-it-mine` : "/looks"} className={`${btn} border-[1.5px]`} style={{ borderColor: ED.ink, color: ED.ink }}>Make a look mine</Link>
         </div>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" data-testid="home-photo" onChange={(e) => { sendPhoto(e.target.files?.[0]); e.target.value = ""; }} />
         <button type="button" onClick={() => { setNote(false); fileRef.current?.click(); }}

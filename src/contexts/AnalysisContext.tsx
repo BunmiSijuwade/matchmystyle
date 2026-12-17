@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import type { FromLook } from "@/lib/fromLook";
 
 export interface ProductMatch {
   id: string;
@@ -55,6 +56,8 @@ interface AnalysisState {
   overallDescription: string | null;
   aesthetics: AestheticResult[];
   aestheticSummary: string;
+  /** Set by Make It Mine: the look whose pieces start the results screen. Any new analysis clears it. */
+  fromLook?: FromLook | null;
 }
 
 /** "mixed" and the Pre-loved tab ("vintage") use real secondhand pieces; the previous design never uses "mixed". */
@@ -78,6 +81,8 @@ interface AnalysisContextType extends AnalysisState {
     aestheticSummary?: string | null
   ) => void;
   clearAnalysis: () => void;
+  /** Make It Mine: start the results screen from a look's pieces and picture, with no AI call. */
+  startFromLook: (items: DetectedItem[], imageUrl: string, fromLook: FromLook) => void;
 }
 
 const AnalysisContext = createContext<AnalysisContextType | null>(null);
@@ -118,6 +123,10 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const startFromLook = useCallback((items: DetectedItem[], imageUrl: string, fromLook: FromLook) => {
+    setState({ items, imageUrl, analysisId: Date.now().toString(36), imagePayload: null, styleDNA: null, overallDescription: null, aesthetics: [], aestheticSummary: "", fromLook });
+  }, []);
+
   const clearAnalysis = useCallback(() => {
     setState({
       items: null,
@@ -132,7 +141,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AnalysisContext.Provider value={{ ...state, lookPrefs, setLookPrefs, setAnalysis, clearAnalysis }}>
+    <AnalysisContext.Provider value={{ ...state, lookPrefs, setLookPrefs, setAnalysis, clearAnalysis, startFromLook }}>
       {children}
     </AnalysisContext.Provider>
   );

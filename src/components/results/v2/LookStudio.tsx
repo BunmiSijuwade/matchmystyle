@@ -47,6 +47,8 @@ export interface LookStudioProps {
   onShop: () => void;
   onCard: () => void;
   onBack: () => void;
+  /** Make It Mine: started from a look, not a photo. The look's own pieces are the Mixed look, under its name. */
+  fromLook?: { title: string } | null;
   reanalyzing: boolean;
   profileToggle: ReactNode;
   vintagePlatforms: { name: string; url: (q: string) => string }[];
@@ -159,8 +161,9 @@ export default function LookStudio(p: LookStudioProps) {
   const mixCounts = SHOP_TIERS.map((t) => [t, boughtTiers.filter((x) => x === t).length] as const).filter(([, n]) => n > 0)
     .map(([t, n]) => `${n} ${TIER_NAMES[t]}`);
   const used = bought.filter((x) => x.product!.secondhand).length;
+  const usedWord = used > 0 && bought.every((x) => !x.product!.secondhand || x.product!.secondhand.vintage) ? "vintage" : "secondhand";
   const picked = boughtTiers.filter((t) => t === null).length - used;
-  const mixLine = current === "mixed" ? `${used} secondhand, ${bought.length - used} new`
+  const mixLine = current === "mixed" ? `${used} ${usedWord}, ${bought.length - used} new`
     : [...mixCounts, ...(used ? [`${used} secondhand`] : []), ...(picked ? [`${picked} picked by you`] : [])].join(" · ");
 
   const pickTier = (t: ShopTier) => {
@@ -192,12 +195,12 @@ export default function LookStudio(p: LookStudioProps) {
   const usedTotal = usedLoading ? null : usedFound ? `${usedFound} of ${p.items.length}` : "Links";
 
   const tabs: { id: ShopTier | "vintage" | "mix" | "mixed"; name: string; sub: string; total: string | null; onClick?: () => void }[] = [
-    ...(p.hasMixed ? [{ id: "mixed" as const, name: "Mixed", sub: "A little vintage, a little new", total: p.tierTotal("mixed"), onClick: () => p.onTier("mixed") }] : []),
+    ...(p.hasMixed ? [{ id: "mixed" as const, name: p.fromLook ? "The look" : "Mixed", sub: p.fromLook ? p.fromLook.title : "A little vintage, a little new", total: p.tierTotal("mixed"), onClick: () => p.onTier("mixed") }] : []),
     ...SHOP_TIERS.map((t) => ({ id: t, name: TIER_NAMES[t], sub: t === "luxury" ? splurgeSub : TAB_SUB[t], total: tabTotal(t), onClick: () => pickTier(t) })),
     { id: "vintage" as const, name: "Pre-loved", sub: "Secondhand and vintage", total: usedTotal, onClick: () => p.onTier("vintage") },
     ...(current === "mix" ? [{ id: "mix" as const, name: "Your mix", sub: mixLine, total: p.running(p.tier) }] : []),
   ];
-  const lookName = current === "mix" ? "Your mix" : current === "mixed" ? "A little vintage, a little new" : current === "vintage" ? "Secondhand and vintage" : `The ${TIER_NAMES[current]} look`;
+  const lookName = current === "mix" ? "Your mix" : current === "mixed" ? (p.fromLook ? p.fromLook.title : "A little vintage, a little new") : current === "vintage" ? "Secondhand and vintage" : `The ${TIER_NAMES[current]} look`;
   const shopLabel = current === "mix" || current === "mixed" ? "Shop your mix" : "Shop the full look";
   // The ask comes only after there's a result to keep.
   const showSave = !!p.saveState && !!p.onSave && !vintage && bought.length > 0 && !(p.saveState === "signedOut" && p.saveDismissed);
@@ -214,11 +217,11 @@ export default function LookStudio(p: LookStudioProps) {
       {onBoard.length ? (
         <div className="relative h-[440px] sm:h-[520px] lg:h-[600px] xl:h-[680px]">
           {p.imageUrl && (
-            <button onClick={() => setView("original")} aria-label="Your photo. See it full size"
+            <button onClick={() => setView("original")} aria-label={p.fromLook ? "The look. See it full size" : "Your photo. See it full size"}
               className="absolute bg-white p-1.5 pb-0 flex flex-col text-left"
               style={{ left: "3%", top: "3%", width: "26%", height: "39%", transform: "rotate(-2deg)", zIndex: 15, boxShadow: "0 6px 16px rgba(74,46,29,0.22)" }}>
               <img src={p.imageUrl} alt="" className="w-full flex-1 min-h-0 object-cover" />
-              <span className="py-1 px-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-[0.08em] whitespace-nowrap truncate" style={{ color: V2.fill }}>Your photo</span>
+              <span className="py-1 px-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-[0.08em] whitespace-nowrap truncate" style={{ color: V2.fill }}>{p.fromLook ? "The look" : "Your photo"}</span>
             </button>
           )}
           {onBoard.map((x, i) => {
@@ -286,7 +289,7 @@ export default function LookStudio(p: LookStudioProps) {
     <div className="px-4 py-3.5" style={{ background: V2.okBg, color: V2.okText }}>
       <p className="text-[24px] lg:text-[28px] leading-tight" style={{ fontFamily: V2.serif }}>A little vintage, a little new</p>
       <p className="mt-1.5 text-[14px] lg:text-[15px] font-semibold leading-relaxed">
-        {usedPieces.length} secondhand {usedPieces.length === 1 ? "piece" : "pieces"}, the rest new.{saved >= 1 ? ` About ${usd(saved)} less than buying ${usedPieces.length === 1 ? "it" : "them"} new, with shipping.` : ""} Switch any of them back below.
+        {usedPieces.length} {usedWord} {usedPieces.length === 1 ? "piece" : "pieces"}, the rest new.{saved >= 1 ? ` About ${usd(saved)} less than buying ${usedPieces.length === 1 ? "it" : "them"} new, with shipping.` : ""} Switch any of them back below.
       </p>
     </div>
   );
@@ -331,7 +334,7 @@ export default function LookStudio(p: LookStudioProps) {
             )}
             <div className="min-w-0">
               <button onClick={p.onBack} className="inline-flex items-center gap-1.5 min-h-[36px] text-[12px] font-bold uppercase tracking-[0.1em]" style={{ color: V2.ink }}>
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />New photo
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />{p.fromLook ? "Back to the look" : "New photo"}
               </button>
               <p className={eyebrow} style={{ color: V2.accent }} aria-live="polite">{lookName}</p>
               <h1 className="text-[32px] sm:text-[40px] leading-none uppercase mt-1" style={display}>Your look</h1>
@@ -488,7 +491,7 @@ function CompleteTheLook({ p }: { p: LookStudioProps }) {
     <section aria-labelledby="complete-look" className="mt-14 lg:mt-20 border-t pt-5" style={{ borderColor: V2.ink }}>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h2 id="complete-look" className="text-[24px] lg:text-[28px] uppercase leading-none" style={{ ...display, fontStretch: "115%" }}>Complete the look</h2>
-        <p className="text-[17px] italic" style={{ color: V2.muted, fontFamily: V2.serif }}>Not in your photo. Add any of them to your version.</p>
+        <p className="text-[17px] italic" style={{ color: V2.muted, fontFamily: V2.serif }}>{p.fromLook ? "Not in this look." : "Not in your photo."} Add any of them to your version.</p>
       </div>
       <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-x-4 gap-y-7">
         {list.map((s) => {

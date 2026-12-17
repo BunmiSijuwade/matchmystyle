@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { AnalysisProvider } from "@/contexts/AnalysisContext";
 import { HelmetProvider } from "react-helmet-async";
 import { looks, moreLooks, newest, recent } from "@/content/looks";
 import { lookFaq, lookGroups, lookImg, lookPath, lookTotal, longDate } from "@/content/looks/types";
@@ -11,7 +12,7 @@ import Looks from "@/pages/Looks";
 import LookPage from "@/pages/LookPage";
 
 const TEMPLATE = `<!doctype html><html><head><title>MatchMyStyle</title><meta name="description" content="x" /><meta property="og:title" content="x" /></head><body><noscript>Enable JavaScript</noscript><div id="root"></div></body></html>`;
-const show = (el: JSX.Element) => render(<HelmetProvider><MemoryRouter>{el}</MemoryRouter></HelmetProvider>);
+const show = (el: JSX.Element) => render(<HelmetProvider><MemoryRouter><AnalysisProvider>{el}</AnalysisProvider></MemoryRouter></HelmetProvider>);
 const read = (html: string) => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent!.replace(/\s+/g, " "); };
 
 describe("looks list", () => {

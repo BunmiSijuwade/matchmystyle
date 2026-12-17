@@ -69,7 +69,7 @@ describe("Hero", () => {
     app();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Good style is in the mix.");
     expect(screen.getByRole("link", { name: "Explore the Edit" })).toHaveAttribute("href", "/looks");
-    expect(screen.getByRole("link", { name: "Make a look mine" })).toHaveAttribute("href", "/analyzer");
+    expect(screen.getByRole("link", { name: "Make a look mine" })).toHaveAttribute("href", `${lookPath(heroLooks()[0])}#make-it-mine`);
     expect(screen.queryByText("Three ways to get dressed")).toBeNull();
   });
   it("rotates real looks with a text-free cover, their total and a Shop it link", () => {

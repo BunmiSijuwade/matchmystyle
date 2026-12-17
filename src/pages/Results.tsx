@@ -42,7 +42,7 @@ type ShownPiece = LookPiece & { removed: boolean; swapped: boolean };
 
 const Results = () => {
   const navigate = useNavigate();
-  const { items, imageUrl, imagePayload, setAnalysis, aesthetics, aestheticSummary, lookPrefs } = useAnalysis();
+  const { items, imageUrl, imagePayload, setAnalysis, aesthetics, aestheticSummary, lookPrefs, fromLook } = useAnalysis();
   const [originalAesthetics, setOriginalAesthetics] = useState(aesthetics);
   const [originalSummary, setOriginalSummary] = useState(aestheticSummary);
   const { toast } = useToast();
@@ -104,10 +104,16 @@ const Results = () => {
   const extraItems = useMemo(() => extras.map((x) => x.item), [extras]);
   const allItems = useMemo(() => (items ? [...items, ...extraItems] : null), [items, extraItems]);
   const { state: liveState } = useLiveMatches(allItems, lookPrefs.size, lookPrefs.sizes);
-  const secondhand = useSecondhand(items, size, lookPrefs.sizes, redesign);
-  const mixed = useMemo(() => assembleMixed(items ?? [], liveState, secondhand, lookPrefs.skip), [items, liveState, secondhand, lookPrefs.skip]);
+  // Make It Mine: the look's own pieces are the starting look (shown as Mixed, named after the look) instead of a secondhand search.
+  const secondhand = useSecondhand(items, size, lookPrefs.sizes, redesign && !fromLook);
+  const mixed = useMemo(() => {
+    if (!fromLook) return assembleMixed(items ?? [], liveState, secondhand, lookPrefs.skip);
+    const mid = assembleLook(items ?? [], liveState, "midRange");
+    const pieces = mid.map((p) => (fromLook.picks[p.item.id] ? { ...p, status: "done" as const, product: fromLook.picks[p.item.id], fromTier: null } : p));
+    return { pieces, swaps: Object.keys(fromLook.picks).length, ready: lookReady(pieces) };
+  }, [items, liveState, secondhand, lookPrefs.skip, fromLook]);
   // Mixed shows while it loads, once something was swapped in, or once the shopper adds a secondhand piece. Otherwise it's the Mid look.
-  const hasMixed = redesign && (!mixed.ready || mixed.swaps > 0 || Object.entries(overrides).some(([k, v]) => k.startsWith("mixed:") && v !== "removed" && !!v.secondhand));
+  const hasMixed = redesign && (!!fromLook || !mixed.ready || mixed.swaps > 0 || Object.entries(overrides).some(([k, v]) => k.startsWith("mixed:") && v !== "removed" && !!v.secondhand));
   const tier: LookTier = pickedTier === "mixed" && !hasMixed ? "midRange" : pickedTier;
   const primaryName = (aesthetics.find((a) => a.role === "primary") ?? aesthetics[0])?.name ?? null;
   const suggestions = useCompleteLook(items, primaryName ? getAesthetic(primaryName)?.name ?? primaryName : null, redesign);
@@ -400,7 +406,8 @@ const Results = () => {
           askField={<form onSubmit={submitAsk} className="flex flex-1 items-center gap-2">{askField}</form>}
           onShop={() => setShopOpen(true)}
           onCard={() => setCardOpen(true)}
-          onBack={() => navigate("/analyzer")}
+          onBack={() => navigate(fromLook ? `/looks/${fromLook.slug}` : "/analyzer")}
+          fromLook={fromLook ? { title: fromLook.title } : null}
           reanalyzing={reanalyzing}
           profileToggle={
               hasProfile && imagePayload && (

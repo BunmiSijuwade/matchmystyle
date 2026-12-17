@@ -1,7 +1,9 @@
 // One shoppable look (/looks/<slug>, Dec 8, 2026). Everything comes from src/content/looks, a dated editorial snapshot
 // of real products (not a live product source). The same data builds the crawler HTML in content/looks/staticHtml.ts.
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAnalysis } from "@/contexts/AnalysisContext";
+import { lookToItems } from "@/lib/fromLook";
 import { Helmet } from "react-helmet-async";
 import { TopNav, TabBar, SiteFooter } from "@/components/v2/SiteNav";
 import { ED, loadHomeSerif } from "@/components/home/v2/editorial";
@@ -36,6 +38,35 @@ function Piece({ look, p }: { look: ShopLook; p: LookPiece }) {
         </div>
       </div>
     </li>
+  );
+}
+
+/** Make It Mine (Dec 17, 2026): opens the results screen with this look's pieces as the starting look. No AI call. */
+function MakeItMine({ look }: { look: ShopLook }) {
+  const navigate = useNavigate();
+  const { startFromLook, setLookPrefs } = useAnalysis();
+  const { hash } = useLocation();
+  // Home's "Make a look mine" links here with #make-it-mine; the router doesn't scroll to it by itself.
+  useEffect(() => {
+    if (hash !== "#make-it-mine") return;
+    const t = window.setTimeout(() => document.getElementById("make-it-mine")?.scrollIntoView?.({ block: "center" }), 60);
+    return () => window.clearTimeout(t);
+  }, [hash, look.slug]);
+  const start = () => {
+    const { items, fromLook } = lookToItems(look);
+    setLookPrefs({ size: null, tier: "midRange" });
+    startFromLook(items, lookImg(look, "cover.webp"), fromLook);
+    navigate("/results");
+  };
+  return (
+    <div id="make-it-mine" className="mt-7 p-5 scroll-mt-6" style={{ background: ED.band }}>
+      <h2 className="m-0 text-[26px] leading-tight" style={serif}>Make it yours</h2>
+      <p className="mt-1.5 mb-4 text-[15px] leading-relaxed" style={{ color: ED.body }}>Swap any piece, take off what you already own, and see it at other prices in your size.</p>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" onClick={start} className="min-h-[52px] px-7 inline-flex items-center justify-center text-[15px] font-semibold" style={{ background: ED.fill, color: "#FFFFFF" }}>Make it mine</button>
+        <Link to={conciergeHref(look.prompt)} rel="nofollow" className="min-h-[52px] px-6 inline-flex items-center justify-center text-[15px] font-semibold border-[1.5px]" style={{ borderColor: ED.ink, color: ED.ink, background: "#FFFFFF" }}>Restyle it with the Concierge</Link>
+      </div>
+    </div>
   );
 }
 
@@ -77,7 +108,7 @@ export default function LookPage({ look }: { look: ShopLook }) {
               <p className="mt-2 mb-0 text-[13px] leading-relaxed" style={{ color: ED.body }}>
                 {SHIPPING_NOTE} Prices checked <time dateTime={look.checked}>{longDate(look.checked)}</time> and can change.
               </p>
-              <Link to={conciergeHref(look.prompt)} rel="nofollow" className="mt-6 min-h-[52px] w-full sm:w-auto inline-flex items-center justify-center px-7 text-[15px] font-semibold" style={{ background: ED.fill, color: "#FFFFFF" }}>Restyle it with the Concierge</Link>
+              <MakeItMine look={look} />
             </div>
           </div>
 
