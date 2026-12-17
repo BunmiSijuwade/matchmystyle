@@ -7,7 +7,8 @@ import HomeV2 from "@/components/home/v2/HomeV2";
 import Analyzer from "@/pages/Analyzer";
 import { HOLD_MS } from "@/components/home/v2/Rail";
 import { looks, railPieces } from "@/content/looks";
-import { lookImg, lookPath } from "@/content/looks/types";
+import { lookImg, lookPath, lookTotal } from "@/content/looks/types";
+import { HERO_SLUGS, HOLD_MS as HERO_MS, heroLooks } from "@/components/home/v2/Hero";
 
 const Where = () => { const l = useLocation(); return <p data-testid="where">{l.pathname + l.search}</p>; };
 const app = () => render(
@@ -63,7 +64,39 @@ describe("Home rail", () => {
   });
 });
 
-describe("Three ways to get dressed", () => {
+describe("Hero", () => {
+  it("leads with the mix headline, Explore the Edit and Make a look mine", () => {
+    app();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Good style is in the mix.");
+    expect(screen.getByRole("link", { name: "Explore the Edit" })).toHaveAttribute("href", "/looks");
+    expect(screen.getByRole("link", { name: "Make a look mine" })).toHaveAttribute("href", "/analyzer");
+    expect(screen.queryByText("Three ways to get dressed")).toBeNull();
+  });
+  it("rotates real looks with a text-free cover, their total and a Shop it link", () => {
+    app();
+    expect(heroLooks().map((l) => l.slug)).toEqual(HERO_SLUGS);
+    for (const l of heroLooks()) {
+      expect(existsSync(`public${lookImg(l, "cover-clean.webp")}`)).toBe(true);
+      const slide = [...document.querySelectorAll('[aria-roledescription="slide"]')].find((x) => x.getAttribute("aria-label")!.endsWith(l.title))!;
+      expect(slide).toHaveTextContent(lookTotal(l));
+      expect(slide.querySelector(`a[href="${lookPath(l)}"]`)).toHaveTextContent("Shop it");
+    }
+  });
+  it("moves on after a while, stops when paused, and lets you pick a look", () => {
+    vi.useFakeTimers();
+    try {
+      app();
+      const shown = () => document.querySelector('[aria-roledescription="slide"][aria-hidden="false"]')!.getAttribute("aria-label");
+      expect(shown()).toContain("1 of");
+      act(() => { vi.advanceTimersByTime(HERO_MS); });
+      expect(shown()).toContain("2 of");
+      fireEvent.click(screen.getByRole("button", { name: "Pause the looks" }));
+      act(() => { vi.advanceTimersByTime(HERO_MS * 3); });
+      expect(shown()).toContain("2 of");
+      fireEvent.click(screen.getByRole("button", { name: `Show ${heroLooks()[4].title}` }));
+      expect(shown()).toContain("5 of");
+    } finally { vi.useRealTimers(); }
+  });
   it("hands a picked photo to the Analyzer without sending it anywhere", () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
@@ -80,34 +113,12 @@ describe("Three ways to get dressed", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("That isn't a photo");
     expect(where()).toBe("/");
   });
-  it("sends words to the Concierge, an empty box to its start screen, and refuses links", () => {
-    app();
-    const box = screen.getByLabelText("What are you dressing for?");
-    fireEvent.change(box, { target: { value: "https://example.com/a.jpg" } });
-    fireEvent.click(screen.getByRole("button", { name: "Ask the Concierge" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Links can't be matched");
-    fireEvent.change(box, { target: { value: "a winter wedding" } });
-    fireEvent.keyDown(box, { key: "Enter" });
-    expect(where()).toBe("/concierge?q=a%20winter%20wedding");
-    cleanup(); app();
-    fireEvent.click(screen.getByRole("button", { name: "Ask the Concierge" }));
-    expect(where()).toBe("/concierge");
-  });
-});
-
-describe("See what one photo gets you", () => {
-  it("keeps the real example run closed until it's opened, with a link to try it", () => {
-    app();
-    const details = screen.getByText("See what one photo gets you").closest("details")!;
-    expect(details.open).toBe(false);
-    expect(details.querySelector('a[href="/analyzer"]')).not.toBeNull();
-  });
 });
 
 describe("New looks row", () => {
   it("puts the gift guide and every look in one swipeable row, with arrows that start at the beginning", () => {
     app();
-    const row = screen.getByRole("list", { name: "New looks" });
+    const row = screen.getByRole("list", { name: "New looks, built from the rail" });
     for (const l of looks) expect(row.querySelector(`a[href="${lookPath(l)}"]`)).not.toBeNull();
     expect(row.querySelector('a[href="/gifts"]')).not.toBeNull();
     expect(screen.getByRole("button", { name: "Previous looks" })).toBeDisabled();
@@ -116,7 +127,7 @@ describe("New looks row", () => {
 
   it("ends the row with an upload card that leads to the photo match", () => {
     app();
-    const items = screen.getByRole("list", { name: "New looks" }).querySelectorAll(":scope > li");
+    const items = screen.getByRole("list", { name: "New looks, built from the rail" }).querySelectorAll(":scope > li");
     expect(items[items.length - 1].querySelector('a[href="/analyzer"]')).not.toBeNull();
   });
 });

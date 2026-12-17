@@ -32,7 +32,7 @@ export default function LooksRow({ looks, headingId }: { looks: ShopLook[]; head
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 mb-5 lg:mb-6">
-        <h2 id={headingId} className="m-0 text-[32px] lg:text-[44px] leading-[1.08]" style={{ fontFamily: ED.serif, fontWeight: 400 }}>New looks</h2>
+        <h2 id={headingId} className="m-0 text-[32px] lg:text-[44px] leading-[1.08]" style={{ fontFamily: ED.serif, fontWeight: 400 }}>New looks, built from the rail</h2>
         <div className="flex items-center gap-4">
           <Link to="/looks" className="min-h-[44px] inline-flex items-center text-[15px] font-bold underline underline-offset-4" style={{ color: ED.ink }}>See all looks</Link>
           <div className="hidden lg:flex gap-2">

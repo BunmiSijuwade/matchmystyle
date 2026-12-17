@@ -1,19 +1,18 @@
-// Home (Dec 8, 2026 mockup "C2"): a clothing rail of pieces from the newest Looks with an empty hanger for your own
-// photo, then the three services (photo match, Concierge, Looks), new looks and the Journal. No backend calls here.
+// Home (Dec 17, 2026 mockup "Main"): the "Good style is in the mix" hero with rotating looks and Add a photo, then the
+// clothing rail (Dec 8), new looks and the Journal. "Three ways to get dressed" was removed Dec 17. No backend calls here.
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { TopNav, TabBar, SiteFooter } from "@/components/v2/SiteNav";
 import { V2 } from "@/lib/redesign";
 import { ED, caps, loadHomeSerif } from "@/components/home/v2/editorial";
 import Rail from "@/components/home/v2/Rail";
-import ThreeWays from "@/components/home/v2/ThreeWays";
+import Hero from "@/components/home/v2/Hero";
 import LooksRow from "@/components/home/v2/LooksRow";
 import { latest } from "@/content/journal";
 import { looks } from "@/content/looks";
 
 const journalArticle = latest.article;
 const serif = { fontFamily: ED.serif, fontWeight: 400 } as const;
-const cta = "min-h-[52px] px-6 inline-flex items-center justify-center border text-[15px] font-bold no-underline";
 
 export default function HomeV2() {
   useEffect(loadHomeSerif, []);
@@ -21,23 +20,12 @@ export default function HomeV2() {
     <div className="min-h-screen pb-24 md:pb-0" style={{ background: ED.page, color: ED.ink }}>
       <TopNav active="home" bg={ED.page} />
       <main>
-        <section className="pt-7 lg:pt-11" style={{ background: ED.band }}>
-          <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-            <h1 className="m-0 text-[clamp(38px,12vw,76px)] lg:text-[88px] leading-[0.98] tracking-[-0.01em]" style={serif}>
-              <span className="whitespace-nowrap">Show us an outfit</span><br /><em>you love.</em>
-            </h1>
-            <div className="max-w-[460px]">
-              <p className="m-0 mb-4 text-[16px] lg:text-[17px] leading-relaxed" style={{ color: ED.body }}>We'll find it in your size, a little vintage, a little new. Or tell the Concierge what you're dressing for.</p>
-              <div className="flex flex-wrap gap-3">
-                <Link to="/analyzer" className={cta} style={{ background: ED.fill, borderColor: ED.fill, color: "#FFFFFF" }}>Upload a photo</Link>
-                <Link to="/looks" className={cta} style={{ borderColor: ED.ink, color: ED.ink }}>Shop the looks</Link>
-              </div>
-            </div>
-          </div>
+        <Hero />
+
+        <section aria-labelledby="rail-h" className="pt-9 lg:pt-12" style={{ background: ED.band }}>
+          <h2 id="rail-h" className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 m-0 text-[32px] lg:text-[44px] leading-[1.08]" style={serif}>On the rail, put together</h2>
           <Rail />
         </section>
-
-        <ThreeWays />
 
         <section aria-labelledby="home-looks" className="border-b" style={{ borderColor: V2.line }}>
           <div className="max-w-[1900px] mx-auto px-5 lg:px-10 2xl:px-14 py-11 lg:py-16">
