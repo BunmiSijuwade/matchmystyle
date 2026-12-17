@@ -245,3 +245,108 @@ export const allBlack: ShopLook = {
     { img: "cuff", name: "Hammered silver cuff", shop: "Kabbuh", price: 15, url: "https://www.kabbuhworld.com/products/hammered-statement-cuff-bracelet" },
   ],
 };
+
+// Release 1 looks (Dec 17, 2026): built from the Make It Mine mockups, re-sourced the same day because most of the
+// first vintage picks had sold. Messina Hembry pieces ship from the UK.
+const DEC17 = { published: "2026-12-17", modified: "2026-12-17", checked: "2026-12-17" };
+const SM = "https://www.stevemadden.com/products/";
+
+export const velvetAfterDark: ShopLook = {
+  ...DEC17,
+  slug: "velvet-slip-dress-shearling-outfit", title: "Velvet, after dark",
+  seoTitle: "Velvet slip dress with a shearling jacket | MatchMyStyle",
+  description: "A velvet slip dress for winter nights: a vintage shearling jacket, a lace-trim velvet midi, suede knee boots and a 90s burgundy bag. Every piece linked.",
+  sizes: "About US 8, dress XS to L",
+  coverAlt: "Flat lay of a brown shearling jacket, a dark brown velvet slip midi with black lace, tan suede knee boots, a burgundy leather shoulder bag and gold teardrop earrings",
+  intro: "A slip dress you can wear in December. A vintage brown shearling goes over a dark brown velvet slip with black lace, with tan suede knee boots. A 90s burgundy leather bag and chunky gold earrings finish it.",
+  how: { heading: "How to wear a slip dress in winter", tips: [
+    "Put something heavy over something light. Shearling over velvet keeps it warm and a little undone.",
+    "Cover your legs with boots, not tights. Knee boots meet the hem so almost no leg shows.",
+    "Add one warm metal. Gold earrings pick up the light the way the velvet does.",
+  ] },
+  faq: [{ q: "What size are the clothes in this look?", a: "The shearling is a UK 12, about a US 8, with a 40 inch chest. The dress comes in XS to L and the boots in US 5 to 12." }],
+  prompt: "Build me a winter night out look: vintage brown shearling jacket over a dark brown velvet slip midi dress with lace, tan suede knee boots, a small burgundy leather shoulder bag, chunky gold earrings",
+  keywords: ["velvet slip dress outfit", "shearling jacket outfit", "winter night out outfit", "knee boots outfit"],
+  pieces: [
+    { img: "shearling", name: "Brown shearling jacket", shop: "Messina Hembry", size: "UK 12, about US 8", price: 51, vintage: "UK", details: "Chest 40\", length 31\". Open front. Good used condition.", url: "https://messinahembry.com/products/vintage-womens-open-shearling-jacket-uk-12-medium-brown" },
+    { img: "bag", name: "Adrienne Vittadini leather bag", shop: "Aurora's Treasure Chest", price: 30, vintage: "US", details: "Late 90s, burgundy with gold embossing. 9.5\" wide. Light wear and creasing.", url: "https://aurorastreasurechest.com/products/adrienne-vittadini-burgundy-leather-shoulder-bag-floral-palm-tree-embossed" },
+    { img: "dress", name: "Lace-trim velvet slip midi", shop: "Seashellly", size: "XS to L", price: 49.99, url: "https://www.seashellly.com/products/dark-brown-lace-trim-velvet-slip-midi-dress" },
+    { img: "boots", name: "Skyline suede knee boots", shop: "Steve Madden", size: "US 5 to 12", price: 79.99, url: `${SM}skyline-taupe-suede` },
+    { img: "earrings", name: "Chunky teardrop earrings, gold", shop: "Olivia Jewelry", price: 27, url: "https://www.oliviajewelry.com/products/chunky-teardrop-earrings" },
+  ],
+};
+
+export const leopardPlaid: ShopLook = {
+  ...DEC17,
+  slug: "leopard-coat-plaid-shirt-outfit", title: "Leopard, meet plaid",
+  seoTitle: "Leopard coat with a plaid shirt: how to mix them | MatchMyStyle",
+  description: "Leopard and plaid in one outfit: a vintage faux fur leopard jacket, a red plaid flannel, vintage Levi's, lug loafers and a tan bag. Every piece linked.",
+  sizes: "About US 8 to 10, jeans W25",
+  coverAlt: "Flat lay of a belted leopard faux fur jacket, a red and green plaid flannel shirt, blue Levi's straight jeans, a tan shoulder bag and black lug-sole loafers",
+  intro: "Two prints that shouldn't work, and do. A belted vintage leopard faux fur jacket goes over a red plaid flannel and straight vintage Levi's. Black lug loafers and a small tobacco bag keep it grounded.",
+  how: { heading: "How to wear leopard and plaid together", tips: [
+    "Let one print be the big one. The leopard is the jacket, the plaid is just the shirt.",
+    "Keep the rest plain. Blue denim and black loafers give both prints room.",
+    "Find a shared color. The brown in the leopard and the tan bag tie it together.",
+  ] },
+  faq: [{ q: "What size are the clothes in this look?", a: "The leopard jacket is a UK 14, about a US 10, with a 46 inch chest. The flannel is a UK 12, about a US 8. The Levi's are a W25 L28, so they run small. The loafers come in US 5 to 12." }],
+  prompt: "Build me a look that mixes leopard and plaid: belted leopard faux fur jacket, red plaid flannel shirt, straight blue jeans, black lug sole loafers, small tan shoulder bag",
+  keywords: ["leopard and plaid outfit", "leopard coat outfit", "flannel shirt outfit", "print mixing"],
+  pieces: [
+    { img: "bomber", name: "Tanya leopard faux fur jacket", shop: "Messina Hembry", size: "UK 14, about US 10", price: 32, vintage: "UK", details: "Chest 46\", length 30\". Belted. Made in England.", url: "https://messinahembry.com/products/tanya-womens-faux-fur-jacket-uk-14-large-brown-animal-print-modacryl" },
+    { img: "flannel", name: "Plaid flannel shirt", shop: "Messina Hembry", size: "UK 12, about US 8", price: 16, vintage: "UK", details: "Chest 40\", length 27\". Cotton. Some bobbling.", url: "https://messinahembry.com/products/vintage-womens-flannel-shirt-uk-12-medium-khaki-check-cotton" },
+    { img: "jeans", name: "Levi's straight jeans", shop: "Messina Hembry", size: "W25 L28", price: 21, vintage: "UK", details: "Cotton. Fading on the knee and wear on the front.", url: "https://messinahembry.com/products/levis-womens-straight-jeans-w25-l28-blue-cotton-1" },
+    { img: "bag", name: "Tanzie bag, tobacco", shop: "Steve Madden", price: 39.99, url: `${SM}btanziew-tobacco` },
+    { img: "loafers", name: "Lando lug loafers", shop: "Steve Madden", size: "US 5 to 12", price: 79.95, url: `${SM}lando-black-leather` },
+  ],
+};
+
+export const furFlared: ShopLook = {
+  ...DEC17,
+  slug: "tapestry-jacket-flared-cords-outfit", title: "Fur trim, flared",
+  seoTitle: "Tapestry jacket with flared cords: a 70s winter look | MatchMyStyle",
+  description: "A 70s winter outfit: a tapestry jacket with a faux fur collar, a vintage cable turtleneck, flared Benetton cords and suede boots. Every piece linked.",
+  sizes: "XS to Small",
+  coverAlt: "Flat lay of a cropped floral tapestry jacket with a black faux fur collar, an off white cable turtleneck, caramel flared corduroy pants, a chocolate bag and tan suede ankle boots",
+  intro: "A little 70s, a little now. A cropped floral tapestry jacket with a faux fur collar goes over an off white cable turtleneck and caramel flared cords. A chocolate bag and suede ankle boots keep it soft.",
+  how: { heading: "How to wear a tapestry jacket", tips: [
+    "Keep the jacket cropped and the pants flared. The short top and long leg make the shape.",
+    "Put a plain knit under it. Cream lets the flowers do the talking.",
+    "Repeat a color. The brown in the jacket, the cords and the bag make the look feel planned.",
+  ] },
+  faq: [{ q: "What size are the clothes in this look?", a: "The turtleneck is a UK 8, about a US 4, with a 32 inch chest. The cords are a W24 L31, so they run small. The tapestry jacket comes in S to L and the boots in US 5 to 12." }],
+  prompt: "Build me a 70s winter look: cropped floral tapestry jacket with a faux fur collar, off white cable turtleneck, caramel flared corduroy pants, chocolate shoulder bag, tan suede ankle boots",
+  keywords: ["tapestry jacket outfit", "flared cords outfit", "70s winter outfit", "fur collar jacket"],
+  pieces: [
+    { img: "turtleneck", name: "Cable knit turtleneck, off white", shop: "Messina Hembry", size: "UK 8, about US 4", price: 14, vintage: "UK", details: "Chest 32\", length 23\". Wool blend. Made in Italy.", url: "https://messinahembry.com/products/vintage-womens-turtle-neck-jumper-sweater-uk-8-small-off-white" },
+    { img: "cords", name: "Benetton flared cords", shop: "Messina Hembry", size: "W24 L31", price: 16, vintage: "UK", details: "Benetton, IT 38. Good used condition.", url: "https://messinahembry.com/products/benetton-womens-flare-corduroy-trousers-it-38-xs-w24-l31-brown-cotton" },
+    { img: "jacket", name: "Tapestry jacket, faux fur collar", shop: "Athlesa", size: "S to L", price: 61, url: "https://athlesa.com/products/floral-tapestry-cropped-jacket-with-faux-fur-collar" },
+    { img: "bag", name: "Valeria bag, chocolate", shop: "Steve Madden", price: 59.99, url: `${SM}bvaleria-chocolate` },
+    { img: "boots", name: "Diablo suede ankle boots", shop: "Steve Madden", size: "US 5 to 12", price: 49.99, url: `${SM}diablo-taupe-suede` },
+  ],
+};
+
+export const longBlackCoat: ShopLook = {
+  ...DEC17,
+  slug: "long-black-coat-navy-cardigan-outfit", title: "Long black coat, a little blue",
+  seoTitle: "Long black coat outfit with a navy cardigan | MatchMyStyle",
+  description: "A long black coat that isn't all black: a vintage wool coat, a navy mohair cardigan, Max & Co. wide-leg trousers and red Mary Janes. Every piece linked.",
+  sizes: "About US 6 to 8",
+  coverAlt: "Flat lay of a long black double-breasted coat, a navy mohair cardigan, grey wide-leg trousers, a dark red shoulder bag and red Mary Janes",
+  intro: "The long black coat, with a little color under it. A vintage double-breasted wool coat goes over a navy mohair cardigan and grey Max & Co. wide-leg trousers. Red Mary Janes and a dark red bag add the surprise.",
+  how: { heading: "How to wear a long black coat without looking plain", tips: [
+    "Put a color under it. Navy reads softer than black and still looks sharp.",
+    "Choose a wide leg. It balances a long coat better than skinny pants.",
+    "Let the shoes be the loud part. Red Mary Janes peek out under the hem.",
+  ] },
+  faq: [{ q: "What size are the clothes in this look?", a: "The coat is a UK 12, about a US 8, with a 40 inch chest and a 48 inch length. The cardigan and the trousers are a UK 10, about a US 6. The Mary Janes come in US 6 to 10." }],
+  prompt: "Build me a winter look: long black double-breasted wool coat, navy mohair cardigan, grey wide-leg trousers, red Mary Janes, small dark red shoulder bag",
+  keywords: ["long black coat outfit", "navy cardigan outfit", "wide leg trousers outfit", "red mary janes outfit"],
+  pieces: [
+    { img: "coat", name: "Long double-breasted coat, black", shop: "Messina Hembry", size: "UK 12, about US 8", price: 36, vintage: "UK", details: "Chest 40\", length 48\". Wool blend. Made in Italy.", url: "https://messinahembry.com/products/vintage-womens-double-breasted-coat-uk-12-medium-black-3" },
+    { img: "cardigan", name: "Mohair cardigan, navy", shop: "Messina Hembry", size: "UK 10, about US 6", price: 23, vintage: "UK", details: "Chest 34\". Mohair. Slight bobbling.", url: "https://messinahembry.com/products/vintage-womens-cardigan-sweater-uk-10-small-navy-blue-mohair" },
+    { img: "trousers", name: "Max & Co. wide-leg trousers, grey", shop: "Messina Hembry", size: "UK 10, W27 L31", price: 16, vintage: "UK", details: "Grey chevron. Pulls in the fabric front and back.", url: "https://messinahembry.com/products/max-co-womens-wide-leg-suit-trousers-uk-10-small-w27-l31-grey-chevron" },
+    { img: "bag", name: "Sayler bag, dark red", shop: "Steve Madden", price: 88, url: `${SM}dt628275-dark-red` },
+    { img: "shoes", name: "Mural Mary Janes, red", shop: "Steve Madden", size: "US 6 to 10", price: 49.99, url: `${SM}mural-red` },
+  ],
+};

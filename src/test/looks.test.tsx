@@ -17,7 +17,7 @@ const read = (html: string) => { const d = document.createElement("div"); d.inne
 describe("looks list", () => {
   it("has the launch totals from the Instagram posts", () => {
     const t = Object.fromEntries(looks.map((l) => [l.slug, lookTotal(l)]));
-    expect(t).toMatchObject({ "all-black-outfit-not-basic": "$175.96", "fair-isle-sweater-velvet-skirt-outfit": "$258.94", "brocade-blazer-christmas-outfit-plus-size": "$201.90", "velvet-blazer-new-years-eve-outfit": "$191.98", "left-bank-louder": "$185.98", "brown-and-blue-outfit": "$296.94", "napoleon-jacket-outfit": "$373.96", "stripes-and-florals-plus-size": "$208.90", "pinstripe-shirt-printed-skirt": "$346.94" });
+    expect(t).toMatchObject({ "velvet-slip-dress-shearling-outfit": "$237.98", "leopard-coat-plaid-shirt-outfit": "$188.94", "tapestry-jacket-flared-cords-outfit": "$200.98", "long-black-coat-navy-cardigan-outfit": "$212.99", "all-black-outfit-not-basic": "$175.96", "fair-isle-sweater-velvet-skirt-outfit": "$258.94", "brocade-blazer-christmas-outfit-plus-size": "$201.90", "velvet-blazer-new-years-eve-outfit": "$191.98", "left-bank-louder": "$185.98", "brown-and-blue-outfit": "$296.94", "napoleon-jacket-outfit": "$373.96", "stripes-and-florals-plus-size": "$208.90", "pinstripe-shirt-printed-skirt": "$346.94" });
   });
   it("keeps titles and descriptions unique and short enough for search results", () => {
     const titles = [...looks.map((l) => l.seoTitle), ...entries.map((e) => e.article.seoTitle)];
