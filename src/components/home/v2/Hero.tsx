@@ -1,7 +1,7 @@
 // Home hero (Dec 17, 2026, mockup "Main"): "Good style is in the mix", with real looks rotating on the right, each with
 // its total, its vintage/new mix and a Shop it link. Explore the Edit goes to /looks until Collections exist.
 // Ask the Concierge opens its start screen (Home's only way in since Three ways was removed). Make It Mine lives on look pages.
-// Add a photo hands a picked or dropped photo to the Analyzer; nothing is sent to AI until it's confirmed there.
+// Upload a photo hands a picked or dropped photo to the Analyzer; nothing is sent to AI until it's confirmed there.
 // Slides move every HOLD_MS and stop while hovered or focused, when paused, or when someone asks for less motion.
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -74,7 +74,7 @@ export default function Hero() {
             <Camera className="w-[26px] h-[26px]" strokeWidth={1.8} style={{ color: ED.fill }} />
           </span>
           <span>
-            <span className={`block text-[13px] font-bold ${caps}`}>Add a photo</span>
+            <span className={`block text-[13px] font-bold ${caps}`}>Upload a photo</span>
             <span className="block mt-1 text-[15px]" style={{ color: ED.body }}>A look you love, from anywhere. We'll find it in your size.</span>
           </span>
         </button>

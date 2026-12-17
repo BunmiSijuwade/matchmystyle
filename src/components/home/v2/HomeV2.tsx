@@ -1,4 +1,4 @@
-// Home (Dec 17, 2026 mockup "Main"): the "Good style is in the mix" hero with rotating looks and Add a photo, then the
+// Home (Dec 17, 2026 mockup "Main"): the "Good style is in the mix" hero with rotating looks and Upload a photo, then the
 // clothing rail (Dec 8), new looks and the Journal. "Three ways to get dressed" was removed Dec 17. No backend calls here.
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
