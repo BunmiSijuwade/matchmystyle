@@ -6,7 +6,7 @@ const DAY = { published: "2026-12-08", modified: "2026-12-08", checked: "2026-12
 const MH = "https://messinahembry.com/products/";
 
 export const leftBank: ShopLook = {
-  ...DAY,
+  ...DAY, modified: "2026-12-22", checked: "2026-12-22",
   slug: "left-bank-louder", title: "Left Bank, louder",
   seoTitle: "French girl outfit with prints and vintage leather | MatchMyStyle",
   description: "French girl style minus the beige: a vintage leather coat, a geometric turtleneck and a patchwork skirt. Every piece linked, with prices and sizes.",
@@ -25,14 +25,26 @@ export const leftBank: ShopLook = {
     { img: "coat", rail: { cm: 102, w: 551, h: 720 }, name: "Brown leather coat", shop: "Messina Hembry", size: "About US 10", price: 49, vintage: "UK", details: "Chest 40\", length 40\". Fair used condition, with a small damaged area on the front.", url: `${MH}vintage-womens-leather-coat-uk-14-medium-brown-11` },
     { img: "turtleneck", name: "Geometric turtleneck", shop: "Messina Hembry", size: "About US 8", price: 19, vintage: "UK", details: "Chest 36\", length 23\".", url: `${MH}vintage-womens-turtle-neck-jumper-sweater-uk-12-medium-brown-geometric` },
     { img: "skirt", name: "Brown patchwork skirt", shop: "Messina Hembry", size: "Medium", price: 7, vintage: "UK", details: "Waist 30\", length 29\".", url: `${MH}vintage-womens-pleated-skirt-medium-w30-brown-patchwork-cotton` },
-    { img: "slingbacks", name: "Pearla suede slingbacks", shop: "Nine West", size: "US 5 to 12", price: 59.99, url: "https://ninewest.com/products/pearla-slingback-pumps-in-dark-red-suede-fnw-n-pearla-dre01" },
-    { img: "bag", name: "Croc-embossed shoulder bag", shop: "Fashion Nova", price: 22.99, url: "https://www.fashionnova.com/products/had-a-feeling-embossed-croc-faux-leather-shoulder-bag-fncolorname-burgundy" },
+    { img: "slingbacks", name: "Pearla suede slingbacks", shop: "Nine West", size: "US 5 to 11", price: 54.5, url: "https://ninewest.com/products/pearla-slingback-pumps-in-dark-red-suede-fnw-n-pearla-dre01" },
+    { img: "bag", name: "Croc-embossed shoulder bag", shop: "Fashion Nova", price: 26.99, url: "https://www.fashionnova.com/products/had-a-feeling-embossed-croc-faux-leather-shoulder-bag-fncolorname-burgundy" },
     { img: "earrings", name: "Lydia pearl drop earrings", shop: "Canvas Style", price: 28, url: "https://canvasstyle.com/products/lydia-baroque-pearl-drop-earrings-in-ivory" },
   ],
+  scene: {
+    sky: "#CF8F92", ink: "#4A2E1D",
+    alt: "A giant clothing rail over a street, London brick terraces on the left and Paris apartment buildings on the right, under a dusty rose sky. A brown leather coat, geometric turtleneck, patchwork skirt and pearl earrings hang from it, with a dark red slingback and burgundy croc bag beside a green and cream bus",
+    spots: {
+      coat: { box: [8, 17, 30, 35], tag: [25, 48] },
+      turtleneck: { box: [38, 17, 27, 22.5], tag: [52.5, 36] },
+      skirt: { box: [65.5, 17, 19, 27], tag: [75, 40.5] },
+      earrings: { box: [85, 14, 14, 17], tag: [89, 28.5] },
+      slingbacks: { box: [3, 71, 38, 25], tag: [22, 92.5] },
+      bag: { box: [66, 66, 29, 30], tag: [80, 92.5] },
+    },
+  },
 };
 
 export const brownAndBlue: ShopLook = {
-  ...DAY, modified: "2026-12-09",
+  ...DAY, modified: "2026-12-22", checked: "2026-12-22",
   slug: "brown-and-blue-outfit", title: "Brown and blue, obviously",
   seoTitle: "Brown and blue outfit: how to wear it | MatchMyStyle",
   description: "A brown and blue outfit that works: camel vintage wool coat, oversized cobalt shirt, brown barrel pants and brown and blue Adidas. Every piece linked.",
@@ -51,10 +63,22 @@ export const brownAndBlue: ShopLook = {
     { img: "coat", rail: { cm: 92, w: 560, h: 614 }, name: "Double-breasted wool coat", shop: "Messina Hembry", size: "About US 10", price: 46, vintage: "UK", details: "Chest 42\", length 36\".", url: `${MH}vintage-womens-double-breasted-coat-uk-14-medium-beige-wool` },
     { img: "blouse", rail: { cm: 66, w: 560, h: 459, set: 2 }, name: "Oversized cobalt shirt", shop: "Messina Hembry", size: "Labeled UK 14, worn oversized", price: 16, vintage: "UK", details: "Chest 56\", length 26\". Made in Italy.", url: `${MH}vintage-womens-oversized-shirt-blouse-uk-14-large-blue-floral-polyester` },
     { img: "pants", name: "Brown barrel pants, unisex", shop: "Rovaday", size: "M to XXL", price: 76, url: "https://rovaday.com/products/wide-leg-barrel-pants-brown-pants-for-women-men" },
-    { img: "sneakers", name: "Adidas Tokyo, brown and blue", shop: "Shoebacca", size: "US 5 to 12", price: 74.95, url: "https://www.shoebacca.com/products/tokyo-shoes-sb1158-ih3992" },
+    { img: "sneakers", name: "Adidas Tokyo, brown and blue", shop: "Shoebacca", size: "US 5 to 12", price: 79.95, url: "https://www.shoebacca.com/products/tokyo-shoes-sb1158-ih3992" },
     { img: "bag", name: "Reece bag, brown", shop: "Steve Madden", price: 69.99, url: "https://www.stevemadden.com/products/dt628315-brown" },
     { img: "earrings", name: "Silver drop earrings", shop: "Orelia", price: 14, details: "Ships from London.", url: "https://orelia.com/products/polished-statement-mix-drop-earrings-silver" },
   ],
+  scene: {
+    sky: "#A34826", ink: "#FFFFFF", flat: "cover-clean.webp",
+    alt: "A giant clothing rail over a street, Brooklyn brownstones on the left and Lagos balconies on the right, under a rust sky. A camel coat, cobalt shirt, brown barrel pants and silver earrings hang from it, with a brown sneaker and brown bag as big as the yellow bus in the road",
+    spots: {
+      coat: { box: [6.5, 17, 29, 32.5], tag: [24.5, 46] },
+      blouse: { box: [36, 17, 33, 22.5], tag: [52.5, 36] },
+      pants: { box: [69, 17, 16, 33.5], tag: [74.5, 47.5] },
+      sneakers: { box: [2, 78, 39, 18], tag: [22, 92.5] },
+      bag: { box: [65, 71, 29, 25], tag: [79.5, 92.5] },
+      earrings: { box: [85, 14, 14, 17], tag: [89, 28] },
+    },
+  },
 };
 
 export const atEase: ShopLook = {
@@ -84,7 +108,7 @@ export const atEase: ShopLook = {
 };
 
 export const stripesFlowers: ShopLook = {
-  ...DAY,
+  ...DAY, modified: "2026-12-22", checked: "2026-12-22",
   slug: "stripes-and-florals-plus-size", title: "Stripes, meet flowers",
   seoTitle: "Plus size outfit: stripes with florals, all 2XL | MatchMyStyle",
   description: "A plus size vintage outfit in 2XL: striped blazer, red lace-yoke shirt and floral pleated skirt, each $30 or less, with wide-width boots. Every piece linked.",
@@ -104,9 +128,21 @@ export const stripesFlowers: ShopLook = {
     { img: "shirt", rail: { cm: 69, w: 560, h: 521, set: 2 }, name: "Red lace-yoke shirt", shop: "Messina Hembry", size: "2XL, about US 16", price: 17, vintage: "UK", details: "Chest 42\", length 27\". Mark on the sleeve.", url: `${MH}vintage-womens-shirt-blouse-uk-20-2xl-red` },
     { img: "skirt", name: "Pleated floral skirt", shop: "Messina Hembry", size: "2XL", price: 13, vintage: "UK", details: "Waist 40\", length 28\".", url: `${MH}vintage-womens-pleated-skirt-2xl-w40-multicoloured-floral-polyester` },
     { img: "booties", name: "Ronda wide-width booties", shop: "FazPaz", size: "US 7 to 11 wide", price: 34.95, url: "https://fazpaz.com/products/peerage-ronda-wide-width-leather-boots" },
-    { img: "bag", name: "Lucia top handle bag, green croc", shop: "JW Pei", price: 99, url: "https://www.jwpei.com/products/lucia-classic-top-handbag-green-croc" },
+    { img: "bag", name: "Lucia top handle bag, green croc", shop: "JW Pei", price: 119, url: "https://www.jwpei.com/products/lucia-classic-top-handbag-green-croc" },
     { img: "earrings", name: "Resin flower hoops", shop: "Perimade & Co.", price: 14.95, url: "https://www.perimade.com/products/e1477" },
   ],
+  scene: {
+    sky: "#CCD478", ink: "#4A2E1D",
+    alt: "A giant clothing rail over a street, Paris apartment buildings on the left and Accra verandas with a red and white lighthouse on the right, under a lime sky. A black striped blazer, red lace-yoke shirt, floral pleated skirt and lime flower hoops hang from it, with a black bootie and green croc bag beside a taxi",
+    spots: {
+      blazer: { box: [5.5, 17, 30.5, 29.5], tag: [23, 43] },
+      shirt: { box: [36.5, 17, 24, 26], tag: [50.5, 38.5] },
+      skirt: { box: [61, 16, 22.5, 28], tag: [73.5, 40.5] },
+      earrings: { box: [84, 14, 14, 13], tag: [88.5, 23.5] },
+      booties: { box: [6, 71, 28, 25], tag: [20, 92.5] },
+      bag: { box: [64, 66.5, 31.5, 29.5], tag: [80, 92.5] },
+    },
+  },
 };
 
 export const littleOffLook: ShopLook = {
@@ -299,6 +335,17 @@ export const leopardPlaid: ShopLook = {
     { img: "bag", name: "Tanzie bag, tobacco", shop: "Steve Madden", price: 39.99, url: `${SM}btanziew-tobacco` },
     { img: "loafers", name: "Lando lug loafers", shop: "Steve Madden", size: "US 5 to 12", price: 79.95, url: `${SM}lando-black-leather` },
   ],
+  scene: {
+    sky: "#D8A352", ink: "#4A2E1D", flat: "cover-clean.webp",
+    alt: "A giant clothing rail over a street, Lagos balconies on the left and London brick terraces on the right, under a gold sky. A leopard jacket, red plaid flannel and blue jeans hang from it, with a black loafer and tan shoulder bag beside a red double-decker bus",
+    spots: {
+      bomber: { box: [7, 17, 31, 29], tag: [25, 42] },
+      flannel: { box: [38.5, 16.5, 30, 27.5], tag: [53.5, 41.5] },
+      jeans: { box: [69, 16.5, 19, 36], tag: [78, 49.5] },
+      loafers: { box: [1, 75.5, 43, 20], tag: [22, 92.5] },
+      bag: { box: [67, 64.5, 26, 31], tag: [80, 92.5] },
+    },
+  },
 };
 
 export const furFlared: ShopLook = {

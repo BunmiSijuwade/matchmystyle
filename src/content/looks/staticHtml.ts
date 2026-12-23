@@ -3,7 +3,7 @@
 import { esc, renderPage } from "../journal/staticHtml";
 import { conciergeHref } from "../journal/types";
 import { LOOKS_META, looks, moreLooks, newest, recent } from "./index";
-import { lookFaq, lookGroups, lookImg, lookMix, lookPath, lookTotal, longDate, money, SHIPPING_NOTE, similarHref, type LookPiece, type ShopLook } from "./types";
+import { lookFaq, lookGroups, lookImg, lookMix, lookOg, lookPath, lookTotal, longDate, money, SHIPPING_NOTE, similarHref, type LookPiece, type ShopLook } from "./types";
 
 const BASE = "https://matchmystyle.app";
 const crumbs = (...extra: { name: string; item: string }[]) => ({
@@ -18,7 +18,7 @@ export function lookJsonLd(l: ShopLook) {
     "@graph": [
       {
         "@type": "Article", "@id": `${url}#article`, headline: l.title, description: l.description,
-        image: [`${BASE}${lookImg(l, "og.jpg")}`, `${BASE}${lookImg(l, "cover.webp")}`],
+        image: [`${BASE}${lookOg(l)}`, `${BASE}${lookImg(l, "cover.webp")}`],
         datePublished: l.published, dateModified: l.modified,
         author: { "@id": `${BASE}/#org` }, publisher: { "@id": `${BASE}/#org` },
         mainEntityOfPage: url, articleSection: "Looks", keywords: l.keywords,
@@ -62,9 +62,10 @@ export function lookBodyHtml(l: ShopLook) {
     `<main><nav><a href="/">Home</a> / <a href="/looks">Looks</a></nav><article>`,
     `<h1>${esc(l.title)}</h1><p>${esc(l.intro)}</p>`,
     `<p>${lookTotal(l)} for the whole look · ${lookMix(l)} · ${esc(l.sizes)} · Prices checked <time datetime="${l.checked}">${longDate(l.checked)}</time></p>`,
-    `<img src="${lookImg(l, "cover.webp")}" alt="${esc(l.coverAlt)}" width="1080" height="1440">`,
+    l.scene ? `<img src="${lookImg(l, "scene.webp")}" alt="${esc(l.scene.alt)}" width="1200" height="1500" style="background:${l.scene.sky}">` : `<img src="${lookImg(l, "cover.webp")}" alt="${esc(l.coverAlt)}" width="1080" height="1440">`,
     `${lookGroups(l).map((g) => `<h2>${g.title}</h2><p>${g.total}</p><ul>${g.pieces.map(row).join("")}</ul>`).join("")}<p>Whole look: ${lookTotal(l)}. ${SHIPPING_NOTE}</p>`,
     `<p><a href="${esc(conciergeHref(l.prompt))}" rel="nofollow">Restyle it with the Concierge</a></p>`,
+    l.scene ? `<h2>Seen up close</h2><img src="${lookImg(l, l.scene.flat ?? "cover.webp")}" alt="${esc(l.coverAlt)}" width="1080" height="1440" loading="lazy">` : "",
     `<h2>${esc(l.how.heading)}</h2><ol>${l.how.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`,
     l.related ? `<p><a href="${l.related.href}">${esc(l.related.label)}</a></p>` : "",
     `<h2>Questions</h2>${lookFaq(l).map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("")}`,
@@ -76,7 +77,7 @@ export function lookBodyHtml(l: ShopLook) {
 
 export function looksPages(template: string) {
   return [
-    { file: "looks/index.html", html: renderPage(template, { path: "/looks", title: LOOKS_META.title, description: LOOKS_META.description, image: lookImg(looks[0], "og.jpg"), jsonLd: looksJsonLd(), body: looksBodyHtml() }) },
-    ...looks.map((l) => ({ file: `looks/${l.slug}/index.html`, html: renderPage(template, { path: lookPath(l), title: l.seoTitle, description: l.description, image: lookImg(l, "og.jpg"), jsonLd: lookJsonLd(l), body: lookBodyHtml(l), type: "article" }) })),
+    { file: "looks/index.html", html: renderPage(template, { path: "/looks", title: LOOKS_META.title, description: LOOKS_META.description, image: lookOg(looks[0]), jsonLd: looksJsonLd(), body: looksBodyHtml() }) },
+    ...looks.map((l) => ({ file: `looks/${l.slug}/index.html`, html: renderPage(template, { path: lookPath(l), title: l.seoTitle, description: l.description, image: lookOg(l), jsonLd: lookJsonLd(l), body: lookBodyHtml(l), type: "article" }) })),
   ];
 }

@@ -9,14 +9,14 @@ import { Link } from "react-router-dom";
 import { GIFTS_META, gifts, giftImg } from "@/content/gifts";
 import { giftCount } from "@/components/looks/GiftCard";
 import { LOOKS_META, looks, newest, recent } from "@/content/looks";
-import { lookImg } from "@/content/looks/types";
+import { lookOg } from "@/content/looks/types";
 import { looksJsonLd } from "@/content/looks/staticHtml";
 
 const serif = { fontFamily: ED.serif, fontWeight: 400 } as const;
 
 export default function Looks() {
   useEffect(loadHomeSerif, []);
-  const og = `https://matchmystyle.app${lookImg(looks[0], "og.jpg")}`;
+  const og = `https://matchmystyle.app${lookOg(looks[0])}`;
   return (
     <div className="min-h-screen pb-24 md:pb-0" style={{ background: ED.page, color: ED.ink }}>
       <Helmet>

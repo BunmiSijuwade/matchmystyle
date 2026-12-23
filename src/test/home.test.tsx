@@ -7,7 +7,7 @@ import HomeV2 from "@/components/home/v2/HomeV2";
 import Analyzer from "@/pages/Analyzer";
 import { HOLD_MS } from "@/components/home/v2/Rail";
 import { looks, railPieces } from "@/content/looks";
-import { lookImg, lookPath, lookTotal } from "@/content/looks/types";
+import { lookImg, lookPath, lookTotal, pieceTag } from "@/content/looks/types";
 import { HERO_SLUGS, HOLD_MS as HERO_MS, heroLooks } from "@/components/home/v2/Hero";
 
 const Where = () => { const l = useLocation(); return <p data-testid="where">{l.pathname + l.search}</p>; };
@@ -72,14 +72,15 @@ describe("Hero", () => {
     expect(screen.getByRole("link", { name: "Ask the Concierge" })).toHaveAttribute("href", "/concierge");
     expect(screen.queryByText("Three ways to get dressed")).toBeNull();
   });
-  it("rotates real looks with a text-free cover, their total and a Shop it link", () => {
+  it("rotates real looks as scenes, with price tags, their total and a link to the look", () => {
     app();
     expect(heroLooks().map((l) => l.slug)).toEqual(HERO_SLUGS);
     for (const l of heroLooks()) {
-      expect(existsSync(`public${lookImg(l, "cover-clean.webp")}`)).toBe(true);
+      for (const f of ["scene.webp", "scene-720.webp"]) expect(existsSync(`public${lookImg(l, f)}`)).toBe(true);
       const slide = [...document.querySelectorAll('[aria-roledescription="slide"]')].find((x) => x.getAttribute("aria-label")!.endsWith(l.title))!;
       expect(slide).toHaveTextContent(lookTotal(l));
-      expect(slide.querySelector(`a[href="${lookPath(l)}"]`)).toHaveTextContent("Shop it");
+      for (const p of l.pieces) expect(slide).toHaveTextContent(pieceTag(p));
+      expect([...slide.querySelectorAll(`a[href="${lookPath(l)}"]`)].some((a) => a.textContent === "Shop this look")).toBe(true);
     }
   });
   it("moves on after a while, stops when paused, and lets you pick a look", () => {
@@ -93,8 +94,8 @@ describe("Hero", () => {
       fireEvent.click(screen.getByRole("button", { name: "Pause the looks" }));
       act(() => { vi.advanceTimersByTime(HERO_MS * 3); });
       expect(shown()).toContain("2 of");
-      fireEvent.click(screen.getByRole("button", { name: `Show ${heroLooks()[4].title}` }));
-      expect(shown()).toContain("5 of");
+      fireEvent.click(screen.getByRole("button", { name: `Show ${heroLooks()[3].title}` }));
+      expect(shown()).toContain("4 of");
     } finally { vi.useRealTimers(); }
   });
   it("hands a picked photo to the Analyzer without sending it anywhere", () => {

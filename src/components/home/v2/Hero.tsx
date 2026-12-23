@@ -1,5 +1,5 @@
-// Home hero (Dec 17, 2026, mockup "Main"): "Good style is in the mix", with real looks rotating on the right, each with
-// its total, its vintage/new mix and a Shop it link. Explore the Edit goes to /looks until Collections exist.
+// Home hero (Dec 17, 2026, mockup "Main"; scenes added Dec 22): "Good style is in the mix", with real looks rotating on
+// the right as "Out on the Rail" scenes, each with its price tags, total, vintage/new mix and a Shop this look link. Explore the Edit goes to /looks until Collections exist.
 // Ask the Concierge opens its start screen (Home's only way in since Three ways was removed). Make It Mine lives on look pages.
 // Upload a photo hands a picked or dropped photo to the Analyzer; nothing is sent to AI until it's confirmed there.
 // Slides move every HOLD_MS and stop while hovered or focused, when paused, or when someone asks for less motion.
@@ -9,23 +9,25 @@ import { Camera, Pause, Play } from "lucide-react";
 import { setPendingPhoto } from "@/lib/pendingPhoto";
 import { ED, caps } from "@/components/home/v2/editorial";
 import { looks } from "@/content/looks";
-import { lookImg, lookMix, lookPath, lookTotal, type ShopLook } from "@/content/looks/types";
+import Scene from "@/components/looks/Scene";
+import { lookMix, lookPath, lookTotal, type ShopLook } from "@/content/looks/types";
 import { V2 } from "@/lib/redesign";
 
 export const HOLD_MS = 6000;
-/** Brown and blue, then the newest looks. Only looks with a text-free cover (cover-clean.webp). */
-export const HERO_SLUGS = ["brown-and-blue-outfit", "velvet-slip-dress-shearling-outfit", "leopard-coat-plaid-shirt-outfit", "tapestry-jacket-flared-cords-outfit", "long-black-coat-navy-cardigan-outfit"];
-export const heroLooks = (): ShopLook[] => HERO_SLUGS.map((s) => looks.find((l) => l.slug === s)).filter((l): l is ShopLook => !!l && !l.pieces.some((p) => p.sold));
+/** In street order: Brooklyn and Lagos, Lagos and London, London and Paris, Paris and Accra. Only looks with a scene. */
+export const HERO_SLUGS = ["brown-and-blue-outfit", "leopard-coat-plaid-shirt-outfit", "left-bank-louder", "stripes-and-florals-plus-size"];
+export const heroLooks = (): ShopLook[] => HERO_SLUGS.map((s) => looks.find((l) => l.slug === s)).filter((l): l is ShopLook => !!l?.scene && !l.pieces.some((p) => p.sold));
 
 const serif = { fontFamily: ED.serif, fontWeight: 400 } as const;
 const btn = `min-h-[52px] px-6 inline-flex items-center justify-center text-[13px] font-bold no-underline ${caps}`;
-const BACKS = [ED.band, "#E9E1D3"];
 const calm = () => typeof window === "undefined" || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export default function Hero() {
   const navigate = useNavigate();
   const slides = heroLooks();
   const [at, setAt] = useState(0);
+  // The picture on show and the next one; the rest load as they come up, so a phone isn't sent all four at once.
+  const [seen, setSeen] = useState<number[]>([0]);
   const [paused, setPaused] = useState(calm);
   const [held, setHeld] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -37,6 +39,11 @@ export default function Hero() {
     const t = window.setTimeout(() => setAt((i) => (i + 1) % slides.length), HOLD_MS);
     return () => window.clearTimeout(t);
   }, [at, paused, held, slides.length]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setSeen((s) => [...new Set([...s, at, (at + 1) % Math.max(1, slides.length)])]), 1200);
+    return () => window.clearTimeout(t);
+  }, [at, slides.length]);
 
   const sendPhoto = (file?: File) => {
     if (!file) return;
@@ -82,26 +89,23 @@ export default function Hero() {
       </div>
 
       {slides.length > 0 && (
-        <div className="min-w-0 flex flex-col items-center gap-5" aria-roledescription="carousel" aria-label="Looks"
+        <div className="min-w-0 flex flex-col items-center gap-3 lg:justify-self-end w-full max-w-[560px] mx-auto lg:mx-0" aria-roledescription="carousel" aria-label="Looks"
           onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
           onFocus={() => setHeld(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHeld(false); }}>
-          <div className="relative w-full max-w-[560px] aspect-[560/640]">
+          <div className="grid w-full max-w-[560px]">
             {slides.map((l, i) => (
               <div key={l.slug} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}: ${l.title}`} aria-hidden={i !== at}
                 {...(i !== at ? { inert: "" } : {})}
-                className="absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none" style={{ opacity: i === at ? 1 : 0 }}>
-                <div aria-hidden="true" className="absolute left-[10%] top-[3%] w-[80%] h-[84%]" style={{ background: BACKS[i % 2] }} />
-                <img src={lookImg(l, "cover-clean.webp")} alt={l.coverAlt} width={1080} height={1440} loading={i === 0 ? "eager" : "lazy"}
-                  className="absolute left-[14%] top-0 w-[72%] h-auto" style={{ filter: "drop-shadow(0 8px 14px rgba(40,30,20,.14))" }} />
-                <div className="absolute right-[2%] bottom-[12%] w-[118px] h-[118px] lg:w-[140px] lg:h-[140px] rounded-full flex flex-col items-center justify-center text-center rotate-[8deg]" style={{ background: V2.cobalt, color: "#FFFFFF" }}>
-                  <span className="text-[24px] lg:text-[29px] leading-none" style={serif}>{lookTotal(l)}</span>
-                  <span className="mt-1.5 text-[10px] lg:text-[11px] font-bold uppercase tracking-[0.08em] leading-tight px-3">{lookMix(l).replace(", ", " · ")}</span>
+                className="[grid-area:1/1] min-w-0 transition-opacity duration-700 motion-reduce:transition-none" style={{ opacity: i === at ? 1 : 0 }}>
+                <Link to={lookPath(l)} tabIndex={-1} className="block no-underline"><Scene look={l} eager={i === 0} load={i === at || seen.includes(i)} /></Link>
+                <div className="mt-4 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="m-0 text-[22px] lg:text-[25px] leading-tight" style={serif}>{l.title}</p>
+                    <p className="m-0 mt-1 text-[15px]" style={{ color: ED.body }}>{lookTotal(l)} · {lookMix(l)}{l.plus ? " · Plus" : ""}</p>
+                  </div>
+                  <Link to={lookPath(l)} tabIndex={i === at ? 0 : -1} aria-label={`Shop this look: ${l.title}`}
+                    className="flex-none min-h-[48px] px-5 inline-flex items-center border-[1.5px] text-[15px] font-semibold no-underline whitespace-nowrap" style={{ borderColor: ED.ink, color: ED.ink }}>Shop this look</Link>
                 </div>
-                <p className="absolute left-0 bottom-0 m-0 text-[21px] lg:text-[24px] leading-tight" style={serif}>
-                  {l.title}{" "}
-                  <Link to={lookPath(l)} tabIndex={i === at ? 0 : -1} className="ml-2 text-[14px] font-semibold underline underline-offset-4 whitespace-nowrap" style={{ fontFamily: "inherit", color: ED.ink }}
-                    aria-label={`Shop it: ${l.title}`}><span style={{ fontFamily: "Manrope, sans-serif" }}>Shop it</span></Link>
-                </p>
               </div>
             ))}
           </div>

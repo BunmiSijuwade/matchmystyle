@@ -18,6 +18,17 @@ export type LookPiece = {
   sold?: boolean;
 };
 
+/** An "Out on the Rail" picture: public/images/looks/<slug>/scene.webp (1200x1500, see-through sky), scene-720.webp and og-scene.jpg. */
+export type LookScene = {
+  /** Sky color, taken from a color in the outfit, and the text color that reads on it. */
+  sky: string; ink: string;
+  alt: string;
+  /** Flat lay shown under the piece list. Defaults to cover.webp. */
+  flat?: string;
+  /** By piece image name, in percent of the picture: the tap area (left, top, width, height) and the tag (center, top). */
+  spots: Record<string, { box: [number, number, number, number]; tag: [number, number] }>;
+};
+
 export type ShopLook = {
   slug: string; title: string; seoTitle: string; description: string;
   /** Short label for cards, e.g. "Plus, 2XL" or "US 8 to 10". */
@@ -35,6 +46,8 @@ export type ShopLook = {
   related?: { href: string; label: string };
   keywords: string[];
   pieces: LookPiece[];
+  /** Looks with a scene rotate on Home and get a tappable picture on their page. */
+  scene?: LookScene;
 };
 
 export const SHIPPING_NOTE = "Shipping and import duties aren't included.";
@@ -42,6 +55,10 @@ export const SHIPPING_NOTE = "Shipping and import duties aren't included.";
 export const lookPath = (l: ShopLook) => `/looks/${l.slug}`;
 export const lookImg = (l: ShopLook, name: string) => `/images/looks/${l.slug}/${name}`;
 export const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+/** Short tag on a scene: "Vintage, $46", "New, $76" or "Sold". */
+export const pieceTag = (p: LookPiece) => p.sold ? "Sold" : `${p.vintage ? "Vintage" : "New"}, ${money(p.price)}`;
+/** The picture used in link previews. */
+export const lookOg = (l: ShopLook) => lookImg(l, l.scene ? "og-scene.jpg" : "og.jpg");
 const sum = (ps: LookPiece[]) => money(Math.round(ps.reduce((n, p) => n + p.price * 100, 0)) / 100);
 export const lookTotal = (l: ShopLook) => sum(l.pieces);
 /** Every look is a little vintage, a little new: the two groups its page lists, each with its own subtotal. */

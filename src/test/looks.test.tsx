@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AnalysisProvider } from "@/contexts/AnalysisContext";
 import { HelmetProvider } from "react-helmet-async";
 import { looks, moreLooks, newest, recent } from "@/content/looks";
-import { lookFaq, lookGroups, lookImg, lookPath, lookTotal, longDate } from "@/content/looks/types";
+import { lookFaq, lookGroups, lookImg, lookOg, lookPath, lookTotal, longDate, pieceTag } from "@/content/looks/types";
 import { lookJsonLd, looksJsonLd, looksPages } from "@/content/looks/staticHtml";
 import { entries } from "@/content/journal";
 import Looks from "@/pages/Looks";
@@ -16,9 +16,9 @@ const show = (el: JSX.Element) => render(<HelmetProvider><MemoryRouter><Analysis
 const read = (html: string) => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent!.replace(/\s+/g, " "); };
 
 describe("looks list", () => {
-  it("has the launch totals from the Instagram posts", () => {
+  it("has the expected totals", () => {
     const t = Object.fromEntries(looks.map((l) => [l.slug, lookTotal(l)]));
-    expect(t).toMatchObject({ "velvet-slip-dress-shearling-outfit": "$237.98", "leopard-coat-plaid-shirt-outfit": "$188.94", "tapestry-jacket-flared-cords-outfit": "$200.98", "long-black-coat-navy-cardigan-outfit": "$212.99", "all-black-outfit-not-basic": "$175.96", "fair-isle-sweater-velvet-skirt-outfit": "$258.94", "brocade-blazer-christmas-outfit-plus-size": "$201.90", "velvet-blazer-new-years-eve-outfit": "$191.98", "left-bank-louder": "$185.98", "brown-and-blue-outfit": "$296.94", "napoleon-jacket-outfit": "$373.96", "stripes-and-florals-plus-size": "$208.90", "pinstripe-shirt-printed-skirt": "$346.94" });
+    expect(t).toMatchObject({ "velvet-slip-dress-shearling-outfit": "$237.98", "leopard-coat-plaid-shirt-outfit": "$188.94", "tapestry-jacket-flared-cords-outfit": "$200.98", "long-black-coat-navy-cardigan-outfit": "$212.99", "all-black-outfit-not-basic": "$175.96", "fair-isle-sweater-velvet-skirt-outfit": "$258.94", "brocade-blazer-christmas-outfit-plus-size": "$201.90", "velvet-blazer-new-years-eve-outfit": "$191.98", "left-bank-louder": "$184.49", "brown-and-blue-outfit": "$301.94", "napoleon-jacket-outfit": "$373.96", "stripes-and-florals-plus-size": "$228.90", "pinstripe-shirt-printed-skirt": "$346.94" });
   });
   it("keeps titles and descriptions unique and short enough for search results", () => {
     const titles = [...looks.map((l) => l.seoTitle), ...entries.map((e) => e.article.seoTitle)];
@@ -77,5 +77,31 @@ describe("a sold piece", () => {
     expect(screen.getByRole("link", { name: /Find something like Brown leather coat/ }).getAttribute("href")).toContain("/concierge?q=");
     expect(screen.queryByRole("link", { name: /Shop Brown leather coat/ })).toBeNull();
     expect(lookFaq(l)[0].a).toContain("one piece has sold");
+  });
+});
+
+describe.each(looks.filter((l) => l.scene).map((l) => [l.slug, l] as const))("scene for %s", (_slug, l) => {
+  it("has its pictures on disk, and a tap area and tag inside the picture for every piece", () => {
+    for (const f of ["scene.webp", "scene-720.webp", l.scene!.flat ?? "cover.webp"]) expect(existsSync(`public${lookImg(l, f)}`)).toBe(true);
+    expect(lookOg(l)).toContain("og-scene.jpg");
+    expect(existsSync(`public${lookOg(l)}`)).toBe(true);
+    expect(Object.keys(l.scene!.spots).sort()).toEqual(l.pieces.map((p) => p.img).sort());
+    for (const { box: [x, y, w, h] } of Object.values(l.scene!.spots)) { expect(x + w).toBeLessThanOrEqual(100); expect(y + h).toBeLessThanOrEqual(100); }
+  });
+  it("shows the tapped piece with its own shop link", () => {
+    show(<LookPage look={l} />);
+    const panel = screen.getByRole("region", { name: "Shop the picture" });
+    for (const p of l.pieces) {
+      const spot = screen.getByRole("button", { name: `${p.name}, ${pieceTag(p)}` });
+      fireEvent.click(spot);
+      expect(spot).toHaveAttribute("aria-pressed", "true");
+      expect(panel.querySelector(`a[href="${p.url}"]`)).toHaveTextContent("Shop");
+    }
+  });
+  it("offers something similar once a piece sells, without changing the picture", () => {
+    const sold = { ...l, pieces: l.pieces.map((p, i) => ({ ...p, sold: i === 0 })) };
+    show(<LookPage look={sold} />);
+    expect(screen.getByRole("button", { name: `${l.pieces[0].name}, Sold` })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Shop the picture" }).querySelector('a[href^="/concierge?q="]')).toHaveTextContent("Find similar");
   });
 });

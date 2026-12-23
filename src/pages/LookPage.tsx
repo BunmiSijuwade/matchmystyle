@@ -1,6 +1,6 @@
 // One shoppable look (/looks/<slug>, Dec 8, 2026). Everything comes from src/content/looks, a dated editorial snapshot
 // of real products (not a live product source). The same data builds the crawler HTML in content/looks/staticHtml.ts.
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAnalysis } from "@/contexts/AnalysisContext";
 import { lookToItems } from "@/lib/fromLook";
@@ -8,13 +8,37 @@ import { Helmet } from "react-helmet-async";
 import { TopNav, TabBar, SiteFooter } from "@/components/v2/SiteNav";
 import { ED, loadHomeSerif } from "@/components/home/v2/editorial";
 import LookCard from "@/components/looks/LookCard";
+import Scene from "@/components/looks/Scene";
 import PhotoCta from "@/components/looks/PhotoCta";
 import { moreLooks } from "@/content/looks";
-import { lookFaq, lookGroups, lookImg, lookMix, lookTotal, longDate, money, SHIPPING_NOTE, similarHref, type LookPiece, type ShopLook } from "@/content/looks/types";
+import { lookFaq, lookGroups, lookImg, lookMix, lookOg, lookTotal, longDate, money, pieceTag, SHIPPING_NOTE, similarHref, type LookPiece, type ShopLook } from "@/content/looks/types";
 import { lookJsonLd } from "@/content/looks/staticHtml";
 import { conciergeHref } from "@/content/journal/types";
 
 const serif = { fontFamily: ED.serif, fontWeight: 400 } as const;
+
+const shopBtn = "min-h-[50px] px-6 inline-flex items-center justify-center text-[15px] font-semibold no-underline whitespace-nowrap";
+
+/** The tappable scene, with the picked piece and its Shop button right under it so nothing in the picture is covered. */
+function SceneShop({ look, picked, onPick }: { look: ShopLook; picked: string; onPick: (img: string) => void }) {
+  const p = look.pieces.find((x) => x.img === picked) ?? look.pieces[0];
+  return (
+    <section aria-label="Shop the picture">
+      <div className="-mx-5 sm:mx-0"><Scene look={look} eager picked={p.img} onPick={onPick} /></div>
+      <div className="flex items-center gap-4 py-4 border-b-[1.5px]" style={{ borderColor: ED.ink }}>
+        <img src={lookImg(look, `${p.img}.webp`)} alt="" width={360} height={420} className={`w-[72px] h-[84px] object-cover flex-none ${p.sold ? "opacity-50" : ""}`} style={{ background: ED.stone }} />
+        <div className="flex-1 min-w-0" aria-live="polite">
+          <p className="m-0 text-[20px] lg:text-[23px] leading-tight" style={serif}>{p.name}</p>
+          <p className="m-0 mt-1 text-[14px] leading-snug" style={{ color: ED.body }}>{[p.shop, p.size].filter(Boolean).join(" · ")}</p>
+          <p className="m-0 mt-0.5 text-[15px] font-semibold" style={{ color: p.vintage && !p.sold ? ED.accent : ED.ink }}>{pieceTag(p)}</p>
+        </div>
+        {p.sold
+          ? <Link to={similarHref(p)} rel="nofollow" className={shopBtn} style={{ background: ED.fill, color: "#FFFFFF" }}>Find similar</Link>
+          : <a href={p.url} target="_blank" rel="noopener nofollow sponsored" aria-label={`Shop the ${p.name}, opens in a new tab`} className={shopBtn} style={{ background: ED.fill, color: "#FFFFFF" }}>Shop</a>}
+      </div>
+    </section>
+  );
+}
 
 function Piece({ look, p }: { look: ShopLook; p: LookPiece }) {
   const btn = "min-h-[44px] px-4 inline-flex items-center text-[14px] font-semibold border whitespace-nowrap";
@@ -72,7 +96,10 @@ function MakeItMine({ look }: { look: ShopLook }) {
 
 export default function LookPage({ look }: { look: ShopLook }) {
   useEffect(loadHomeSerif, []);
-  const og = `https://matchmystyle.app${lookImg(look, "og.jpg")}`;
+  const [picked, setPicked] = useState(look.pieces[0].img);
+  // More looks swaps the look without leaving this page, so start again on its first piece.
+  useEffect(() => setPicked(look.pieces[0].img), [look]);
+  const og = `https://matchmystyle.app${lookOg(look)}`;
   return (
     <div className="min-h-screen pb-24 md:pb-0" style={{ background: ED.page, color: ED.ink }}>
       <Helmet>
@@ -88,7 +115,9 @@ export default function LookPage({ look }: { look: ShopLook }) {
             <Link to="/" style={{ color: ED.body }}>Home</Link> / <Link to="/looks" style={{ color: ED.body }}>Looks</Link>
           </nav>
           <div className="grid gap-8 lg:gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
-            <img src={lookImg(look, "cover.webp")} alt={look.coverAlt} width={1080} height={1440} className="w-full h-auto block lg:sticky lg:top-6" style={{ background: ED.stone }} />
+            {look.scene
+              ? <SceneShop look={look} picked={picked} onPick={setPicked} />
+              : <img src={lookImg(look, "cover.webp")} alt={look.coverAlt} width={1080} height={1440} className="w-full h-auto block lg:sticky lg:top-6" style={{ background: ED.stone }} />}
             <div>
               <h1 className="m-0 text-[40px] lg:text-[56px] leading-[1.02]" style={serif}>{look.title}</h1>
               <p className="mt-4 mb-0 text-[17px] leading-relaxed" style={{ color: ED.body }}>{look.intro}</p>
@@ -111,6 +140,13 @@ export default function LookPage({ look }: { look: ShopLook }) {
               <MakeItMine look={look} />
             </div>
           </div>
+
+          {look.scene && (
+            <section aria-labelledby="up-close" className="mt-14 lg:mt-20 max-w-[720px] mx-auto">
+              <h2 id="up-close" className="m-0 mb-4 text-[30px] lg:text-[34px] leading-tight" style={serif}>Seen up close</h2>
+              <img src={lookImg(look, look.scene.flat ?? "cover.webp")} alt={look.coverAlt} width={1080} height={1440} loading="lazy" className="w-full max-w-[480px] h-auto block" style={{ background: ED.stone }} />
+            </section>
+          )}
 
           <div className="max-w-[720px] mx-auto mt-14 lg:mt-20">
             <h2 className="m-0 mb-4 text-[30px] lg:text-[34px] leading-tight" style={serif}>{look.how.heading}</h2>
