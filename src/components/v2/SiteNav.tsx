@@ -91,7 +91,7 @@ export function SiteFooter() {
       </nav>
       <div className="flex flex-wrap justify-between gap-3">
         <span>We may earn a commission when you shop through our links. It never changes the price you pay.</span>
-        <span>© 2026 MatchMyStyle</span>
+        <span>© 2026 MatchMyStyle. Built by <a href="https://bunmi-portfolio.vercel.app/" className="font-bold underline" style={{ color: V2.ink }}>Bunmi Sijuwade</a></span>
       </div>
     </footer>
   );
